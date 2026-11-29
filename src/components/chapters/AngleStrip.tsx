@@ -28,8 +28,9 @@ const CURVE = 30;
 
 /**
  * Every view, on a curved strip.
- * - Desktop with motion: the plates sit on the inside of a cylinder that turns as you scroll
- *   and can be dragged.
+ * - Desktop with motion: the plates sit on the inside of a cylinder. The section holds on
+ *   screen while the page scroll turns it through every view, first to last, and it can be
+ *   dragged. (On screens too short to hold it, it turns as the section passes instead.)
  * - Phones with motion: the section holds on screen and the page scroll carries the row
  *   sideways, one view at a time (it settles on the nearest). Each plate swings away on its
  *   inner edge as it leaves the centre, as on the inside of a curve. On screens too short to
@@ -44,7 +45,7 @@ export function AngleStrip() {
   useReveal(stageRef, 0.2);
 
   useEffect(() => {
-    if (mode !== 'pass') {
+    if (mode !== 'pass' && mode !== 'cinema') {
       setHeld(false);
       return;
     }
@@ -79,16 +80,27 @@ export function AngleStrip() {
           plate.style.visibility = off > 75 ? 'hidden' : '';
         });
       };
+      const bar = root.querySelector<HTMLElement>('.strip__progress span');
+      if (held) root.dataset.held = '';
+      // Held: from the first view just left of centre to the last just right of it, so every
+      // view crosses the screen. Not held: a shorter turn while the section passes.
+      const from = held ? STEP : STEP * 1.5;
+      const to = held ? STEP * (VIEWS.length - 2) : STEP * (VIEWS.length - 2.5);
       const ctx = gsap.context(() => {
         gsap.fromTo(
           turn,
-          { scroll: STEP * 1.5 },
+          { scroll: from },
           {
-            scroll: STEP * (VIEWS.length - 2.5),
+            scroll: to,
             ease: 'none',
-            onUpdate: apply,
-            // Stops turning as the section's foot reaches the bottom of the screen, before the next section moves.
-            scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true },
+            onUpdate: () => {
+              apply();
+              if (bar) gsap.set(bar, { scaleX: 0.125 + 0.875 * ((turn.scroll - from) / (to - from)) });
+            },
+            // Either way it has stopped turning by the time the next section moves.
+            scrollTrigger: held
+              ? { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true }
+              : { trigger: root, start: 'top bottom', end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true },
           },
         );
       }, root);
@@ -132,6 +144,8 @@ export function AngleStrip() {
 
       cleanup = () => {
         ctx.revert();
+        delete root.dataset.held;
+        if (bar) gsap.set(bar, { clearProps: 'transform' });
         gsap.killTweensOf(turn);
         gsap.set(ring, { clearProps: 'transform' });
         plates.forEach((plate) => {
@@ -143,13 +157,14 @@ export function AngleStrip() {
         viewport.removeEventListener('pointerup', onUp);
         viewport.removeEventListener('pointercancel', onUp);
         window.removeEventListener('resize', apply);
+        requestScrollRefresh();
       };
     });
     return () => {
       dead = true;
       cleanup();
     };
-  }, [mode]);
+  }, [mode, held]);
 
   // Phones: held on screen, the page scroll carries the row sideways.
   useEffect(() => {
@@ -243,7 +258,16 @@ export function AngleStrip() {
     };
   }, [mode, held]);
 
-  const hint = mode === 'cinema' ? 'Drag to turn.' : mode === 'pass' ? (held ? 'Scroll to turn.' : 'Swipe to turn.') : null;
+  const hint =
+    mode === 'cinema'
+      ? held
+        ? 'Scroll or drag to turn.'
+        : 'Drag to turn.'
+      : mode === 'pass'
+        ? held
+          ? 'Scroll to turn.'
+          : 'Swipe to turn.'
+        : null;
 
   return (
     <section ref={ref} id="views" className="strip" data-mode={mode ?? 'still'} aria-labelledby="strip-title">
