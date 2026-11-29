@@ -18,7 +18,7 @@ Scroll lengths are the extra scroll while a chapter is pinned on desktop. Total 
 | # | Chapter | Scroll | Footage | Camera | Page |
 |---|---|---|---|---|---|
 | 00 | **The Seal** (preloader) | 2.4s, time-based | none | — | Ivory. The gold G is revealed by a mask following its curl; counter 000→100; GLADYS rises letter by letter. Exit: the ivory splits down the centre and opens like a gate onto 01. |
-| 01 | **Descent** (hero) | 300vh | `drone-ascent`, reversed | From a high three-quarter aerial over the palms, sinks over the roof and lands on the client photo's framing. | GLADYS at ~22vw in ivory Bodoni across the sky; letters track apart and lift, then dissolve as the roof rises. At rest: "A gracious arrival." and Enquire. |
+| 01 | **Descent** (hero) | 340vh | `drone-ascent`, reversed | From a high three-quarter aerial over the palms, sinks over the roof and lands on the client photo's framing at 86%. | GLADYS at ~22vw in ivory Bodoni across the sky; the lockup rises and grows over the camera while the letters part outward, then dissolve as the roof rises. A gold rail fills with the descent and lights From the sky, Over the roof, At the gate. At rest (66–88%, then held): a gold rule, "A gracious arrival." and Enquire. |
 | 02 | **Over the Wall** | 200vh | `over-the-wall` | Rises over the boundary wall, between the two amber egg lamps, toward the veranda. | "02 · The approach", two lines through a line mask. Last 20%: a gold hairline frame closes in to an 82% inset. |
 | 03 | **Every Angle** | 300vh | `drone-orbit` | Rises to roof height and arcs from the gate view round to the full front elevation. | A thin gold ring in Three.js turns with the orbit; degree ticker 000°→090°; "Seen from every side." At 30 / 60 / 90% a still slides out. |
 | 04 | **Above It All** | 250vh | `aerial-orbit` then `top-down` | High orbit over the compound, then tilts to look straight down on the roof. | A gold line traces the compound wall like an architect's plan. The stills from 03–04 sit on a curved 3D strip that drifts with scroll and can be dragged. |
@@ -51,11 +51,11 @@ The bed details are a working interpretation; confirm them with the lodge along 
 
 ### Phones (< 1024px or touch)
 
-- Upright phones use `hero-vertical` (9:16) for the hero, pinned for 70vh, with sky left clear for the headline.
+- Upright phones use `hero-vertical` (9:16) for the hero, held for 170vh. It was filmed rising from the gate, so it plays backwards: like desktop, the camera comes down from the sky and lands at the gate. The name lifts away, the gold rail fills (From the sky, Over the roof, At the gate) and the invitation lands at the foot by 82%.
 - 02, 03, 04 and 06 hold on screen (140, 160, 160 and 220vh) and run a phone timeline from the moment they enter: the frame opens from a clip (02 and 04), from 02's gold frame (03) or as a widening slit (06); the picture settles from a 1.24× push-in; the copy rises; the lighter phone frames (960 wide, 6fps) play and finish as the hold ends. 02 clears its copy and draws into the gold frame; 03 counts the orbit in a gold readout (000° to 090°); 06 arrives in wine, deepens with the dusk and lands "to the last lamp." at nightfall. Nothing moves after the hold, so the next chapter never starts while one is still playing. The gate clip is skipped, so 06 runs day to night only.
 - 05: the lamp film's frame opens and settles as the section rises, finishing as 06 starts.
 - 07: the rooms pile up as a deck. Each sticks under the header; the next slides over it while it steps back to 0.92 and dims, and each room's dolly plays from its arrival until the next card covers it.
-- The ring, the degree readout, the side plates and the wall trace are desktop only. The curved strip holds for 220vh while the scroll carries the row sideways and settles on the next view; each plate swings away as it leaves the centre. The ribbon becomes the static gold G.
+- The ring, the degree readout, the side plates and the wall trace are desktop only. The curved strip holds for 220vh (280vh on desktop, where it turns as a cylinder) while the scroll carries the row sideways and settles on the next view; each plate swings away as it leaves the centre. The ribbon becomes the static gold G.
 - The lamp loop in 05 plays muted and inline while on screen, unless data saver or 2G is on.
 - Reduced motion, data saver or the Motion switch off: posters and copy in normal flow. No scrub, no autoplay, no WebGL, no frames loaded.
 
@@ -65,10 +65,10 @@ Where the site differs from the plan above:
 
 | # | Plan | Built |
 |---|---|---|
-| 00 | Counter 000→100 over 2.4s | The counter reports the hero's first 12 frames as they actually load. The gate opens when they are in and the intro has played (at least 1.5s, at most 3.8s). "Skip intro" opens it at once. Once per session, and only with motion on. |
+| 00 | Counter 000→100 over 2.4s | The counter reports the hero's first 12 frames as they actually load. The gate opens when they are in and the drawing has finished (at least 2.35s, at most 4.6s). "Skip intro" opens it at once. The seal is now the logo drawing itself (a vector trace of the supplied logo, a stand-in for the master vector) on every load, only with motion on. |
 | 02 | Frame closes to an 82% inset | Closes to a 9% inset on each side, with a gold hairline. |
 | 03 | Gold ring in Three.js | An SVG dial inside a CSS 3D tilt, turning −90° with the orbit. Plates at 30, 58 and 86%. |
-| 04 | Stills fly onto a curved 3D strip inside the chapter | The strip is its own unpinned section after 04: eight plates on a CSS 3D cylinder that drifts with scroll and can be dragged. Under it, a note says the aerial views are digital renderings. |
+| 04 | Stills fly onto a curved 3D strip inside the chapter | The strip is its own section after 04: eight plates on a CSS 3D cylinder, held for 280vh while the scroll turns it through every view, and it can be dragged. Under it, a note says the aerial views are digital renderings. |
 | 05 | Lamp loop, then the gate opening pinned for 120vh | 05 is the lamp loop only and is not pinned. The gate opening moved into 06. |
 | 06 | 250vh of day to night | 330vh. The gate opens (0–30%) and its gap widens as a slit mask onto the forecourt; then day to night (26–96%) while the page goes ivory → wine → deep wine and the copy changes from "Through the gate." to "From first light" to "to the last lamp." |
 | 07 | 200vh sideways | 220vh sideways. Each room's film plays around the point where its panel is centred. Counter 01 / 03; "Artist's impression" on each film. |

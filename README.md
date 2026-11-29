@@ -35,12 +35,12 @@ Dependencies are pinned to exact versions in `package.json` and `package-lock.js
 
 | # | Chapter | Component | Desktop scroll (pinned) |
 | --- | --- | --- | --- |
-| 00 | The Seal (preloader) | `Seal.tsx` | time-based, about 2.5 s |
-| 01 | Descent (hero) | `chapters/Descent.tsx` | 300vh |
+| 00 | The Seal (preloader) | `Seal.tsx` | time-based, about 2.4 s |
+| 01 | Descent (hero) | `chapters/Descent.tsx` | 340vh |
 | 02 | Over the Wall | `chapters/OverTheWall.tsx` | 200vh |
 | 03 | Every Angle | `chapters/EveryAngle.tsx` | 300vh |
 | 04 | Above It All | `chapters/AboveItAll.tsx` | 250vh |
-| 04b | Every view (curved strip) | `chapters/AngleStrip.tsx` | not pinned; drifts as it passes |
+| 04b | Every view (curved strip) | `chapters/AngleStrip.tsx` | 280vh, turns with the scroll |
 | 05 | Crafted in Gold | `chapters/CraftedInGold.tsx` | not pinned; lamp loop |
 | 06 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 330vh |
 | 07 | Three ways to stay | `chapters/Rooms.tsx` | 220vh, sideways |
@@ -54,7 +54,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | Mode | When | What happens |
 | --- | --- | --- |
 | `still` | Motion off (system setting or the on-page switch), data saver or 2G, before hydration, or no JavaScript | Posters and copy in normal flow. Nothing pins, scrubs or loads frames. |
-| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 70vh, 02 140vh, 03 and 04 160vh, 06 220vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the rooms pile up as a deck. |
+| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 170vh, 02 140vh, 03 and 04 160vh, 06 220vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the rooms pile up as a deck. |
 | `cinema` | Desktop with a fine pointer and motion on | Each stage sticks with CSS `position: sticky`. One scrubbed GSAP timeline per chapter drives both the frames and the chapter's choreography, so scrolling back plays it backwards. |
 
 **The frame player.** `src/lib/framePlayer.ts` draws WebP frames onto a canvas.
@@ -64,11 +64,27 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - Backing resolution is capped at 1.5× device pixels and 1920px wide.
 
 **The seal.**
-- Shown once per browser session, and only when motion is on.
-- The reveal is CSS and starts at first paint: the G is uncovered by a sweep that follows its curl, and GLADYS rises letter by letter.
-- The counter reports the hero's first 12 frames as they actually load. It is not a timer.
-- The gate opens when both are done, or after 3.8 s at most. "Skip intro" opens it at once.
+- Shown on every load, and only when motion is on.
+- The logo draws itself, in CSS from first paint (inline SVG, `src/lib/logoMark.ts`):
+  - a pen stroke uncovers the gold G along its curl, then its bar;
+  - DE rises;
+  - GLADYS rises letter by letter through a mask;
+  - MEMORIAL LODGE wipes in.
+- The drawing is complete about 2.35 s in.
+- The gate opens once the drawing has finished and the hero's first 12 frames have loaded, or after 4.6 s at most. A thin counter appears only if the frames are still loading after the drawing. It reports frames as they load; it is not a timer.
+- "Skip intro" opens the gate at once.
 - A 6-second CSS failsafe removes the seal if scripts never run.
+
+**The hero (01).** One scrubbed timeline, and everything lands before the hold ends.
+- *Desktop, 340vh:*
+  - 0–30%: GLADYS lifts away over the camera. The lockup rises and grows while the letters part outward from the centre.
+  - 4–60%: a gold rail on the right fills with the descent and lights its stops in turn: From the sky, Over the roof, At the gate.
+  - 66–88%: the camera has landed (86%). A gold rule wipes in, the two tagline lines rise, then the intro and the buttons follow.
+  - The last 12% is held still before 02 begins.
+- *Upright phones, 170vh held from the top:* the same story.
+  - The vertical clip rises from the gate, so it plays backwards here (`portraitReverse`); its poster is its last frame.
+  - The picture pushes in slowly as it sinks.
+  - The invitation lands at the foot with its scrim by 82%, then the hold.
 
 **Boot script.**
 - `src/lib/boot.ts` runs inline in `<head>` before first paint. It sets `data-motion` (from the remembered toggle or the system setting) and `data-seal`.
@@ -76,12 +92,12 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 
 **3D.**
 - The ring in chapter 03 is an SVG dial inside a CSS 3D tilt.
-- The curved strip after chapter 04 is a CSS 3D cylinder of eight plates. On desktop it turns with the scroll and can be dragged: free for two plates either way, then friction, and it eases back on release. On phones it holds on screen for 220vh while the scroll carries the row sideways and settles on the next view; each plate swings away as it leaves the centre, and a gold line fills as you go. Screens under 620px tall get a swipe row with the same swing (CSS scroll-driven animation, Chrome 115+ and Safari 26+).
+- The curved strip after chapter 04 is a CSS 3D cylinder of eight plates. On desktop it holds on screen for 280vh and the scroll turns it from the second view to the seventh, so all eight pass the centre, with a gold line filling under it. It can also be dragged: free for two plates either way, then friction, and it eases back on release. On phones it holds on screen for 220vh while the scroll carries the row sideways and settles on the next view; each plate swings away as it leaves the centre, and a gold line fills as you go. Screens under 620px tall are not held: desktop drifts as it passes, phones get a swipe row with the same swing (CSS scroll-driven animation, Chrome 115+ and Safari 26+).
 - The only WebGL is the gold ribbon beside the enquiry form (`RibbonLayer.tsx`, `src/lib/ribbonScene.ts`). It is desktop-only, and the static gold G replaces it everywhere else.
 
 **Motion vocabulary.** Three eases are used throughout: `expo.out` for arrivals, `power4.inOut` for masks and wipes, and `power2.out` for UI. Headlines rise through line masks, and chapter seams are clip-path insets and slits rather than fades. Hidden states are only ever set by script, so the server HTML is complete.
 
-**Choreography.** Groups arrive as a wave, not a metronome: `wave()` in `src/lib/gsap.ts` gives start offsets whose gaps shrink by a quarter each time. It sets the seal and hero letters, and each chapter's copy (`copyIn` in `ScrollFilm.tsx`): the eyebrow fades in place, the display lines rise, the text follows. The hero's tagline, intro and buttons land about 700ms after the seal opens. Exits go together, never in reverse order. **One section at a time:** every scroll animation finishes before the next section's begins. Phone chapters end their timeline when their hold ends (`bottom bottom`), the desktop strip stops turning as its foot reaches the bottom of the screen, and the gold film's reveal ends as chapter 06 starts. Interface motion uses the CSS tokens in `globals.css` (`--ease-out`, `--duration-ui`, `--duration-press`, `--duration-sheet-in/out`): buttons press to 0.97, the header compacts with transforms only, the phone menu is a sheet that slides down (a fade with motion off), and the form's summary and result views fade up as they appear. Hover effects apply only to a mouse or trackpad.
+**Choreography.** Groups arrive as a wave, not a metronome: `wave()` in `src/lib/gsap.ts` gives start offsets whose gaps shrink by a quarter each time. It sets the seal and hero letters, and each chapter's copy (`copyIn` in `ScrollFilm.tsx`): the eyebrow fades in place, the display lines rise, the text follows. The hero's name rises as the seal opens; its tagline, intro and buttons land with the scroll, at the end of the descent. Exits go together, never in reverse order. **One section at a time:** every scroll animation finishes before the next section's begins. Phone chapters end their timeline when their hold ends (`bottom bottom`), the strip turns only while it is held, and the gold film's reveal ends as chapter 06 starts. Interface motion uses the CSS tokens in `globals.css` (`--ease-out`, `--duration-ui`, `--duration-press`, `--duration-sheet-in/out`): buttons press to 0.97, the header compacts with transforms only, the phone menu is a sheet that slides down (a fade with motion off), and the form's summary and result views fade up as they appear. Hover effects apply only to a mouse or trackpad.
 
 ## Where things are
 
@@ -195,7 +211,7 @@ The media pipeline:
   - `media-manifest.json` has the size of every set.
 - **Still mode:** no frames load.
 
-The logo artwork is used as supplied. It is never redrawn, recoloured, inverted or stretched. The seal and the closing section use the standalone gold G.
+The logo artwork is used as supplied in the header, footer and closing section: never recoloured, inverted or stretched. The seal is the exception. It draws a vector trace of the supplied logo (`src/lib/logoMark.ts`, made with potrace) so the parts can animate separately. It is a stand-in: replace those paths with the client's master vector when it arrives.
 
 **Fonts.** Bodoni Moda (headings) and Manrope (text), self-hosted as latin-subset variable WOFF2 in `src/fonts/`. They are taken from the `@fontsource-variable` npm packages (v5.3.0), which repackage the Google Fonts releases. Both are under the SIL Open Font License 1.1, and the licence texts are alongside them.
 
@@ -205,8 +221,9 @@ These checks ran on the production build (`next build` + `next start`) in the Cl
 
 - **Build:** type-check and production build are clean, with no console errors during a full scroll.
 - **Desktop 1440×900, cinema mode:**
-  - The seal plays: G sweep, letters, counter to 100, gate split.
-  - Hero descent, landing on the invitation.
+  - The seal draws the logo (pen stroke on the G, DE, GLADYS, MEMORIAL LODGE) and opens.
+  - Hero descent: the name lifts away, the rail fills and lights its stops, the invitation lands by 88%, and the end is held. Scrolling back restores the opening.
+  - The curved strip holds and turns from view 02 to view 07, with the first and last views at the edges; the progress line fills.
   - The approach with the closing gold frame.
   - The ring turning with the orbit, with its three plates.
   - The aerial-to-plan cross-over, with the wall trace aligned to the compound.
@@ -215,7 +232,8 @@ These checks ran on the production build (`next build` + `next start`) in the Cl
   - "Enquire about this room" pre-selecting the room in the form.
 - **Phone 375×812, pass mode:**
   - No horizontal overflow.
-  - Hero with GLADYS on the vertical clip.
+  - Hero: the vertical clip plays backwards from the sky to the gate, the name lifts away, the rail fills, and the invitation lands at the foot.
+  - Every chapter, the strip and the rooms deck still hold, and nothing overflows sideways.
   - Films play as each chapter passes.
   - Stacked rooms.
 - **Motion off:** the still layout, with all copy visible and no frames requested.
@@ -225,7 +243,8 @@ These checks ran on the production build (`next build` + `next start`) in the Cl
 - **Load performance:** no Lighthouse, LCP, CLS or INP measurement for this version.
 - **Frame-scrub smoothness** on low-end phones and on slow networks. The frame cache and look-ahead are tuned by eye, not by measurement.
 - **Real browsers and devices:** Safari, iOS, Android and Firefox were not tested. Check sticky stages, canvas drawing, the CSS 3D strip and the date pickers there first.
-- **The curved strip** was rebuilt after its last visual check (plate order, radius and the cut-off behind the camera). It needs a fresh look on desktop.
+- **Dragging the curved strip** while it is held: a quick synthetic drag turned it and it eased back, but a slow, real drag was not tried.
+- **The seal on a phone:** the logo drawing was checked frame by frame on desktop only.
 - **Screen readers** (VoiceOver, TalkBack, NVDA) were not run. Each chapter has a real heading and alt text, but the reading order through pinned chapters was not checked with assistive technology.
 - **Contrast** of copy over moving footage was judged by eye at several frames, not measured per pixel.
 - **WhatsApp, email and endpoint delivery** were tested with placeholder values in the first version only; the new `room` field has not been sent to a real endpoint.

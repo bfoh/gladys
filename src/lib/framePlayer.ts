@@ -14,6 +14,8 @@ export type SequenceSource = {
   /** "d" = desktop set (1280 wide, 12fps), "m" = phone set. */
   set: 'd' | 'm';
   count: number;
+  /** Play the files last to first (a clip filmed the other way). Index 0 is then the last file. */
+  reverse?: boolean;
 };
 
 export type FramePlayerOptions = {
@@ -34,7 +36,8 @@ export type FramePlayerOptions = {
 };
 
 export function frameUrl(source: SequenceSource, index: number): string {
-  return `/media/seq/${source.id}/${source.set}/${String(index + 1).padStart(4, '0')}.webp`;
+  const file = source.reverse ? source.count - index : index + 1;
+  return `/media/seq/${source.id}/${source.set}/${String(file).padStart(4, '0')}.webp`;
 }
 
 const MAX_DPR = 1.5;

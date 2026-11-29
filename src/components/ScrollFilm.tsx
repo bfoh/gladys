@@ -45,6 +45,8 @@ export type FilmSegment = {
   fade?: number;
   /** Clip for upright phones (pass mode only). */
   portrait?: string;
+  /** The portrait clip was filmed the other way: play it last frame first. */
+  portraitReverse?: boolean;
   /** Desktop only. On phones the remaining clips are stretched over the whole pass. */
   cinemaOnly?: boolean;
   /** Crop focus, 0–1 on each axis. */
@@ -132,7 +134,14 @@ export function ScrollFilm({
     // Phones with their own choreography: one timeline from the arrival to the end of the hold.
     const phoneFilm = mode === 'pass' && passLength > 0 && Boolean(buildPass);
     const pin = { start: 0, end: 1 };
-    if (phoneFilm) pin.start = Math.min(0.6, window.innerHeight / root.offsetHeight);
+    if (phoneFilm) {
+      // The timeline starts as the chapter enters the screen (or at the top of the page, for
+      // the opening chapter, which is already in place: its hold is the whole timeline).
+      const top = root.getBoundingClientRect().top + window.scrollY;
+      const from = Math.max(0, top - window.innerHeight);
+      const to = top + root.offsetHeight - window.innerHeight;
+      pin.start = Math.min(0.6, (top - from) / (to - from || 1));
+    }
     // The film starts halfway through the arrival and has finished when the hold ends.
     const span = phoneFilm ? [pin.start / 2, 1] : [0, 1];
     const remap = (t: number) =>
@@ -145,8 +154,10 @@ export function ScrollFilm({
         layer.hidden = true;
         return null;
       }
-      const clip = mode === 'pass' && portrait && s.portrait ? s.portrait : s.clip;
-      const source = sequence(clip, set);
+      const upright = mode === 'pass' && portrait && Boolean(s.portrait);
+      const clip = upright && s.portrait ? s.portrait : s.clip;
+      const found = sequence(clip, set);
+      const source = found && upright && s.portraitReverse ? { ...found, reverse: true } : found;
       const canvas = layer.querySelector('canvas');
       if (!source || !canvas) return null;
       const isWarm = Boolean(warm) && i === firstActive;
@@ -200,7 +211,7 @@ export function ScrollFilm({
           defaults: { ease: 'none' },
           scrollTrigger: {
             trigger: root,
-            start: pinned ? 'top top' : 'top bottom',
+            start: pinned ? 'top top' : phoneFilm ? 'clamp(top bottom)' : 'top bottom',
             end: pinned || phoneFilm ? 'bottom bottom' : 'bottom top',
             // A little catch-up on phones smooths the copy and masks the 6fps frame steps.
             scrub: mode === 'cinema' ? 0.6 : phoneFilm ? 0.3 : true,
