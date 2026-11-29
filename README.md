@@ -1,0 +1,231 @@
+# De Gladys Memorial Lodge — "The Art of Arrival"
+
+A one-page site for De Gladys Memorial Lodge, Ghana, told as one continuous flight: the visitor descends from the sky, crosses the wall, circles the house, rises above it, studies the gold details, watches the evening come in, chooses a room and plans a stay. Scroll is the camera. Each chapter is one camera move, scrubbed frame by frame.
+
+The storyboard is in [docs/STORYBOARD.md](docs/STORYBOARD.md), with a visual version in [docs/storyboard/index.html](docs/storyboard/index.html).
+
+**Status: preview.**
+- No contact details are configured, so the form validates and shows a summary but sends nothing.
+- The site asks search engines not to index it.
+- Room rates show as "Rate on request".
+- All aerial, evening and room footage is AI-generated and needs the owner's sign-off.
+
+`npm run check:launch` lists what is still missing, and [LAUNCH-FACTS.md](LAUNCH-FACTS.md) covers what the owner needs to supply.
+
+## Run it
+
+On a Mac you can double-click `Start site.command` instead of typing the commands below.
+
+Requires Node.js 20.9 or newer.
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+```bash
+npm run build && npm start   # production build
+npm run typecheck            # TypeScript only
+npm run check:launch         # publish-readiness report (exits 1 until ready)
+```
+
+Dependencies are pinned to exact versions in `package.json` and `package-lock.json`: Next.js 16.4.6, React 19.3.1, GSAP 3.15.1, Three.js 0.187.0, TypeScript 7.0.2.
+
+## The page
+
+| # | Chapter | Component | Desktop scroll (pinned) |
+| --- | --- | --- | --- |
+| 00 | The Seal (preloader) | `Seal.tsx` | time-based, about 2.5 s |
+| 01 | Descent (hero) | `chapters/Descent.tsx` | 300vh |
+| 02 | Over the Wall | `chapters/OverTheWall.tsx` | 200vh |
+| 03 | Every Angle | `chapters/EveryAngle.tsx` | 300vh |
+| 04 | Above It All | `chapters/AboveItAll.tsx` | 250vh |
+| 04b | Every view (curved strip) | `chapters/AngleStrip.tsx` | not pinned; drifts as it passes |
+| 05 | Crafted in Gold | `chapters/CraftedInGold.tsx` | not pinned; lamp loop |
+| 06 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 330vh |
+| 07 | Three ways to stay | `chapters/Rooms.tsx` | 220vh, sideways |
+| 08 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
+| 09 | Closing | `Closing.tsx` | — |
+
+## How the chapters behave
+
+Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts`.
+
+| Mode | When | What happens |
+| --- | --- | --- |
+| `still` | Motion off (system setting or the on-page switch), data saver or 2G, before hydration, or no JavaScript | Posters and copy in normal flow. Nothing pins, scrubs or loads frames. |
+| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 70vh, 02 140vh, 03 and 04 160vh, 06 220vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the rooms pile up as a deck. |
+| `cinema` | Desktop with a fine pointer and motion on | Each stage sticks with CSS `position: sticky`. One scrubbed GSAP timeline per chapter drives both the frames and the chapter's choreography, so scrolling back plays it backwards. |
+
+**The frame player.** `src/lib/framePlayer.ts` draws WebP frames onto a canvas.
+- Frames load only while a chapter is within about one screen of the viewport. They are released when it leaves, and the canvas keeps its last picture.
+- Around the scroll position it loads up to 10 frames ahead and 4 behind, with 4 requests in flight and a cache of 28 frames.
+- Until the wanted frame arrives, it draws the nearest loaded one. Scrubbing never shows a blank canvas once the first frame is in.
+- Backing resolution is capped at 1.5× device pixels and 1920px wide.
+
+**The seal.**
+- Shown once per browser session, and only when motion is on.
+- The reveal is CSS and starts at first paint: the G is uncovered by a sweep that follows its curl, and GLADYS rises letter by letter.
+- The counter reports the hero's first 12 frames as they actually load. It is not a timer.
+- The gate opens when both are done, or after 3.8 s at most. "Skip intro" opens it at once.
+- A 6-second CSS failsafe removes the seal if scripts never run.
+
+**Boot script.**
+- `src/lib/boot.ts` runs inline in `<head>` before first paint. It sets `data-motion` (from the remembered toggle or the system setting) and `data-seal`.
+- It lives in a plain module because a server layout cannot import strings from a `'use client'` file. An earlier version imported them from one, so the script never reached the HTML. That is now fixed.
+
+**3D.**
+- The ring in chapter 03 is an SVG dial inside a CSS 3D tilt.
+- The curved strip after chapter 04 is a CSS 3D cylinder of eight plates. On desktop it turns with the scroll and can be dragged: free for two plates either way, then friction, and it eases back on release. On phones it holds on screen for 220vh while the scroll carries the row sideways and settles on the next view; each plate swings away as it leaves the centre, and a gold line fills as you go. Screens under 620px tall get a swipe row with the same swing (CSS scroll-driven animation, Chrome 115+ and Safari 26+).
+- The only WebGL is the gold ribbon beside the enquiry form (`RibbonLayer.tsx`, `src/lib/ribbonScene.ts`). It is desktop-only, and the static gold G replaces it everywhere else.
+
+**Motion vocabulary.** Three eases are used throughout: `expo.out` for arrivals, `power4.inOut` for masks and wipes, and `power2.out` for UI. Headlines rise through line masks, and chapter seams are clip-path insets and slits rather than fades. Hidden states are only ever set by script, so the server HTML is complete.
+
+**Choreography.** Groups arrive as a wave, not a metronome: `wave()` in `src/lib/gsap.ts` gives start offsets whose gaps shrink by a quarter each time. It sets the seal and hero letters, and each chapter's copy (`copyIn` in `ScrollFilm.tsx`): the eyebrow fades in place, the display lines rise, the text follows. The hero's tagline, intro and buttons land about 700ms after the seal opens. Exits go together, never in reverse order. **One section at a time:** every scroll animation finishes before the next section's begins. Phone chapters end their timeline when their hold ends (`bottom bottom`), the desktop strip stops turning as its foot reaches the bottom of the screen, and the gold film's reveal ends as chapter 06 starts. Interface motion uses the CSS tokens in `globals.css` (`--ease-out`, `--duration-ui`, `--duration-press`, `--duration-sheet-in/out`): buttons press to 0.97, the header compacts with transforms only, the phone menu is a sheet that slides down (a fade with motion off), and the form's summary and result views fade up as they appear. Hover effects apply only to a mouse or trackpad.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `property-config.json` | **The single source of business data**, rooms and rates included. Edit this, nothing else. |
+| `src/app/page.tsx`, `layout.tsx` | Page assembly, metadata, structured data, fonts, hero preload links |
+| `src/app/globals.css` | Tokens, header, form, plan and closing styles; extends `implementation/brand-tokens.css` |
+| `src/app/chapters.css` | Seal, chapters, ring, wall trace, strip, evening, rooms, and the phone and still layouts |
+| `src/components/ScrollFilm.tsx` | One chapter: poster, frame layers, sticky stage, scrubbed timeline, mode handling |
+| `src/components/chapters/` | The chapters, each a set of film segments plus a `build()` choreography |
+| `src/components/Seal.tsx` | The preloader exit |
+| `src/components/LoopFilm.tsx` | Poster-first looping clip with Pause/Play (chapter 05) |
+| `src/components/EnquiryForm.tsx`, `src/lib/enquiry.ts` | Form, validation, summary, WhatsApp/email links |
+| `src/lib/framePlayer.ts` | Canvas frame player, lazy wake/sleep |
+| `src/lib/scene.ts` | Scene mode, hero-progress bus, seal hand-off, room-select event |
+| `src/lib/sequences.ts`, `sequences.json` | Frame counts per clip and set (written by `scripts/count-frames.mjs`) |
+| `src/lib/boot.ts`, `src/lib/motion.tsx` | Pre-paint boot script; motion preference (system setting plus the on-page toggle) |
+| `scripts/prepare-web-media.sh` | Builds frames, loop and stills from the source clips |
+| `scripts/launch-check.mjs` | Publish-readiness check |
+| `media-src/` | Source clips and full-size stills (not served) |
+| `media-manifest.json` | Provenance and sizes of every generated asset |
+
+## Rooms and rates
+
+The three rooms live in `rooms` in `property-config.json`:
+
+```json
+{ "id": "deluxe", "name": "Deluxe", "bed": "One king bed", "summary": "…",
+  "guests": null, "rateGHS": null, "film": "room-deluxe", "concept": true }
+```
+
+- **`rateGHS`**: a number shows as "GH₵ 1,200 / night". `null` shows "Rate on request".
+- **`guests`**: a number adds a "Sleeps" row. `null` hides it.
+- **`concept: true`** labels the film "Artist's impression". Set it to `false` only once the film or photo shows the lodge's real room.
+
+The bed and summary for each room are a working interpretation and have not been confirmed by the lodge:
+- **Standard:** one double bed.
+- **Double:** two double beds.
+- **Deluxe:** one king bed, with doors onto the veranda.
+
+"Enquire about this room" scrolls to the form and pre-selects the room.
+
+## Business data and the enquiry form
+
+Everything factual comes from `property-config.json`. Unknown values stay `null` and the matching UI stays hidden. The code never infers a city, number, price, room or amenity. Malformed values, such as a phone number not in `+233…` form or a non-http URL, are treated as missing.
+
+What the form does depends on the config:
+
+| Config | Button | After a valid submit |
+| --- | --- | --- |
+| `mode: "preview"`, or no destination (current) | Review enquiry | "Preview — no enquiry has been sent", the summary, and Copy summary. No network request. |
+| `mode: "live"` + `whatsAppE164` and/or `email` | Review enquiry | "Not sent yet", with links that open WhatsApp or an email with the summary pre-filled. Opening a draft is never reported as sent. |
+| `mode: "live"` + `enquiryEndpoint` | Send enquiry | POSTs JSON. "Enquiry sent" only on a 2xx response. Anything else (non-2xx, 429, a timeout after 15 s, a network error) shows "Your enquiry was not sent" with retry and the fallbacks. |
+
+Validation rules:
+- Check-out is after check-in, and check-in is not before today in `Africa/Accra`.
+- 1–30 adults, and 0–20 children (optional).
+- A room from the list, or no preference.
+- A name, and a valid email or a phone number with country code.
+- A message of up to 1,000 characters.
+
+Errors appear in a focused summary and beside each field.
+
+**If you add an endpoint,** it receives `{ checkIn, checkOut, nights, adults, children, room, name, contact, contactKind, message, property, timezone }`, where `room` is the room's name or `null`. No server is included. The server must:
+- re-validate everything;
+- rate-limit, answering 429;
+- return 2xx only once the enquiry is stored or delivered;
+- allow the site's origin, if hosted elsewhere.
+
+The site collects no payment details and sends nothing to analytics (none is installed).
+
+Other config effects:
+- `canonicalOrigin` turns on the canonical URL, the absolute social image, the sitemap and a crawlable robots.txt (together with `mode: "live"`).
+- Address, phone, email and map link appear in the closing section when set.
+- `privacyCopyApproved` appears under the form.
+- `amenities`, `testimonials`, `historyApproved` and `policiesApproved` have no display module yet, so nothing is shown for them.
+- `renderingsApproved` records who confirmed the AI views; until it is set, the launch check blocks.
+
+## Media
+
+**Every moving image on the site is AI-generated.** The source clips were made with MAGI-2 on Higgsfield.
+- Exterior clips start from the client's one photograph (`reference/property-original.jpeg`) or from a frame of another clip.
+- Room clips are text-only concepts.
+
+The page says so twice: under the curved strip and in the footer.
+
+The media pipeline:
+
+1. Source clips sit in `media-src/film/`; full-size stills in `media-src/stills/`.
+2. `scripts/prepare-web-media.sh [clip …]` writes what the site serves (needs ffmpeg with libwebp and libx264):
+   - `public/media/seq/<clip>/d/` — desktop frames, 1280 wide at 12fps.
+   - `public/media/seq/<clip>/m/` — phone frames, 960 wide at 6fps (`hero-vertical`: 720 wide at 12fps).
+   - `public/media/loops/` — the lamp loop and its poster.
+   - `public/media/stills/` — 640, 1280 and, where needed, 1920 WebP stills.
+3. `node scripts/count-frames.mjs` updates `src/lib/sequences.json`.
+
+`scripts/process-footage.sh` is the older pipeline and has been superseded. `media-src/legacy/` holds the unused v1 media.
+
+**Payload:**
+- **First load:**
+  - The hero poster (preloaded).
+  - The first 12 hero frames:
+    - Desktop: about 1.4 MB.
+    - Upright phone: about 0.4 MB.
+    - Phone held sideways: about 0.8 MB.
+  - Fonts and scripts.
+- **Sequence frames:**
+  - Load only near the scroll position.
+  - Scrolling the whole page fetches at most about 48 MB of frames on desktop or 17 MB on a phone.
+  - `media-manifest.json` has the size of every set.
+- **Still mode:** no frames load.
+
+The logo artwork is used as supplied. It is never redrawn, recoloured, inverted or stretched. The seal and the closing section use the standalone gold G.
+
+**Fonts.** Bodoni Moda (headings) and Manrope (text), self-hosted as latin-subset variable WOFF2 in `src/fonts/`. They are taken from the `@fontsource-variable` npm packages (v5.3.0), which repackage the Google Fonts releases. Both are under the SIL Open Font License 1.1, and the licence texts are alongside them.
+
+## What was tested
+
+These checks ran on the production build (`next build` + `next start`) in the Claude desktop app's built-in Chromium browser, by screenshot review and in-page script checks. This is not the scripted 76-check suite or the Lighthouse runs of the first version; those results no longer apply and were not repeated.
+
+- **Build:** type-check and production build are clean, with no console errors during a full scroll.
+- **Desktop 1440×900, cinema mode:**
+  - The seal plays: G sweep, letters, counter to 100, gate split.
+  - Hero descent, landing on the invitation.
+  - The approach with the closing gold frame.
+  - The ring turning with the orbit, with its three plates.
+  - The aerial-to-plan cross-over, with the wall trace aligned to the compound.
+  - The gate slit into the evening, with the page darkening.
+  - The sideways room track, with its counter and "Rate on request".
+  - "Enquire about this room" pre-selecting the room in the form.
+- **Phone 375×812, pass mode:**
+  - No horizontal overflow.
+  - Hero with GLADYS on the vertical clip.
+  - Films play as each chapter passes.
+  - Stacked rooms.
+- **Motion off:** the still layout, with all copy visible and no frames requested.
+
+## Not verified
+
+- **Load performance:** no Lighthouse, LCP, CLS or INP measurement for this version.
+- **Frame-scrub smoothness** on low-end phones and on slow networks. The frame cache and look-ahead are tuned by eye, not by measurement.
+- **Real browsers and devices:** Safari, iOS, Android and Firefox were not tested. Check sticky stages, canvas drawing, the CSS 3D strip and the date pickers there first.
+- **The curved strip** was rebuilt after its last visual check (plate order, radius and the cut-off behind the camera). It needs a fresh look on desktop.
+- **Screen readers** (VoiceOver, TalkBack, NVDA) were not run. Each chapter has a real heading and alt text, but the reading order through pinned chapters was not checked with assistive technology.
+- **Contrast** of copy over moving footage was judged by eye at several frames, not measured per pixel.
+- **WhatsApp, email and endpoint delivery** were tested with placeholder values in the first version only; the new `room` field has not been sent to a real endpoint.

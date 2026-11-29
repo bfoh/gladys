@@ -1,0 +1,55 @@
+{
+  "name": "De Gladys Memorial Lodge",
+  "country": "Ghana",
+  "timezone": "Africa/Accra",
+  "mode": "preview",
+  "city": null,
+  "address": null,
+  "coordinates": null,
+  "phoneE164": null,
+  "whatsAppE164": null,
+  "email": null,
+  "bookingUrl": null,
+  "enquiryEndpoint": null,
+  "canonicalOrigin": null,
+  "mapUrl": null,
+  "rooms": [
+    {
+      "id": "standard",
+      "name": "Standard",
+      "bed": "One double bed",
+      "summary": "A calm, light room with one double bed and a window onto the palms.",
+      "guests": null,
+      "rateGHS": null,
+      "film": "room-standard",
+      "concept": true
+    },
+    {
+      "id": "double",
+      "name": "Double",
+      "bed": "Two double beds",
+      "summary": "Two double beds and a writing desk, for family or friends travelling together.",
+      "guests": null,
+      "rateGHS": null,
+      "film": "room-double",
+      "concept": true
+    },
+    {
+      "id": "deluxe",
+      "name": "Deluxe",
+      "bed": "One king bed, opening to the veranda",
+      "summary": "A king bed and glass doors that open onto the columned veranda.",
+      "guests": null,
+      "rateGHS": null,
+      "film": "room-deluxe",
+      "concept": true
+    }
+  ],
+  "renderingsApproved": null,
+  "amenities": [],
+  "testimonials": [],
+  "historyApproved": null,
+  "policiesApproved": null,
+  "privacyCopyApproved": null,
+  "analyticsEnabled": false
+}

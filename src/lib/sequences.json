@@ -1,0 +1,45 @@
+{
+  "aerial-orbit": {
+    "d": 120,
+    "m": 60
+  },
+  "day-to-night": {
+    "d": 120,
+    "m": 60
+  },
+  "drone-ascent": {
+    "d": 97,
+    "m": 48
+  },
+  "drone-orbit": {
+    "d": 120,
+    "m": 60
+  },
+  "gate-opens": {
+    "d": 62,
+    "m": 31
+  },
+  "hero-vertical": {
+    "m": 74
+  },
+  "over-the-wall": {
+    "d": 74,
+    "m": 37
+  },
+  "room-deluxe": {
+    "d": 62,
+    "m": 31
+  },
+  "room-double": {
+    "d": 62,
+    "m": 31
+  },
+  "room-standard": {
+    "d": 62,
+    "m": 31
+  },
+  "top-down": {
+    "d": 74,
+    "m": 37
+  }
+}

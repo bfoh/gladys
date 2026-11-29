@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// Publish-readiness check. Reads property-config.json and reports what is
+// still missing. Exits 1 while anything blocking remains, so it can gate a deploy.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const path = fileURLToPath(new URL('../property-config.json', import.meta.url));
+const config = JSON.parse(readFileSync(path, 'utf8'));
+
+const has = (v) => typeof v === 'string' && v.trim() !== '';
+const e164 = (v) => has(v) && /^\+[1-9]\d{6,14}$/.test(v.trim());
+const url = (v) => {
+  try {
+    return has(v) && ['http:', 'https:'].includes(new URL(v).protocol);
+  } catch {
+    return false;
+  }
+};
+
+const blocking = [];
+const advisory = [];
+
+if (config.name !== 'De Gladys Memorial Lodge') advisory.push(`name is "${config.name}" — check it matches the approved logo spelling.`);
+if (config.mode !== 'live') blocking.push('mode is "preview": the form only previews an enquiry and the site asks search engines not to index it. Set "live" once a destination below is verified.');
+
+const destinations = [];
+if (has(config.whatsAppE164)) (e164(config.whatsAppE164) ? destinations : blocking).push(e164(config.whatsAppE164) ? 'WhatsApp' : 'whatsAppE164 is not in E.164 form (for example +233XXXXXXXXX).');
+if (has(config.email)) (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email.trim()) ? destinations : blocking).push(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(config.email.trim()) ? 'email' : 'email is not a valid address.');
+if (has(config.enquiryEndpoint)) destinations.push('enquiry endpoint');
+if (destinations.length === 0) blocking.push('No enquiry destination: set at least one of whatsAppE164, email or enquiryEndpoint (and test it end to end).');
+if (has(config.enquiryEndpoint)) advisory.push('enquiryEndpoint is set: confirm the server validates input, rate-limits (429), returns 2xx only when the enquiry is stored or delivered, and has been tested with a real submission.');
+
+if (has(config.phoneE164) && !e164(config.phoneE164)) blocking.push('phoneE164 is not in E.164 form.');
+if (!has(config.phoneE164) && !has(config.whatsAppE164) && !has(config.email)) blocking.push('No contact detail (phone, WhatsApp or email) to show guests.');
+if (!has(config.city) || !has(config.address)) blocking.push('Location incomplete: city and address are needed so guests can find the lodge.');
+if (!url(config.canonicalOrigin)) blocking.push('canonicalOrigin missing: no canonical URL, absolute social image or sitemap is emitted, and robots.txt disallows crawling.');
+if (!has(config.privacyCopyApproved)) blocking.push('privacyCopyApproved missing: the form collects a name and contact detail, so approved privacy wording is required.');
+if (!has(config.policiesApproved)) advisory.push('policiesApproved missing: check-in/out times, cancellation and payment terms are not published.');
+if (!url(config.mapUrl)) advisory.push('mapUrl missing: no "Open map" link.');
+if (!config.coordinates) advisory.push('coordinates missing: structured data has no geo (it is never guessed).');
+const rooms = Array.isArray(config.rooms) ? config.rooms : [];
+if (rooms.length === 0) advisory.push('rooms is empty: the rooms chapter is hidden.');
+const unpriced = rooms.filter((r) => !(typeof r.rateGHS === 'number' && r.rateGHS > 0)).map((r) => r.name);
+if (unpriced.length) advisory.push(`No nightly rate for: ${unpriced.join(', ')}. These show "Rate on request" until rateGHS is set.`);
+const concept = rooms.filter((r) => r.concept).map((r) => r.name);
+if (concept.length) blocking.push(`Room films are concepts, not the lodge's rooms (${concept.join(', ')}). Replace them with real room photos or footage, or get the owner's written approval to publish them labelled "Artist's impression".`);
+const unconfirmed = rooms.filter((r) => !r.guests).map((r) => r.name);
+if (unconfirmed.length) advisory.push(`Guest numbers not set for: ${unconfirmed.join(', ')}. Also confirm each room's bed description.`);
+if (!has(config.renderingsApproved)) blocking.push('renderingsApproved missing: the aerial, orbit and evening views are AI renderings from one photograph. The owner must confirm they match the property (sides, rear, compound, lighting) or supply real drone footage; record who approved it and when.');
+if (!Array.isArray(config.amenities) || config.amenities.length === 0) advisory.push('amenities is empty: none are claimed on the page.');
+if (!has(config.historyApproved)) advisory.push('historyApproved missing: nothing is said about the story behind the name.');
+if (has(config.bookingUrl) && !url(config.bookingUrl)) blocking.push('bookingUrl is not a valid http(s) URL.');
+if (config.analyticsEnabled) advisory.push('analyticsEnabled is true, but no analytics is integrated. If you add it, never send form contents, and update the privacy copy.');
+advisory.push('Manual: confirm commercial rights to the property photograph and logo, and owner sign-off on all copy.');
+
+console.log(`\nPublish readiness — ${config.name}\n`);
+if (destinations.length) console.log(`Enquiry destinations configured: ${destinations.join(', ')}\n`);
+console.log(blocking.length ? `BLOCKING (${blocking.length})` : 'No blocking items.');
+blocking.forEach((line) => console.log(`  ✗ ${line}`));
+console.log(`\nTo review (${advisory.length})`);
+advisory.forEach((line) => console.log(`  • ${line}`));
+console.log(blocking.length ? '\nResult: NOT ready to publish.\n' : '\nResult: configuration is complete. Run the manual checks before publishing.\n');
+process.exit(blocking.length ? 1 : 0);

@@ -1,0 +1,601 @@
+<title>De Gladys Storyboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a production storyboard. A scroll ruler up top, then one row per chapter:
+   left rail = chapter facts, right = scrubbable monitor + four keyframes + direction notes. */
+:root {
+  --bg: #F5EFE6;
+  --surface: #FBF8F3;
+  --ink: #32131C;
+  --wine: #5A2030;
+  --gold: #9C7E4C;
+  --gold-soft: #B99A66;
+  --muted: #6D5A5D;
+  --rule: rgba(90, 32, 48, .16);
+  --monitor: #1A0B10;
+  --display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --text: "Manrope", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1C0C11; --surface: #26111A; --ink: #F5EFE6; --wine: #D9A3B0;
+    --gold: #CDB07D; --gold-soft: #B99A66; --muted: #BCA9AC; --rule: rgba(245, 239, 230, .14);
+    --monitor: #0E0508; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1C0C11; --surface: #26111A; --ink: #F5EFE6; --wine: #D9A3B0;
+  --gold: #CDB07D; --gold-soft: #B99A66; --muted: #BCA9AC; --rule: rgba(245, 239, 230, .14);
+  --monitor: #0E0508; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 16px/1.6 var(--text);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 96px;
+}
+.wrap { max-width: 1320px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+.eyebrow { font: 600 12px/1.2 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+
+/* Masthead */
+.mast { display: grid; grid-template-columns: auto 1fr; gap: 40px; align-items: end; padding-block: 48px 36px; border-bottom: 1px solid var(--rule); }
+.mast img { width: 132px; height: auto; background: #F5EFE6; padding: 14px; border-radius: 2px; }
+.mast h1 { font-size: clamp(40px, 6.4vw, 84px); line-height: .95; letter-spacing: -.01em; color: var(--wine); }
+.mast h1 em { font-style: italic; color: var(--gold); }
+.mast .lede { margin-top: 18px; max-width: 62ch; color: var(--muted); font-size: 17px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 20px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 600; }
+
+/* Scroll ruler */
+.ruler { padding-block: 32px 8px; }
+.ruler-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.ruler-head h2 { font-size: 26px; }
+.ruler-head span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { display: flex; height: 54px; border: 1px solid var(--rule); border-radius: 2px; overflow: hidden; }
+.bar a { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; min-width: 0; color: var(--ink); text-decoration: none; border-right: 1px solid var(--rule); font-size: 12px; line-height: 1.25; transition: background .2s; }
+.bar a:last-child { border-right: 0; }
+.bar a:hover, .bar a:focus-visible { background: var(--surface); outline: none; }
+.bar a b { font-family: var(--display); font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar a small { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--gold-soft); opacity: .55; }
+.bar a.free::after { opacity: 0; }
+
+/* Chapters */
+.chapter { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 48px; padding-block: 56px; border-bottom: 1px solid var(--rule); scroll-margin-top: 16px; }
+.rail { display: flex; flex-direction: column; gap: 14px; }
+.num { font-family: var(--display); font-size: 64px; line-height: .9; color: var(--gold-soft); font-variant-numeric: lining-nums; }
+.rail h2 { font-size: clamp(30px, 3vw, 40px); line-height: 1.05; color: var(--wine); }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; margin-top: 6px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.facts code { font: 500 12.5px/1.4 ui-monospace, "SF Mono", Menlo, monospace; }
+
+.stage { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.monitor { position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: var(--monitor); border-radius: 3px; overflow: hidden; }
+.monitor img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.monitor img.on { opacity: 1; }
+.monitor .tag { position: absolute; left: 14px; top: 12px; font: 600 11px/1 var(--text); letter-spacing: .14em; text-transform: uppercase; color: #F5EFE6; background: rgba(26, 11, 16, .55); padding: 6px 8px; border-radius: 2px; }
+.monitor .pct { position: absolute; right: 14px; top: 12px; font: 600 12px/1 var(--text); color: #F5EFE6; background: rgba(26, 11, 16, .55); padding: 6px 8px; border-radius: 2px; font-variant-numeric: tabular-nums; }
+.overlay-type { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-family: var(--display); color: #F5EFE6; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+
+.scrub { display: flex; align-items: center; gap: 14px; }
+.scrub label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.scrub input { flex: 1; min-width: 0; accent-color: var(--wine); }
+
+.keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.keys button { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.keys button img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; outline: 1px solid var(--rule); outline-offset: -1px; transition: outline-color .2s; }
+.keys button:hover img, .keys button:focus-visible img, .keys button[aria-pressed="true"] img { outline: 2px solid var(--gold-soft); outline-offset: -2px; }
+.keys button:focus-visible { outline: none; }
+
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 10px; }
+.notes h3 { font: 600 12px/1.2 var(--text); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.notes p { font-size: 15px; line-height: 1.55; }
+.notes q { font-family: var(--display); font-style: italic; quotes: "“" "”"; }
+
+/* Seal (preloader) mock */
+.seal { aspect-ratio: 16 / 9; max-width: 100%; background: #F5EFE6; border-radius: 3px; display: grid; place-items: center; position: relative; overflow: hidden; outline: 1px solid var(--rule); outline-offset: -1px; }
+.seal img { width: min(34%, 260px); height: auto; }
+.seal .count { position: absolute; right: 22px; bottom: 16px; font: 500 14px/1 var(--text); color: #5A2030; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.seal .split { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(90,32,48,.25); }
+
+/* Small cards for the last chapters */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.card { display: flex; flex-direction: column; gap: 10px; }
+.card .ph { aspect-ratio: 4 / 3; border-radius: 3px; overflow: hidden; background: var(--surface); outline: 1px solid var(--rule); outline-offset: -1px; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center; padding: 16px; }
+.card .ph img { width: 100%; height: 100%; object-fit: cover; }
+.card .ph.wine { background: #32131C; }
+.card .ph.wine img { width: 34%; height: auto; object-fit: contain; }
+.card h3 { font-size: 22px; color: var(--wine); }
+.card p { font-size: 14.5px; color: var(--muted); }
+
+.duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* Rooms */
+.rooms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.room { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.room-img { position: relative; aspect-ratio: 4 / 3; border-radius: 3px; overflow: hidden; background: var(--monitor); }
+.room-img img { width: 100%; height: 100%; object-fit: cover; }
+.concept { position: absolute; left: 10px; top: 10px; font: 600 10.5px/1 var(--text); letter-spacing: .14em; text-transform: uppercase; color: #F5EFE6; background: rgba(26, 11, 16, .6); padding: 6px 8px; border-radius: 2px; }
+.room-head { display: flex; flex-direction: column; gap: 2px; }
+.room-n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.room h3 { font-size: 30px; line-height: 1.05; color: var(--wine); }
+.room-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 13.5px; }
+.room-facts dt { color: var(--muted); }
+.room-facts dd { margin: 0; }
+.rate { display: flex; flex-direction: column; gap: 2px; padding-top: 10px; border-top: 1px solid var(--gold-soft); }
+.rate-v { font-family: var(--display); font-size: 26px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rate-u { font-size: 12.5px; color: var(--muted); }
+
+/* Mobile */
+.phones { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.phone { width: 180px; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; border: 6px solid var(--monitor); background: var(--monitor); }
+.phone img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.phone-notes { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+.phone-notes li { margin-bottom: 6px; }
+.phone-notes ul { margin: 0; padding-left: 18px; }
+
+/* Ledger */
+.ledger { padding-block: 56px 0; }
+.ledger h2 { font-size: 34px; color: var(--wine); margin-bottom: 18px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 720px; }
+th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 11.5px/1.2 var(--text); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+td.n { font-variant-numeric: tabular-nums; text-align: right; }
+th.n { text-align: right; }
+td code { font: 500 12.5px/1.4 ui-monospace, "SF Mono", Menlo, monospace; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--rule); white-space: nowrap; }
+.pill.ok { color: var(--wine); border-color: var(--gold-soft); }
+.pill.redo { color: var(--muted); }
+tfoot td { font-weight: 600; border-bottom: 0; }
+
+.caveat { margin-top: 40px; padding: 22px 24px; border-left: 2px solid var(--gold-soft); background: var(--surface); max-width: 80ch; }
+.caveat h3 { font-size: 22px; color: var(--wine); margin-bottom: 8px; }
+.caveat p { font-size: 15px; color: var(--ink); }
+
+@media (max-width: 980px) {
+  .chapter { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 40px; }
+  .notes { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .trio, .duo { grid-template-columns: minmax(0, 1fr); }
+  .rooms { grid-template-columns: minmax(0, 1fr); }
+  .room-img { aspect-ratio: 16 / 10; }
+  .bar a small { display: none; }
+}
+@media (max-width: 640px) {
+  .mast { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .mast img { width: 104px; }
+  .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar { height: 44px; }
+  .bar a { padding: 0 4px; }
+  .bar a b { font-size: 11px; }
+  .num { font-size: 48px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .monitor img { transition: opacity .12s linear; }
+}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <img src="frames/logo-stacked.webp" alt="De Gladys Memorial Lodge logo" width="720" height="720">
+  <div>
+    <p class="eyebrow">Scroll storyboard · v2 · 29 Nov 2026</p>
+    <h1>The Art of <em>Arrival</em></h1>
+    <p class="lede">One continuous flight, scrubbed by scroll. The visitor drops out of the sky, crosses the wall, circles the house, studies the gold, chooses a room, and stays until the lamps are lit. Every exterior frame below comes from MAGI-2 footage generated from the client's single photograph. The room frames are concepts.</p>
+    <div class="meta">
+      <span><b>10</b> chapters</span>
+      <span><b>≈1,620vh</b> pinned scroll on desktop</span>
+      <span><b>12</b> clips · 1080p · silent</span>
+      <span><b>MAGI-2</b> on Higgsfield</span>
+    </div>
+  </div>
+</header>
+
+<section class="ruler" aria-labelledby="ruler-h">
+  <div class="ruler-head">
+    <h2 id="ruler-h">Scroll map</h2>
+    <span>Bar width = pinned scroll length on desktop</span>
+  </div>
+  <nav class="bar" aria-label="Chapters">
+    <a class="free" href="#c00" style="flex: 60"><b>00 Seal</b><small>2.4s</small></a>
+    <a href="#c01" style="flex: 300"><b>01 Descent</b><small>300vh</small></a>
+    <a href="#c02" style="flex: 200"><b>02 Over the Wall</b><small>200vh</small></a>
+    <a href="#c03" style="flex: 300"><b>03 Every Angle</b><small>300vh</small></a>
+    <a href="#c04" style="flex: 250"><b>04 Above It All</b><small>250vh</small></a>
+    <a href="#c05" style="flex: 120"><b>05 Gold</b><small>120vh</small></a>
+    <a href="#c06" style="flex: 250"><b>06 Last Lamp</b><small>250vh</small></a>
+    <a href="#c07" style="flex: 200"><b>07 Rooms</b><small>200vh</small></a>
+    <a class="free" href="#c08" style="flex: 90"><b>08–09 Stay</b><small>free</small></a>
+  </nav>
+</section>
+
+<!-- 00 -->
+<section class="chapter" id="c00">
+  <div class="rail">
+    <span class="num">00</span>
+    <h2>The Seal</h2>
+    <dl class="facts">
+      <dt>Type</dt><dd>Preloader, time-based</dd>
+      <dt>Length</dt><dd>≈ 2.4s, skippable</dd>
+      <dt>Footage</dt><dd>none</dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="seal" aria-label="Preloader mock-up: the stacked logo on ivory with a counter">
+      <img src="frames/logo-stacked.webp" alt="" width="720" height="720">
+      <span class="split"></span>
+      <span class="count">100</span>
+    </div>
+    <div class="notes">
+      <div><h3>On screen</h3><p>Ivory field. The gold G is revealed by a mask that follows its curl, then GLADYS rises letter by letter. A counter runs 000 → 100 in tabular figures.</p></div>
+      <div><h3>Logo rule</h3><p>The supplied PNG is masked, never redrawn or recoloured. The first frame of 01 is decoded behind it before the exit starts.</p></div>
+      <div><h3>Out</h3><p>The ivory splits down the centre line and opens like the two halves of a gate onto the high aerial frame of 01.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 -->
+<section class="chapter" id="c01" data-scrub>
+  <div class="rail">
+    <span class="num">01</span>
+    <h2>Descent</h2>
+    <dl class="facts">
+      <dt>Scroll</dt><dd>300vh, pinned</dd>
+      <dt>Clip</dt><dd><code>drone-ascent</code>, reversed</dd>
+      <dt>Frames</dt><dd>97 @ 12fps</dd>
+      <dt>Role</dt><dd>Hero</dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="monitor"><span class="tag">Descent</span><span class="pct">0%</span>
+      <img class="on" src="frames/descent-1.jpg" alt="High aerial three-quarter view over the lodge roof, palms and red roofs of the neighbourhood" width="960" height="540">
+      <img src="frames/descent-2.jpg" alt="Drone lower over the roof, the veranda appearing" width="960" height="540">
+      <img src="frames/descent-3.jpg" alt="Drone at roof height facing the veranda" width="960" height="540">
+      <img src="frames/descent-4.jpg" alt="The client photograph framing: gate pillars, egg lamps and veranda" width="960" height="540">
+    </div>
+    <div class="scrub"><label for="s01">Scroll</label><input id="s01" type="range" min="0" max="300" value="0" step="1"></div>
+    <div class="keys">
+      <button type="button" data-k="0" aria-pressed="true"><img src="frames/descent-1.jpg" alt="" width="960" height="540">0% · high aerial</button>
+      <button type="button" data-k="1"><img src="frames/descent-2.jpg" alt="" width="960" height="540">33% · over the roof</button>
+      <button type="button" data-k="2"><img src="frames/descent-3.jpg" alt="" width="960" height="540">66% · roof height</button>
+      <button type="button" data-k="3"><img src="frames/descent-4.jpg" alt="" width="960" height="540">100% · the photograph</button>
+    </div>
+    <div class="notes">
+      <div><h3>Camera</h3><p>From a high three-quarter aerial over the palms, the drone sinks over the roof and lands on the exact framing of the client's photo.</p></div>
+      <div><h3>Type</h3><p>GLADYS at about 22vw in ivory Bodoni across the sky. The letters track apart and lift as the roof rises, then dissolve. At rest: <q>A gracious arrival.</q> and the Enquire button.</p></div>
+      <div><h3>Out</h3><p>Ends on the photograph's framing. 02 starts on the same frame, so there is no cut.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="chapter" id="c02" data-scrub>
+  <div class="rail">
+    <span class="num">02</span>
+    <h2>Over the Wall</h2>
+    <dl class="facts">
+      <dt>Scroll</dt><dd>200vh, pinned</dd>
+      <dt>Clip</dt><dd><code>over-the-wall</code></dd>
+      <dt>Frames</dt><dd>74 @ 12fps</dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="monitor"><span class="tag">Over the Wall</span><span class="pct">0%</span>
+      <img class="on" src="frames/wall-1.jpg" alt="Gate pillars and boundary wall in front of the lodge" width="960" height="540">
+      <img src="frames/wall-2.jpg" alt="Camera rising level with the egg lamps" width="960" height="540">
+      <img src="frames/wall-3.jpg" alt="Camera between the two amber egg lamps" width="960" height="540">
+      <img src="frames/wall-4.jpg" alt="Close on the veranda columns and railings" width="960" height="540">
+    </div>
+    <div class="scrub"><label for="s02">Scroll</label><input id="s02" type="range" min="0" max="300" value="0" step="1"></div>
+    <div class="keys">
+      <button type="button" data-k="0" aria-pressed="true"><img src="frames/wall-1.jpg" alt="" width="960" height="540">0% · the wall</button>
+      <button type="button" data-k="1"><img src="frames/wall-2.jpg" alt="" width="960" height="540">33% · rising</button>
+      <button type="button" data-k="2"><img src="frames/wall-3.jpg" alt="" width="960" height="540">66% · between the lamps</button>
+      <button type="button" data-k="3"><img src="frames/wall-4.jpg" alt="" width="960" height="540">100% · the veranda</button>
+    </div>
+    <div class="notes">
+      <div><h3>Camera</h3><p>Rises just over the boundary wall, passes between the two amber egg lamps and glides toward the veranda.</p></div>
+      <div><h3>Type</h3><p>Chapter mark <q>02 · The approach</q>. Two short lines reveal through a line mask, set left, clear of the columns.</p></div>
+      <div><h3>Out</h3><p>In the last 20% a gold hairline frame closes in from the viewport edges to an 82% inset, turning the film into a framed picture.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="chapter" id="c03" data-scrub>
+  <div class="rail">
+    <span class="num">03</span>
+    <h2>Every Angle</h2>
+    <dl class="facts">
+      <dt>Scroll</dt><dd>300vh, pinned</dd>
+      <dt>Clip</dt><dd><code>drone-orbit</code></dd>
+      <dt>Frames</dt><dd>120 @ 12fps</dd>
+      <dt>3D</dt><dd>Gold ring, Three.js</dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="monitor"><span class="tag">Every Angle</span><span class="pct">0%</span>
+      <img class="on" src="frames/orbit-1.jpg" alt="Starting view from the gate" width="960" height="540">
+      <img src="frames/orbit-2.jpg" alt="Drone rising and arcing toward the front" width="960" height="540">
+      <img src="frames/orbit-3.jpg" alt="Front elevation with ground-floor doors" width="960" height="540">
+      <img src="frames/orbit-4.jpg" alt="Full front elevation from above the forecourt" width="960" height="540">
+    </div>
+    <div class="scrub"><label for="s03">Scroll</label><input id="s03" type="range" min="0" max="300" value="0" step="1"></div>
+    <div class="keys">
+      <button type="button" data-k="0" aria-pressed="true"><img src="frames/orbit-1.jpg" alt="" width="960" height="540">0° · the gate</button>
+      <button type="button" data-k="1"><img src="frames/orbit-2.jpg" alt="" width="960" height="540">30° · rising</button>
+      <button type="button" data-k="2"><img src="frames/orbit-3.jpg" alt="" width="960" height="540">60° · front</button>
+      <button type="button" data-k="3"><img src="frames/orbit-4.jpg" alt="" width="960" height="540">90° · full elevation</button>
+    </div>
+    <div class="notes">
+      <div><h3>Camera</h3><p>Rises to roof height and arcs round from the gate view to the full front elevation, revealing the ground floor and its gold-trimmed doors.</p></div>
+      <div><h3>3D and type</h3><p>A thin gold ring in real 3D sits in perspective under the building and turns with the orbit. A degree ticker counts 000° → 090°. Title: <q>Seen from every side.</q></p></div>
+      <div><h3>Out</h3><p>At 30, 60 and 90% the frame holds for a beat and a still slides out to the right. These stills become the plates in 04.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="chapter" id="c04" data-scrub>
+  <div class="rail">
+    <span class="num">04</span>
+    <h2>Above It All</h2>
+    <dl class="facts">
+      <dt>Scroll</dt><dd>250vh, pinned</dd>
+      <dt>Clips</dt><dd><code>aerial-orbit</code> then <code>top-down</code></dd>
+      <dt>Frames</dt><dd>120 + 74 @ 12fps</dd>
+      <dt>3D</dt><dd>Curved strip of plates</dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="monitor"><span class="tag">Above It All</span><span class="pct">0%</span>
+      <img class="on" src="frames/above-1.jpg" alt="High aerial over the roof and compound" width="960" height="540">
+      <img src="frames/above-2.jpg" alt="Orbiting to the side of the compound" width="960" height="540">
+      <img src="frames/above-3.jpg" alt="View from the rear of the compound toward the neighbourhood" width="960" height="540">
+      <img src="frames/above-4.jpg" alt="Near top-down view of the roof and walled compound" width="960" height="540">
+    </div>
+    <div class="scrub"><label for="s04">Scroll</label><input id="s04" type="range" min="0" max="300" value="0" step="1"></div>
+    <div class="keys">
+      <button type="button" data-k="0" aria-pressed="true"><img src="frames/above-1.jpg" alt="" width="960" height="540">0% · high aerial</button>
+      <button type="button" data-k="1"><img src="frames/above-2.jpg" alt="" width="960" height="540">33% · side</button>
+      <button type="button" data-k="2"><img src="frames/above-3.jpg" alt="" width="960" height="540">66% · rear</button>
+      <button type="button" data-k="3"><img src="frames/above-4.jpg" alt="" width="960" height="540">100% · overhead</button>
+    </div>
+    <div class="notes">
+      <div><h3>Camera</h3><p>A high orbit over the compound, then the camera tilts until it looks straight down on the roof.</p></div>
+      <div><h3>Page</h3><p>At the overhead frame, a gold line traces the compound wall like an architect's plan. The stills from 03 and 04 sit on a curved 3D strip that drifts with scroll and can be dragged.</p></div>
+      <div><h3>Out</h3><p>The plates drift off to the left and the page turns to ivory for the details.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="chapter" id="c05" data-scrub>
+  <div class="rail">
+    <span class="num">05</span>
+    <h2>Crafted in Gold</h2>
+    <dl class="facts">
+      <dt>Scroll</dt><dd>120vh, gate pinned</dd>
+      <dt>Clips</dt><dd><code>lamp-macro</code> (loop), <code>gate-opens</code> (scrub)</dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="monitor"><span class="tag">Crafted in Gold</span><span class="pct">0%</span>
+      <img class="on" src="frames/lamp-1.jpg" alt="Macro of the amber egg lamp on its pillar, veranda soft behind" width="960" height="540">
+      <img src="frames/lamp-2.jpg" alt="The lamp after a slow lateral dolly" width="960" height="540">
+      <img src="frames/gate-1.jpg" alt="The narrow black gate with its gold ornament between the pillars" width="960" height="540">
+      <img src="frames/gate-2.jpg" alt="The gate open onto the lodge forecourt" width="960" height="540">
+    </div>
+    <div class="scrub"><label for="s05">Scroll</label><input id="s05" type="range" min="0" max="300" value="0" step="1"></div>
+    <div class="keys">
+      <button type="button" data-k="0" aria-pressed="true"><img src="frames/lamp-1.jpg" alt="" width="960" height="540">Lamp · loop start</button>
+      <button type="button" data-k="1"><img src="frames/lamp-2.jpg" alt="" width="960" height="540">Lamp · loop end</button>
+      <button type="button" data-k="2"><img src="frames/gate-1.jpg" alt="" width="960" height="540">Gate · closed</button>
+      <button type="button" data-k="3"><img src="frames/gate-2.jpg" alt="" width="960" height="540">Gate · open</button>
+    </div>
+    <div class="notes">
+      <div><h3>Camera</h3><p>A macro on the amber egg lamp with a slow lateral dolly. Then, straight on, the gate swings open as you scroll.</p></div>
+      <div><h3>Type</h3><p>Editorial split: an oversized Bodoni <q>Crafted in gold.</q> beside the lamp loop, with a short caption in Manrope.</p></div>
+      <div><h3>Out</h3><p>The widening gap in the gate becomes the mask that reveals chapter 06.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="chapter" id="c06" data-scrub>
+  <div class="rail">
+    <span class="num">06</span>
+    <h2>First Light to Last Lamp</h2>
+    <dl class="facts">
+      <dt>Scroll</dt><dd>250vh, pinned</dd>
+      <dt>Clip</dt><dd><code>day-to-night</code></dd>
+      <dt>Frames</dt><dd>120 @ 12fps</dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="monitor"><span class="tag">Last Lamp</span><span class="pct">0%</span>
+      <img class="on" src="frames/night-1.jpg" alt="The lodge in bright daylight" width="960" height="540">
+      <img src="frames/night-2.jpg" alt="Golden hour light on the facade" width="960" height="540">
+      <img src="frames/night-3.jpg" alt="Pink dusk sky, egg lamps beginning to glow" width="960" height="540">
+      <img src="frames/night-4.jpg" alt="Night: egg lamps, globe lamp and veranda lights glowing" width="960" height="540">
+    </div>
+    <div class="scrub"><label for="s06">Scroll</label><input id="s06" type="range" min="0" max="300" value="0" step="1"></div>
+    <div class="keys">
+      <button type="button" data-k="0" aria-pressed="true"><img src="frames/night-1.jpg" alt="" width="960" height="540">0% · day</button>
+      <button type="button" data-k="1"><img src="frames/night-2.jpg" alt="" width="960" height="540">33% · golden hour</button>
+      <button type="button" data-k="2"><img src="frames/night-3.jpg" alt="" width="960" height="540">55% · dusk</button>
+      <button type="button" data-k="3"><img src="frames/night-4.jpg" alt="" width="960" height="540">100% · lamps lit</button>
+    </div>
+    <div class="notes">
+      <div><h3>Camera</h3><p>Locked off. Day warms to golden hour, then pink dusk and blue hour. The egg lamps, the globe lamp and the veranda lights come on.</p></div>
+      <div><h3>Page</h3><p>The page background moves ivory → wine → deep wine in step with the light, and the type flips to ivory. <q>From first light</q> early, <q>to the last lamp.</q> as the lamps ignite.</p></div>
+      <div><h3>Out</h3><p>The page is already deep wine. The night frame stays behind the enquiry form.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="chapter" id="c07">
+  <div class="rail">
+    <span class="num">07</span>
+    <h2>Three Ways to Stay</h2>
+    <dl class="facts">
+      <dt>Scroll</dt><dd>200vh, pinned, sideways</dd>
+      <dt>Clips</dt><dd><code>room-standard</code>, <code>room-double</code>, <code>room-deluxe</code></dd>
+      <dt>Frames</dt><dd>62 each @ 12fps</dd>
+      <dt>Data</dt><dd><code>rooms</code> in <code>property-config.json</code></dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="rooms">
+      <article class="room">
+        <div class="room-img"><img src="frames/room-standard.jpg" alt="Concept image of the Standard room: one double bed, ivory linen, wine throw, brass lamps" width="960" height="540"><span class="concept">Concept</span></div>
+        <div class="room-head"><span class="room-n">01 / 03</span><h3>Standard</h3></div>
+        <dl class="room-facts"><dt>Bed</dt><dd>One double bed</dd><dt>Guests</dt><dd>Up to 2</dd></dl>
+        <div class="rate"><span class="rate-v">GH₵ ——</span><span class="rate-u">per night · rate to confirm</span></div>
+      </article>
+      <article class="room">
+        <div class="room-img"><img src="frames/room-double.jpg" alt="Concept image of the Double room: two double beds side by side, brass lamp between" width="960" height="540"><span class="concept">Concept</span></div>
+        <div class="room-head"><span class="room-n">02 / 03</span><h3>Double</h3></div>
+        <dl class="room-facts"><dt>Bed</dt><dd>Two double beds</dd><dt>Guests</dt><dd>to confirm</dd></dl>
+        <div class="rate"><span class="rate-v">GH₵ ——</span><span class="rate-u">per night · rate to confirm</span></div>
+      </article>
+      <article class="room">
+        <div class="room-img"><img src="frames/room-deluxe.jpg" alt="Concept image of the Deluxe room: king bed with wine velvet headboard, doors open to the veranda" width="960" height="540"><span class="concept">Concept</span></div>
+        <div class="room-head"><span class="room-n">03 / 03</span><h3>Deluxe</h3></div>
+        <dl class="room-facts"><dt>Bed</dt><dd>One king bed</dd><dt>Guests</dt><dd>to confirm</dd></dl>
+        <div class="rate"><span class="rate-v">GH₵ ——</span><span class="rate-u">per night · rate to confirm</span></div>
+      </article>
+    </div>
+    <div class="notes">
+      <div><h3>Camera</h3><p>Each room is a 5-second slow dolly: toward the bed in Standard, sideways across both beds in Double, toward the veranda doors in Deluxe. Each film is scrubbed by its own third of the chapter's scroll.</p></div>
+      <div><h3>Page</h3><p>The three rooms sit on a sideways track, one full-height panel each. The room name sets in Bodoni, the nightly rate draws in on a gold rule, and a counter reads 01 / 03. <q>Enquire about this room</q> opens the form with the room already chosen.</p></div>
+      <div><h3>Out</h3><p>The Deluxe panel's open veranda doors hand over to the night frame behind the enquiry form.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08–09 -->
+<section class="chapter" id="c08">
+  <div class="rail">
+    <span class="num">08–09</span>
+    <h2>Stay and Closing</h2>
+    <dl class="facts">
+      <dt>Scroll</dt><dd>free, not pinned</dd>
+      <dt>Footage</dt><dd>stills only</dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="trio duo">
+      <div class="card">
+        <div class="ph"><img src="frames/night-4.jpg" alt="The lodge at night with lamps lit" width="960" height="540"></div>
+        <h3>08 Your stay begins here</h3>
+        <p>Night frame, darkened, full bleed. Ivory enquiry panel with the gold 3D ribbon beside it.</p>
+      </div>
+      <div class="card">
+        <div class="ph wine"><img src="frames/logo-symbol.webp" alt="Gold G symbol" width="320" height="320"></div>
+        <h3>09 Closing</h3>
+        <p>Deep wine. <q>We look forward to welcoming you.</q> and the standalone gold G.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mobile -->
+<section class="chapter" id="mobile">
+  <div class="rail">
+    <span class="num">M</span>
+    <h2>On phones</h2>
+    <dl class="facts">
+      <dt>Width</dt><dd>&lt; 1024px or touch</dd>
+      <dt>Clip</dt><dd><code>hero-vertical</code>, 9:16</dd>
+    </dl>
+  </div>
+  <div class="stage">
+    <div class="phones">
+      <div class="phone"><img src="frames/mobile-1.jpg" alt="Vertical hero start: gate pillars and veranda" width="540" height="960"></div>
+      <div class="phone"><img src="frames/mobile-2.jpg" alt="Vertical hero end: roof and sky" width="540" height="960"></div>
+      <div class="phone-notes">
+        <ul>
+          <li>The hero rises from the gate to the roof over 120vh of scroll, with clean sky left for the headline.</li>
+          <li>Chapters 02, 03, 04 and 06 become inline muted loops with posters. Nothing pins for more than 100vh.</li>
+          <li>The 3D ring and ribbon are replaced by the static gold G.</li>
+          <li>Reduced motion: posters only, no scrub, no autoplay, no WebGL.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Ledger -->
+<section class="ledger" aria-labelledby="ledger-h">
+  <h2 id="ledger-h">Footage ledger</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Clip</th><th>Start from</th><th>Ratio</th><th class="n">Length</th><th class="n">Credits</th><th>Used in</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><code>drone-ascent</code></td><td>client photo</td><td>16:9</td><td class="n">8s</td><td class="n">20</td><td>01, aerial stills</td><td><span class="pill ok">Approved</span></td></tr>
+        <tr><td><code>over-the-wall</code></td><td>client photo</td><td>16:9</td><td class="n">6s</td><td class="n">15</td><td>02</td><td><span class="pill ok">Approved</span></td></tr>
+        <tr><td><code>drone-orbit</code></td><td>client photo</td><td>16:9</td><td class="n">10s</td><td class="n">25</td><td>03, angle stills</td><td><span class="pill ok">Approved</span></td></tr>
+        <tr><td><code>aerial-orbit</code></td><td>last frame of ascent</td><td>16:9</td><td class="n">10s</td><td class="n">25</td><td>04</td><td><span class="pill ok">Approved</span></td></tr>
+        <tr><td><code>top-down</code></td><td>last frame of ascent</td><td>16:9</td><td class="n">6s</td><td class="n">15</td><td>04</td><td><span class="pill ok">Approved</span></td></tr>
+        <tr><td><code>lamp-macro</code></td><td>photo as reference</td><td>16:9</td><td class="n">5s</td><td class="n">12.5</td><td>05</td><td><span class="pill ok">Approved</span></td></tr>
+        <tr><td><code>gate-opens</code> (first take)</td><td>photo as reference</td><td>16:9</td><td class="n">5s</td><td class="n">12.5</td><td>none</td><td><span class="pill redo">Rejected: wrong gate, wrong building behind</span></td></tr>
+        <tr><td><code>gate-opens</code></td><td>crop of client photo</td><td>16:9</td><td class="n">5s</td><td class="n">12.5</td><td>05 → 06</td><td><span class="pill ok">Approved</span></td></tr>
+        <tr><td><code>day-to-night</code></td><td>client photo</td><td>16:9</td><td class="n">10s</td><td class="n">25</td><td>06, 08</td><td><span class="pill ok">Approved</span></td></tr>
+        <tr><td><code>hero-vertical</code></td><td>vertical crop of photo</td><td>9:16</td><td class="n">6s</td><td class="n">15</td><td>mobile hero</td><td><span class="pill ok">Approved</span></td></tr>
+        <tr><td><code>room-standard</code></td><td>text only</td><td>16:9</td><td class="n">5s</td><td class="n">12.5</td><td>07</td><td><span class="pill redo">Concept</span></td></tr>
+        <tr><td><code>room-double</code></td><td>text only</td><td>16:9</td><td class="n">5s</td><td class="n">12.5</td><td>07</td><td><span class="pill redo">Concept</span></td></tr>
+        <tr><td><code>room-deluxe</code></td><td>text only</td><td>16:9</td><td class="n">5s</td><td class="n">12.5</td><td>07</td><td><span class="pill redo">Concept</span></td></tr>
+      </tbody>
+      <tfoot><tr><td colspan="3">Total</td><td class="n">86s</td><td class="n">215</td><td colspan="2"></td></tr></tfoot>
+    </table>
+  </div>
+
+  <div class="caveat">
+    <h3>What this footage is</h3>
+    <p>MAGI-2 invents whatever the photograph does not show: the sides and back of the house, the compound behind the wall, the neighbourhood, and the evening lighting. It is a convincing interpretation, not a survey. Before launch the client should confirm these views match the real property, or send real drone footage to replace them. Any shot that shows something the lodge does not have gets cut.</p>
+    <p style="margin-top: 10px">The three room films are concepts made from a written description, not from the lodge's rooms, and they carry a Concept label. They should be replaced with real room photos before the site goes live, and the nightly rates stay blank until the lodge confirms them.</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('[data-scrub]').forEach(function (ch) {
+    var imgs = ch.querySelectorAll('.monitor img');
+    var pct = ch.querySelector('.pct');
+    var range = ch.querySelector('input[type=range]');
+    var keys = ch.querySelectorAll('.keys button');
+    var last = imgs.length - 1;
+    function show(v) { // v in 0..last, fractional = crossfade
+      var a = Math.floor(v), t = v - a;
+      imgs.forEach(function (im, i) {
+        im.classList.remove('on');
+        im.style.opacity = i === a ? 1 : (i === a + 1 ? t : 0);
+      });
+      pct.textContent = Math.round(v / last * 100) + '%';
+      keys.forEach(function (k, i) { k.setAttribute('aria-pressed', String(Math.round(v) === i)); });
+    }
+    range.addEventListener('input', function () { show(range.value / range.max * last); });
+    keys.forEach(function (k) {
+      k.addEventListener('click', function () {
+        var i = Number(k.dataset.k);
+        range.value = Math.round(i / last * range.max);
+        show(i);
+      });
+    });
+  });
+})();
+</script>

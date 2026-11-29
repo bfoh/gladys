@@ -1,0 +1,23 @@
+{
+  "name": "De Gladys Memorial Lodge",
+  "country": "Ghana",
+  "timezone": "Africa/Accra",
+  "mode": "preview",
+  "city": null,
+  "address": null,
+  "coordinates": null,
+  "phoneE164": null,
+  "whatsAppE164": null,
+  "email": null,
+  "bookingUrl": null,
+  "enquiryEndpoint": null,
+  "canonicalOrigin": null,
+  "mapUrl": null,
+  "rooms": [],
+  "amenities": [],
+  "testimonials": [],
+  "historyApproved": null,
+  "policiesApproved": null,
+  "privacyCopyApproved": null,
+  "analyticsEnabled": false
+}

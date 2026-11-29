@@ -1,0 +1,500 @@
+{
+  "provenance": "Generated with MAGI-2 (Sand AI) on Higgsfield, 1080p, silent. Exterior clips start from the client photograph (reference/property-original.jpeg) or a frame of an earlier clip; anything the photograph does not show (other sides of the house, the compound, the neighbourhood, evening light) is the model's interpretation and must be confirmed by the lodge. Room clips are text-only concepts, shown on the site as \"Artist's impression\".",
+  "sourceClips": [
+    {
+      "id": "drone-ascent",
+      "file": "media-src/film/drone-ascent.mp4",
+      "bytes": 13654380,
+      "from": "client photo",
+      "ratio": "16:9",
+      "seconds": 8,
+      "credits": 20,
+      "usedIn": "01 (reversed), aerial stills"
+    },
+    {
+      "id": "over-the-wall",
+      "file": "media-src/film/over-the-wall.mp4",
+      "bytes": 5928914,
+      "from": "client photo",
+      "ratio": "16:9",
+      "seconds": 6,
+      "credits": 15,
+      "usedIn": "02"
+    },
+    {
+      "id": "drone-orbit",
+      "file": "media-src/film/drone-orbit.mp4",
+      "bytes": 10963456,
+      "from": "client photo",
+      "ratio": "16:9",
+      "seconds": 10,
+      "credits": 25,
+      "usedIn": "03"
+    },
+    {
+      "id": "aerial-orbit",
+      "file": "media-src/film/aerial-orbit.mp4",
+      "bytes": 22151827,
+      "from": "last frame of drone-ascent",
+      "ratio": "16:9",
+      "seconds": 10,
+      "credits": 25,
+      "usedIn": "04"
+    },
+    {
+      "id": "top-down",
+      "file": "media-src/film/top-down.mp4",
+      "bytes": 11275051,
+      "from": "last frame of drone-ascent",
+      "ratio": "16:9",
+      "seconds": 6,
+      "credits": 15,
+      "usedIn": "04"
+    },
+    {
+      "id": "lamp-macro",
+      "file": "media-src/film/lamp-macro.mp4",
+      "bytes": 2705536,
+      "from": "client photo as reference",
+      "ratio": "16:9",
+      "seconds": 5,
+      "credits": 12.5,
+      "usedIn": "05 (loop)"
+    },
+    {
+      "id": "gate-opens",
+      "file": "media-src/film/gate-opens.mp4",
+      "bytes": 4516934,
+      "from": "crop of client photo",
+      "ratio": "16:9",
+      "seconds": 5,
+      "credits": 12.5,
+      "usedIn": "06 opening"
+    },
+    {
+      "id": "day-to-night",
+      "file": "media-src/film/day-to-night.mp4",
+      "bytes": 9306576,
+      "from": "client photo",
+      "ratio": "16:9",
+      "seconds": 10,
+      "credits": 25,
+      "usedIn": "06, 08 (night still)"
+    },
+    {
+      "id": "hero-vertical",
+      "file": "media-src/film/hero-vertical.mp4",
+      "bytes": 5423038,
+      "from": "vertical crop of client photo",
+      "ratio": "9:16",
+      "seconds": 6,
+      "credits": 15,
+      "usedIn": "01 on upright phones"
+    },
+    {
+      "id": "room-standard",
+      "file": "media-src/film/room-standard.mp4",
+      "bytes": 3830675,
+      "from": "text only (concept)",
+      "ratio": "16:9",
+      "seconds": 5,
+      "credits": 12.5,
+      "usedIn": "07"
+    },
+    {
+      "id": "room-double",
+      "file": "media-src/film/room-double.mp4",
+      "bytes": 3705435,
+      "from": "text only (concept)",
+      "ratio": "16:9",
+      "seconds": 5,
+      "credits": 12.5,
+      "usedIn": "07"
+    },
+    {
+      "id": "room-deluxe",
+      "file": "media-src/film/room-deluxe.mp4",
+      "bytes": 4826331,
+      "from": "text only (concept)",
+      "ratio": "16:9",
+      "seconds": 5,
+      "credits": 12.5,
+      "usedIn": "07"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "gate-opens (first take)",
+      "credits": 12.5,
+      "reason": "Showed a wide double gate and a different single-storey building."
+    }
+  ],
+  "sequences": [
+    {
+      "id": "aerial-orbit",
+      "set": "d",
+      "path": "/media/seq/aerial-orbit/d/{0001..0120}.webp",
+      "count": 120,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 11635348
+    },
+    {
+      "id": "aerial-orbit",
+      "set": "m",
+      "path": "/media/seq/aerial-orbit/m/{0001..0060}.webp",
+      "count": 60,
+      "width": 960,
+      "fps": 6,
+      "bytes": 3352582
+    },
+    {
+      "id": "day-to-night",
+      "set": "d",
+      "path": "/media/seq/day-to-night/d/{0001..0120}.webp",
+      "count": 120,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 4836318
+    },
+    {
+      "id": "day-to-night",
+      "set": "m",
+      "path": "/media/seq/day-to-night/m/{0001..0060}.webp",
+      "count": 60,
+      "width": 960,
+      "fps": 6,
+      "bytes": 1388136
+    },
+    {
+      "id": "drone-ascent",
+      "set": "d",
+      "path": "/media/seq/drone-ascent/d/{0001..0097}.webp",
+      "count": 97,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 6786626,
+      "note": "stored reversed: frame 0001 is the high aerial"
+    },
+    {
+      "id": "drone-ascent",
+      "set": "m",
+      "path": "/media/seq/drone-ascent/m/{0001..0048}.webp",
+      "count": 48,
+      "width": 960,
+      "fps": 6,
+      "bytes": 2077210,
+      "note": "stored reversed: frame 0001 is the high aerial"
+    },
+    {
+      "id": "drone-orbit",
+      "set": "d",
+      "path": "/media/seq/drone-orbit/d/{0001..0120}.webp",
+      "count": 120,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 5640238
+    },
+    {
+      "id": "drone-orbit",
+      "set": "m",
+      "path": "/media/seq/drone-orbit/m/{0001..0060}.webp",
+      "count": 60,
+      "width": 960,
+      "fps": 6,
+      "bytes": 1788036
+    },
+    {
+      "id": "gate-opens",
+      "set": "d",
+      "path": "/media/seq/gate-opens/d/{0001..0062}.webp",
+      "count": 62,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 2661332
+    },
+    {
+      "id": "gate-opens",
+      "set": "m",
+      "path": "/media/seq/gate-opens/m/{0001..0031}.webp",
+      "count": 31,
+      "width": 960,
+      "fps": 6,
+      "bytes": 790878
+    },
+    {
+      "id": "hero-vertical",
+      "set": "m",
+      "path": "/media/seq/hero-vertical/m/{0001..0074}.webp",
+      "count": 74,
+      "width": 720,
+      "fps": 12,
+      "bytes": 2697716
+    },
+    {
+      "id": "over-the-wall",
+      "set": "d",
+      "path": "/media/seq/over-the-wall/d/{0001..0074}.webp",
+      "count": 74,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 3248426
+    },
+    {
+      "id": "over-the-wall",
+      "set": "m",
+      "path": "/media/seq/over-the-wall/m/{0001..0037}.webp",
+      "count": 37,
+      "width": 960,
+      "fps": 6,
+      "bytes": 1032266
+    },
+    {
+      "id": "room-deluxe",
+      "set": "d",
+      "path": "/media/seq/room-deluxe/d/{0001..0062}.webp",
+      "count": 62,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 2576386
+    },
+    {
+      "id": "room-deluxe",
+      "set": "m",
+      "path": "/media/seq/room-deluxe/m/{0001..0031}.webp",
+      "count": 31,
+      "width": 960,
+      "fps": 6,
+      "bytes": 764438
+    },
+    {
+      "id": "room-double",
+      "set": "d",
+      "path": "/media/seq/room-double/d/{0001..0062}.webp",
+      "count": 62,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 1991634
+    },
+    {
+      "id": "room-double",
+      "set": "m",
+      "path": "/media/seq/room-double/m/{0001..0031}.webp",
+      "count": 31,
+      "width": 960,
+      "fps": 6,
+      "bytes": 609994
+    },
+    {
+      "id": "room-standard",
+      "set": "d",
+      "path": "/media/seq/room-standard/d/{0001..0062}.webp",
+      "count": 62,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 2135116
+    },
+    {
+      "id": "room-standard",
+      "set": "m",
+      "path": "/media/seq/room-standard/m/{0001..0031}.webp",
+      "count": 31,
+      "width": 960,
+      "fps": 6,
+      "bytes": 641836
+    },
+    {
+      "id": "top-down",
+      "set": "d",
+      "path": "/media/seq/top-down/d/{0001..0074}.webp",
+      "count": 74,
+      "width": 1280,
+      "fps": 12,
+      "bytes": 6811710
+    },
+    {
+      "id": "top-down",
+      "set": "m",
+      "path": "/media/seq/top-down/m/{0001..0037}.webp",
+      "count": 37,
+      "width": 960,
+      "fps": 6,
+      "bytes": 1946286
+    }
+  ],
+  "loops": [
+    {
+      "id": "lamp-macro",
+      "src": "/media/loops/lamp-macro.mp4",
+      "poster": "/media/loops/lamp-macro.webp",
+      "bytes": 535334,
+      "note": "ping-pong (forward then reversed), H.264, no audio"
+    }
+  ],
+  "stills": [
+    {
+      "src": "/media/stills/aerial-high-1280.webp",
+      "bytes": 128716
+    },
+    {
+      "src": "/media/stills/aerial-high-640.webp",
+      "bytes": 45340
+    },
+    {
+      "src": "/media/stills/aerial-low-1280.webp",
+      "bytes": 58438
+    },
+    {
+      "src": "/media/stills/aerial-low-640.webp",
+      "bytes": 23002
+    },
+    {
+      "src": "/media/stills/aerial-mid-1280.webp",
+      "bytes": 92286
+    },
+    {
+      "src": "/media/stills/aerial-mid-640.webp",
+      "bytes": 33540
+    },
+    {
+      "src": "/media/stills/aerial-rear-1280.webp",
+      "bytes": 96712
+    },
+    {
+      "src": "/media/stills/aerial-rear-640.webp",
+      "bytes": 37438
+    },
+    {
+      "src": "/media/stills/aerial-side-1280.webp",
+      "bytes": 89532
+    },
+    {
+      "src": "/media/stills/aerial-side-640.webp",
+      "bytes": 34968
+    },
+    {
+      "src": "/media/stills/dusk-1280.webp",
+      "bytes": 38462
+    },
+    {
+      "src": "/media/stills/dusk-640.webp",
+      "bytes": 14716
+    },
+    {
+      "src": "/media/stills/egg-lamps-1280.webp",
+      "bytes": 47488
+    },
+    {
+      "src": "/media/stills/egg-lamps-640.webp",
+      "bytes": 19894
+    },
+    {
+      "src": "/media/stills/gate-open-1280.webp",
+      "bytes": 42418
+    },
+    {
+      "src": "/media/stills/gate-open-640.webp",
+      "bytes": 16690
+    },
+    {
+      "src": "/media/stills/golden-hour-1280.webp",
+      "bytes": 44086
+    },
+    {
+      "src": "/media/stills/golden-hour-640.webp",
+      "bytes": 17514
+    },
+    {
+      "src": "/media/stills/lamp-1280.webp",
+      "bytes": 30374
+    },
+    {
+      "src": "/media/stills/lamp-640.webp",
+      "bytes": 12636
+    },
+    {
+      "src": "/media/stills/night-1280.webp",
+      "bytes": 28094
+    },
+    {
+      "src": "/media/stills/night-1920.webp",
+      "bytes": 46908
+    },
+    {
+      "src": "/media/stills/night-640.webp",
+      "bytes": 11182
+    },
+    {
+      "src": "/media/stills/orbit-34-1280.webp",
+      "bytes": 46300
+    },
+    {
+      "src": "/media/stills/orbit-34-640.webp",
+      "bytes": 19476
+    },
+    {
+      "src": "/media/stills/orbit-front-1280.webp",
+      "bytes": 51520
+    },
+    {
+      "src": "/media/stills/orbit-front-640.webp",
+      "bytes": 21082
+    },
+    {
+      "src": "/media/stills/orbit-front-high-1280.webp",
+      "bytes": 60240
+    },
+    {
+      "src": "/media/stills/orbit-front-high-640.webp",
+      "bytes": 24404
+    },
+    {
+      "src": "/media/stills/overhead-1280.webp",
+      "bytes": 74368
+    },
+    {
+      "src": "/media/stills/overhead-640.webp",
+      "bytes": 28884
+    },
+    {
+      "src": "/media/stills/room-deluxe-1280.webp",
+      "bytes": 41034
+    },
+    {
+      "src": "/media/stills/room-deluxe-640.webp",
+      "bytes": 17046
+    },
+    {
+      "src": "/media/stills/room-double-1280.webp",
+      "bytes": 31574
+    },
+    {
+      "src": "/media/stills/room-double-640.webp",
+      "bytes": 14520
+    },
+    {
+      "src": "/media/stills/room-standard-1280.webp",
+      "bytes": 33886
+    },
+    {
+      "src": "/media/stills/room-standard-640.webp",
+      "bytes": 14776
+    },
+    {
+      "src": "/media/stills/veranda-1280.webp",
+      "bytes": 52594
+    },
+    {
+      "src": "/media/stills/veranda-640.webp",
+      "bytes": 21852
+    }
+  ],
+  "social": {
+    "src": "/media/hero-desktop.jpg",
+    "note": "crop of the client photograph; Open Graph and structured-data image"
+  },
+  "generatedBy": [
+    "scripts/prepare-web-media.sh",
+    "scripts/count-frames.mjs"
+  ]
+}

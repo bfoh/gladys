@@ -1,0 +1,16 @@
+:root {
+  --wine: #5a2030;
+  --wine-deep: #32131c;
+  --gold: #b99a66;
+  --ivory: #f5efe6;
+  --ink: #262322;
+  --rule: rgba(90,32,48,.18);
+  --font-display: 'Bodoni Moda', Didot, 'Bodoni MT', Georgia, serif;
+  --font-body: Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --page-gutter: clamp(22px, 5vw, 88px);
+  --section-space: clamp(64px, 9vw, 160px);
+  --content-max: 1440px;
+  --ease-out: cubic-bezier(.22,1,.36,1);
+  --duration-ui: 180ms;
+}
+/* Starter tokens, not a complete stylesheet. Gold is decorative on ivory. */
