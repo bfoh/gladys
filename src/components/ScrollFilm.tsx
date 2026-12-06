@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { LazyPlayer, watchNear } from '@/lib/framePlayer';
+import { LazyPlayer, watchNear, type FramePlayerOptions } from '@/lib/framePlayer';
 import { EASE, loadGsap, wave } from '@/lib/gsap';
 import { reportHeroProgress, requestScrollRefresh, useSceneMode, whenSealOpens } from '@/lib/scene';
 import { sequence } from '@/lib/sequences';
@@ -33,6 +33,8 @@ export type BuildContext = {
    * chapter only starts once this one has finished.
    */
   pin: { start: number; end: number };
+  /** Where each segment's film runs on this timeline (0–1), in the order of `segments`. Null: not played here. */
+  spans: readonly ({ from: number; to: number } | null)[];
 };
 
 export type FilmSegment = {
@@ -51,6 +53,14 @@ export type FilmSegment = {
   cinemaOnly?: boolean;
   /** Crop focus, 0–1 on each axis. */
   focus?: { x: number; y: number };
+  /**
+   * Scroll to film. Given how far through the segment the scroll is (0–1), returns how far
+   * through the clip to show (0–1). Without it the clip plays evenly. Lets a long clip hurry
+   * through its walking and rest on its holds.
+   */
+  map?: (progress: number, set: 'd' | 'm') => number;
+  /** Loading for a clip that is much longer or denser than the rest. */
+  loading?: Pick<FramePlayerOptions, 'ahead' | 'behind' | 'maxCache' | 'concurrency'>;
 };
 
 export type Poster = {
@@ -147,6 +157,8 @@ export function ScrollFilm({
     const remap = (t: number) =>
       mode === 'cinema' ? t : span[0] + ((t - lo) / (hi - lo || 1)) * (span[1] - span[0]);
 
+    // The frame set each clip really plays from (a clip without a phone set falls back to desktop).
+    const played: ('d' | 'm' | undefined)[] = [];
     const players = segments.map((s, i) => {
       const layer = layers[i];
       if (!layer) return null;
@@ -160,8 +172,10 @@ export function ScrollFilm({
       const source = found && upright && s.portraitReverse ? { ...found, reverse: true } : found;
       const canvas = layer.querySelector('canvas');
       if (!source || !canvas) return null;
+      played[i] = source.set;
       const isWarm = Boolean(warm) && i === firstActive;
       return new LazyPlayer(canvas, source, {
+        ...s.loading,
         focus: s.focus,
         warm: isWarm ? warm : undefined,
         onWarmProgress: isWarm ? reportHeroProgress : undefined,
@@ -220,12 +234,15 @@ export function ScrollFilm({
         });
         // Fixed length, so every position below reads as a fraction of the chapter.
         tl.set({}, {}, 1);
+        const spans = segments.map((s, i) => (active[i] ? { from: remap(s.from), to: remap(s.to) } : null));
         segments.forEach((s, i) => {
-          if (!active[i]) return;
-          const from = remap(s.from);
-          const to = remap(s.to);
+          const span = spans[i];
+          if (!span) return;
+          const { from, to } = span;
           const state = { p: 0 };
-          tl.to(state, { p: 1, duration: Math.max(0.001, to - from), onUpdate: () => players[i]?.setProgress(state.p) }, from);
+          const { map } = s;
+          const show = () => players[i]?.setProgress(map ? map(state.p, played[i] ?? set) : state.p);
+          tl.to(state, { p: 1, duration: Math.max(0.001, to - from), onUpdate: show }, from);
           const fade = s.fade ?? 0.06;
           if (i !== firstActive && fade > 0) tl.fromTo(layers[i], { opacity: 0 }, { opacity: 1, duration: fade }, from);
         });
@@ -254,7 +271,7 @@ export function ScrollFilm({
               );
             }
           };
-          choreography(tl, { gsap, q, root, fromTo, copyIn, pin });
+          choreography(tl, { gsap, q, root, fromTo, copyIn, pin, spans });
         }
       }, root);
       root.dataset.ready = 'true';

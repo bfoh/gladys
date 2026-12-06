@@ -22,21 +22,13 @@
   "hero-vertical": {
     "m": 74
   },
+  "interior": {
+    "d": 469,
+    "m": 237
+  },
   "over-the-wall": {
     "d": 74,
     "m": 37
-  },
-  "room-deluxe": {
-    "d": 62,
-    "m": 31
-  },
-  "room-double": {
-    "d": 62,
-    "m": 31
-  },
-  "room-standard": {
-    "d": 62,
-    "m": 31
   },
   "top-down": {
     "d": 74,

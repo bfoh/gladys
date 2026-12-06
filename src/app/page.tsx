@@ -5,7 +5,7 @@ import { Descent, HERO_POSTER } from '@/components/chapters/Descent';
 import { Evening } from '@/components/chapters/Evening';
 import { EveryAngle } from '@/components/chapters/EveryAngle';
 import { OverTheWall } from '@/components/chapters/OverTheWall';
-import { Rooms } from '@/components/chapters/Rooms';
+import { Interior } from '@/components/chapters/Interior';
 import { Closing } from '@/components/Closing';
 import { Header } from '@/components/Header';
 import { PlanYourStay } from '@/components/PlanYourStay';
@@ -68,7 +68,7 @@ export default function HomePage() {
         <AngleStrip />
         <CraftedInGold />
         <Evening />
-        <Rooms />
+        <Interior />
         <PlanYourStay />
       </main>
       <Closing />

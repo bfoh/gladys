@@ -43,7 +43,7 @@ if (rooms.length === 0) advisory.push('rooms is empty: the rooms chapter is hidd
 const unpriced = rooms.filter((r) => !(typeof r.rateGHS === 'number' && r.rateGHS > 0)).map((r) => r.name);
 if (unpriced.length) advisory.push(`No nightly rate for: ${unpriced.join(', ')}. These show "Rate on request" until rateGHS is set.`);
 const concept = rooms.filter((r) => r.concept).map((r) => r.name);
-if (concept.length) blocking.push(`Room films are concepts, not the lodge's rooms (${concept.join(', ')}). Replace them with real room photos or footage, or get the owner's written approval to publish them labelled "Artist's impression".`);
+if (concept.length) blocking.push(`The rooms are shown as 3D renderings modelled on photographs, not as photographs (${concept.join(', ')}). Get the owner's written approval that each rendering is a fair picture of the room, then set concept to false (the pictures stay labelled "3D rendering"); or replace them with real room photos or footage.`);
 const unconfirmed = rooms.filter((r) => !r.guests).map((r) => r.name);
 if (unconfirmed.length) advisory.push(`Guest numbers not set for: ${unconfirmed.join(', ')}. Also confirm each room's bed description.`);
 if (!has(config.renderingsApproved)) blocking.push('renderingsApproved missing: the aerial, orbit and evening views are AI renderings from one photograph. The owner must confirm they match the property (sides, rear, compound, lighting) or supply real drone footage; record who approved it and when.');

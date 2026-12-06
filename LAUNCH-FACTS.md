@@ -1,6 +1,6 @@
 # Facts needed before launch
 
-The site states as fact only the name De Gladys Memorial Lodge, that it is a lodge, and that it is in Ghana. It also shows three room categories, which are a working interpretation awaiting the owner's confirmation. Everything else below is unknown and is neither shown nor guessed.
+The site states as fact only the name De Gladys Memorial Lodge, that it is a lodge, and that it is in Ghana. It also names three room categories (Standard, Executive, Family Twin, from the lodge's own photos) and shows each as a 3D rendering, awaiting the owner's confirmation. Everything else below is unknown and is neither shown nor guessed.
 
 Each item goes into `property-config.json`. Run `npm run check:launch` to see what is still missing.
 
@@ -16,7 +16,7 @@ Each item goes into `property-config.json`. Run `npm run check:launch` to see wh
 | Confirmation that the photograph and logo may be published commercially | — | — |
 | Sign-off on all wording, including the headlines, which are creative proposals rather than facts | — | — |
 | Confirmation that the AI aerial, orbit and evening views fairly show the property (sides, rear, compound, lighting), or real drone footage to replace them | `renderingsApproved` (who approved, and when) | The launch check blocks |
-| Real photos or video of each room, to replace the concept room films | `rooms[].film`, then `concept: false` | Each room film is labelled "Artist's impression" and the launch check blocks |
+| The owner's approval that each room's 3D rendering is a fair picture of it (or real photos or video to replace it) | `rooms[].concept: false` | The rooms are shown as a walk-through labelled "3D rendering" and the launch check blocks |
 
 ## Needed for a fuller site
 
@@ -24,7 +24,7 @@ Each item goes into `property-config.json`. Run `npm run check:launch` to see wh
 | --- | --- | --- |
 | Map pin or link | `mapUrl`, `coordinates` | Adds an "Open map" link; coordinates are never estimated |
 | Check-in and check-out times, cancellation and payment terms, accessibility details | `policiesApproved` | A display section still has to be built |
-| Confirm the three room types and their beds (currently: Standard, one double bed; Double, two double beds; Deluxe, one king bed onto the veranda), how many guests each sleeps, nightly rates in GH₵ and whether taxes are included | `rooms[].bed`, `summary`, `guests`, `rateGHS` | Rooms show "Rate on request" and no guest numbers |
+| Confirm the three room types (currently Standard, Executive, Family Twin), each room's bed description and a sentence or two about it, how many guests each sleeps, nightly rates in GH₵ and whether taxes are included | `rooms[].bed`, `summary`, `guests`, `rateGHS` | Each room shows only its name and "Rate on request" |
 | The facilities that actually exist | `amenities` | None are claimed today |
 | Whether the story behind the name may be told, and the approved wording | `historyApproved` | The page says nothing about "Memorial" |
 | Guest testimonials with permission | `testimonials` | No reviews, ratings or awards appear |

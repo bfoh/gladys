@@ -8,15 +8,20 @@ import raw from '@config';
 export type Room = {
   id: string;
   name: string;
-  bed: string;
-  summary: string;
+  /** Bed description, once the lodge confirms it. Null leaves it out. */
+  bed: string | null;
+  /** One or two sentences about the room, once the lodge approves them. Null leaves them out. */
+  summary: string | null;
   /** Maximum guests, once the lodge confirms it. */
   guests: number | null;
   /** Nightly rate in Ghana cedis, once the lodge confirms it. Null shows "Rate on request". */
   rateGHS: number | null;
-  /** Frame sequence under /media/seq. */
-  film: string;
-  /** True while the film is a concept rather than the lodge's own room. */
+  /** Picture under /media/stills (<still>-640.webp and -1280.webp), shown where the film does not play. */
+  still: string;
+  /**
+   * True until the owner has approved the room's 3D rendering as a fair picture of it. Blocks
+   * launch (scripts/launch-check.mjs). The picture is labelled "3D rendering" either way.
+   */
   concept: boolean;
 };
 

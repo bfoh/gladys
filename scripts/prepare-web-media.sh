@@ -15,7 +15,9 @@ src="$root/media-src/film"
 seq="$root/public/media/seq"
 ff() { ffmpeg -hide_banner -loglevel error -y "$@"; }
 
-landscape=(drone-ascent over-the-wall drone-orbit aerial-orbit top-down gate-opens day-to-night room-standard room-double room-deluxe)
+# The interior walkthrough (public/media/seq/interior) is built from rendered frames, not a clip:
+# see scripts/prepare-interior.mjs.
+landscape=(drone-ascent over-the-wall drone-orbit aerial-orbit top-down gate-opens day-to-night)
 want=("$@")
 selected() { [ ${#want[@]} -eq 0 ] && return 0; local x; for x in "${want[@]}"; do [ "$x" = "$1" ] && return 0; done; return 1; }
 
@@ -50,6 +52,7 @@ if selected stills; then
   mkdir -p "$root/public/media/stills"
   for f in "$root/media-src/stills"/*.jpg; do
     n="$(basename "$f" .jpg)"
+    case "$n" in room-*) continue ;; esac   # the retired concept rooms
     for w in 1280 640; do ff -i "$f" -vf "scale=$w:-2:flags=lanczos" -c:v libwebp -quality 78 "$root/public/media/stills/$n-$w.webp"; done
   done
   ff -i "$root/media-src/stills/night.jpg" -vf "scale=1920:-2:flags=lanczos" -c:v libwebp -quality 78 "$root/public/media/stills/night-1920.webp"

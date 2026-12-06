@@ -24,19 +24,19 @@ Scroll lengths are the extra scroll while a chapter is pinned on desktop. Total 
 | 04 | **Above It All** | 250vh | `aerial-orbit` then `top-down` | High orbit over the compound, then tilts to look straight down on the roof. | A gold line traces the compound wall like an architect's plan. The stills from 03–04 sit on a curved 3D strip that drifts with scroll and can be dragged. |
 | 05 | **Crafted in Gold** | 120vh (gate pinned) | `lamp-macro` (loop), `gate-opens` (scrub) | Macro on the amber egg lamp; then the narrow gate swings open onto the forecourt. | "Crafted in gold." beside the lamp loop. The gap in the opening gate is the mask that reveals 06. |
 | 06 | **First Light to Last Lamp** | 250vh | `day-to-night` | Locked off: day → golden hour → pink dusk → blue hour; the lamps come on. | Background moves ivory → wine → deep wine with the light; type flips to ivory. "From first light" / "to the last lamp." |
-| 07 | **Three Ways to Stay** | 200vh, sideways | `room-standard`, `room-double`, `room-deluxe` | A 5s dolly per room: toward the bed, across both beds, toward the veranda doors. | Three full-height panels on a sideways track. Name in Bodoni, nightly rate on a gold rule, counter 01 / 03, "Enquire about this room" pre-selects the room in the form. Rates come from `rooms` in `property-config.json`. |
+| 07 | **Step Inside** | 800vh, one film | `interior` (3D rendering, 1,101 frames) | One continuous walk: through the lobby's white arch, along the corridor, into the Standard, the Executive and the Family Twin, resting in each. | The picture arrives inside an arch on deep wine and opens to full screen. Each room's card (name in Bodoni, nightly rate on a gold rule, 01 / 03, "Enquire about this room") rises as the film rests there. An index on the right jumps between stops; "3D rendering" stays on the picture. Rates come from `rooms` in `property-config.json`. |
 | 08 | **Your Stay Begins Here** | free | night still from `day-to-night` | — | Darkened night frame. Ivory enquiry panel with the gold 3D ribbon. |
 | 09 | **Closing** | free | — | — | Deep wine. "We look forward to welcoming you." Standalone gold G. |
 
 ### Room categories
 
-| Room | Bed | Guests | Rate per night | Film |
+| Room | Bed | Guests | Rate per night | Picture |
 |---|---|---|---|---|
-| Standard | One double bed | to confirm | **Rate on request** | `room-standard` (concept) |
-| Double | Two double beds | to confirm | **Rate on request** | `room-double` (concept) |
-| Deluxe | One king bed, opens to the veranda | to confirm | **Rate on request** | `room-deluxe` (concept) |
+| Standard | to confirm | to confirm | **Rate on request** | the walk's first stop; still `interior-standard` |
+| Executive | to confirm | to confirm | **Rate on request** | second stop; still `interior-executive` |
+| Family Twin | to confirm | to confirm | **Rate on request** | last stop; still `interior-family-twin` |
 
-The bed details are a working interpretation; confirm them with the lodge along with guest numbers and rates. On the site, a room with `rateGHS: null` shows "Rate on request" and one with `guests: null` shows no "Sleeps" row.
+The line-up comes from the lodge's own photos (2026-12-06). Bed descriptions, guest numbers and rates are not confirmed, so the site shows none of them: a room with `bed: null` has no bed line, `rateGHS: null` shows "Rate on request" and `guests: null` shows no "Sleeps" row.
 
 ### Seams
 
@@ -46,15 +46,15 @@ The bed details are a working interpretation; confirm them with the lodge along 
 - 03 → 04: the held stills fly to the 3D strip.
 - 04 → 05: plates drift off; ivory page.
 - 05 → 06: the opening gate is the mask.
-- 06 → 07: deep wine carries into the room track.
-- 07 → 08: Deluxe's open veranda doors hand over to the night frame.
+- 06 → 07: deep wine carries on; the walk arrives inside the lobby's arch, which opens to the full screen.
+- 07 → 08: after the Family Twin the picture closes to a vertical slit on deep wine, the colour the night frame opens from.
 
 ### Phones (< 1024px or touch)
 
 - Upright phones use `hero-vertical` (9:16) for the hero, held for 170vh. It was filmed rising from the gate, so it plays backwards: like desktop, the camera comes down from the sky and lands at the gate. The name lifts away, the gold rail fills (From the sky, Over the roof, At the gate) and the invitation lands at the foot by 82%.
 - 02, 03, 04 and 06 hold on screen (140, 160, 160 and 220vh) and run a phone timeline from the moment they enter: the frame opens from a clip (02 and 04), from 02's gold frame (03) or as a widening slit (06); the picture settles from a 1.24× push-in; the copy rises; the lighter phone frames (960 wide, 6fps) play and finish as the hold ends. 02 clears its copy and draws into the gold frame; 03 counts the orbit in a gold readout (000° to 090°); 06 arrives in wine, deepens with the dusk and lands "to the last lamp." at nightfall. Nothing moves after the hold, so the next chapter never starts while one is still playing. The gate clip is skipped, so 06 runs day to night only.
 - 05: the lamp film's frame opens and settles as the section rises, finishing as 06 starts.
-- 07: the rooms pile up as a deck. Each sticks under the header; the next slides over it while it steps back to 0.92 and dims, and each room's dolly plays from its arrival until the next card covers it.
+- 07: the stage holds for 480vh. The walk plays in a 4:3 window under the header (a crop that pans so the beds stay in view), opening out of the arch as it arrives; beneath it the invitation gives way to each room's card in turn. "Skip the tour" sits at the foot.
 - The ring, the degree readout, the side plates and the wall trace are desktop only. The curved strip holds for 220vh (280vh on desktop, where it turns as a cylinder) while the scroll carries the row sideways and settles on the next view; each plate swings away as it leaves the centre. The ribbon becomes the static gold G.
 - The lamp loop in 05 plays muted and inline while on screen, unless data saver or 2G is on.
 - Reduced motion, data saver or the Motion switch off: posters and copy in normal flow. No scrub, no autoplay, no WebGL, no frames loaded.
@@ -71,7 +71,7 @@ Where the site differs from the plan above:
 | 04 | Stills fly onto a curved 3D strip inside the chapter | The strip is its own section after 04: eight plates on a CSS 3D cylinder, held for 280vh while the scroll turns it through every view, and it can be dragged. Under it, a note says the aerial views are digital renderings. |
 | 05 | Lamp loop, then the gate opening pinned for 120vh | 05 is the lamp loop only and is not pinned. The gate opening moved into 06. |
 | 06 | 250vh of day to night | 330vh. The gate opens (0–30%) and its gap widens as a slit mask onto the forecourt; then day to night (26–96%) while the page goes ivory → wine → deep wine and the copy changes from "Through the gate." to "From first light" to "to the last lamp." |
-| 07 | 200vh sideways | 220vh sideways. Each room's film plays around the point where its panel is centred. Counter 01 / 03; "Artist's impression" on each film. |
+| 07 | 200vh sideways | Replaced on 2026-12-06 by the interior walkthrough: 800vh, one film on a scroll curve that hurries through the corridor and rests in each room; a three.js light layer on desktop; "3D rendering" on the picture. |
 | 08 | Darkened night frame, ivory panel, ribbon | A band of the night still, with the ivory enquiry panel overlapping it. The ribbon is desktop only. |
 
 Total pinned scroll on desktop: 1,600vh.
@@ -95,9 +95,10 @@ Source clips are kept out of `public/`, so they are not served.
 | `gate-opens.mp4` | crop of client photo | 16:9 · 5s | 12.5 | 05 → 06 |
 | `day-to-night.mp4` | client photo | 16:9 · 10s | 25 | 06, 08 |
 | `hero-vertical.mp4` | vertical crop of photo | 9:16 · 6s | 15 | phones |
-| `room-standard.mp4` | text only (concept) | 16:9 · 5s | 12.5 | 07 |
-| `room-double.mp4` | text only (concept) | 16:9 · 5s | 12.5 | 07 |
-| `room-deluxe.mp4` | text only (concept) | 16:9 · 5s | 12.5 | 07 |
+| `room-standard.mp4` | text only (concept) | 16:9 · 5s | 12.5 | retired |
+| `room-double.mp4` | text only (concept) | 16:9 · 5s | 12.5 | retired |
+| `room-deluxe.mp4` | text only (concept) | 16:9 · 5s | 12.5 | retired |
+| `interior-walkthrough.mp4` | 3D scene in Blender from the lodge's photos (not MAGI-2) | 16:9 · 45.9s | 39.3 | 07, as frames |
 
 A first take of the gate (12.5 credits) was rejected: it showed a wide double gate and a different single-storey building behind it. The re-take starts from a crop of the photo and opens onto the lodge's own ground floor.
 
@@ -127,4 +128,4 @@ All sets together are about 48 MB for desktop and 17 MB for phones. The site loa
 
 The model invents whatever the photograph does not show: the sides and back of the house, the compound behind the wall, the neighbourhood and the evening lighting. These are a convincing interpretation, not a survey. Before launch the client should confirm the views match the real property, or supply real drone footage. Any shot showing something the lodge does not have gets cut.
 
-The room films are concepts written from a description, not the lodge's rooms. They carry a Concept label on the storyboard and should be replaced with real room photos before the site goes live. Nightly rates show as "Rate on request" until the lodge confirms them. Until the owner confirms the aerial and evening views (`renderingsApproved` in `property-config.json`), `npm run check:launch` keeps blocking.
+The walk through the rooms is a 3D rendering modelled on the lodge's own photos of its corridor and rooms, not a photograph. It is labelled "3D rendering" on the page, and the launch check blocks until the owner approves each room's rendering as a fair picture (`concept: false`). Nightly rates show as "Rate on request" until the lodge confirms them. Until the owner confirms the aerial and evening views (`renderingsApproved` in `property-config.json`), `npm run check:launch` keeps blocking.

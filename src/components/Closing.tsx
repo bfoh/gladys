@@ -73,8 +73,8 @@ export function Closing() {
             {isPreviewOnly ? ' Preview site: contact details are not yet published.' : ''}
           </p>
           <p className="closing__legal">
-            Aerial and evening views are digital renderings made from a photograph of the lodge. Room films are
-            artist’s impressions.
+            Aerial and evening views are digital renderings made from a photograph of the lodge. The walk through
+            the rooms is a 3D rendering modelled on photographs of them.
           </p>
         </div>
       </div>

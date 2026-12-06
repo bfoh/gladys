@@ -99,7 +99,7 @@
       "ratio": "16:9",
       "seconds": 5,
       "credits": 12.5,
-      "usedIn": "07"
+      "usedIn": "retired 2026-12-06 (replaced by the interior walkthrough)"
     },
     {
       "id": "room-double",
@@ -109,7 +109,7 @@
       "ratio": "16:9",
       "seconds": 5,
       "credits": 12.5,
-      "usedIn": "07"
+      "usedIn": "retired 2026-12-06 (replaced by the interior walkthrough)"
     },
     {
       "id": "room-deluxe",
@@ -119,6 +119,16 @@
       "ratio": "16:9",
       "seconds": 5,
       "credits": 12.5,
+      "usedIn": "retired 2026-12-06 (replaced by the interior walkthrough)"
+    },
+    {
+      "id": "interior",
+      "file": "blender/renders/interior-v3-frames.tar",
+      "bytes": 158064640,
+      "from": "3D scene built in Blender from the lodge's own photos of the corridor and rooms (pics/), rendered in Cycles; not AI video",
+      "ratio": "16:9",
+      "seconds": 45.9,
+      "credits": 39.3,
       "usedIn": "07"
     }
   ],
@@ -232,6 +242,26 @@
       "bytes": 2697716
     },
     {
+      "id": "interior",
+      "set": "d",
+      "path": "/media/seq/interior/d/{0001..0469}.webp",
+      "count": 469,
+      "width": 1280,
+      "fps": null,
+      "bytes": 19452292,
+      "note": "every 2nd rendered frame; holds rest on one frame"
+    },
+    {
+      "id": "interior",
+      "set": "m",
+      "path": "/media/seq/interior/m/{0001..0237}.webp",
+      "count": 237,
+      "width": 960,
+      "fps": null,
+      "bytes": 7666326,
+      "note": "4:3 crop that pans per beat; every 4th rendered frame"
+    },
+    {
       "id": "over-the-wall",
       "set": "d",
       "path": "/media/seq/over-the-wall/d/{0001..0074}.webp",
@@ -248,60 +278,6 @@
       "width": 960,
       "fps": 6,
       "bytes": 1032266
-    },
-    {
-      "id": "room-deluxe",
-      "set": "d",
-      "path": "/media/seq/room-deluxe/d/{0001..0062}.webp",
-      "count": 62,
-      "width": 1280,
-      "fps": 12,
-      "bytes": 2576386
-    },
-    {
-      "id": "room-deluxe",
-      "set": "m",
-      "path": "/media/seq/room-deluxe/m/{0001..0031}.webp",
-      "count": 31,
-      "width": 960,
-      "fps": 6,
-      "bytes": 764438
-    },
-    {
-      "id": "room-double",
-      "set": "d",
-      "path": "/media/seq/room-double/d/{0001..0062}.webp",
-      "count": 62,
-      "width": 1280,
-      "fps": 12,
-      "bytes": 1991634
-    },
-    {
-      "id": "room-double",
-      "set": "m",
-      "path": "/media/seq/room-double/m/{0001..0031}.webp",
-      "count": 31,
-      "width": 960,
-      "fps": 6,
-      "bytes": 609994
-    },
-    {
-      "id": "room-standard",
-      "set": "d",
-      "path": "/media/seq/room-standard/d/{0001..0062}.webp",
-      "count": 62,
-      "width": 1280,
-      "fps": 12,
-      "bytes": 2135116
-    },
-    {
-      "id": "room-standard",
-      "set": "m",
-      "path": "/media/seq/room-standard/m/{0001..0031}.webp",
-      "count": 31,
-      "width": 960,
-      "fps": 6,
-      "bytes": 641836
     },
     {
       "id": "top-down",
@@ -405,6 +381,38 @@
       "bytes": 17514
     },
     {
+      "src": "/media/stills/interior-executive-1280.webp",
+      "bytes": 75946
+    },
+    {
+      "src": "/media/stills/interior-executive-640.webp",
+      "bytes": 26282
+    },
+    {
+      "src": "/media/stills/interior-family-twin-1280.webp",
+      "bytes": 81218
+    },
+    {
+      "src": "/media/stills/interior-family-twin-640.webp",
+      "bytes": 30408
+    },
+    {
+      "src": "/media/stills/interior-lobby-1280.webp",
+      "bytes": 16178
+    },
+    {
+      "src": "/media/stills/interior-lobby-640.webp",
+      "bytes": 6514
+    },
+    {
+      "src": "/media/stills/interior-standard-1280.webp",
+      "bytes": 33010
+    },
+    {
+      "src": "/media/stills/interior-standard-640.webp",
+      "bytes": 11710
+    },
+    {
       "src": "/media/stills/lamp-1280.webp",
       "bytes": 30374
     },
@@ -457,30 +465,6 @@
       "bytes": 28884
     },
     {
-      "src": "/media/stills/room-deluxe-1280.webp",
-      "bytes": 41034
-    },
-    {
-      "src": "/media/stills/room-deluxe-640.webp",
-      "bytes": 17046
-    },
-    {
-      "src": "/media/stills/room-double-1280.webp",
-      "bytes": 31574
-    },
-    {
-      "src": "/media/stills/room-double-640.webp",
-      "bytes": 14520
-    },
-    {
-      "src": "/media/stills/room-standard-1280.webp",
-      "bytes": 33886
-    },
-    {
-      "src": "/media/stills/room-standard-640.webp",
-      "bytes": 14776
-    },
-    {
       "src": "/media/stills/veranda-1280.webp",
       "bytes": 52594
     },
@@ -495,6 +479,7 @@
   },
   "generatedBy": [
     "scripts/prepare-web-media.sh",
-    "scripts/count-frames.mjs"
+    "scripts/count-frames.mjs",
+    "scripts/prepare-interior.mjs"
   ]
 }

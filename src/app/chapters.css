@@ -71,7 +71,7 @@
   transition-delay: calc(var(--reveal-at, 0ms) + 90ms);
 }
 
-[data-reveal='in'] :is(.eyebrow, .rooms__count) {
+[data-reveal='in'] .eyebrow {
   transition: opacity 600ms ease;
   transition-delay: var(--reveal-at, 0ms);
 }
@@ -94,7 +94,7 @@
   transform: translateY(110%);
 }
 
-[data-reveal='armed'] :is(.eyebrow, .rooms__count) {
+[data-reveal='armed'] .eyebrow {
   opacity: 0;
 }
 
@@ -1362,89 +1362,113 @@ html[data-arrival] .descent__post > span {
   }
 }
 
-/* ---------- 07 · Rooms ---------- */
+/* ---------- 07 · Rooms: the walk inside ---------- */
 
-.rooms {
-  position: relative;
+.interior .chapter__stage {
   background: var(--wine-deep);
-  color: var(--ivory);
-  --focus: var(--ivory);
 }
 
-.rooms__stage {
-  padding: var(--section-space) var(--page-gutter);
-}
-
-.rooms__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 12px 24px;
-  max-width: var(--content-max);
-  margin: 0 auto clamp(36px, 5vw, 64px);
-}
-
-.rooms__head .eyebrow {
-  grid-column: 1 / -1;
-}
-
-.rooms__title {
+.interior__title {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.75rem, 6vw, 6.5rem);
+  font-size: clamp(2.5rem, 4.6vw, 5.25rem);
   line-height: 1;
   letter-spacing: -0.02em;
 }
 
-.rooms__count {
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 2vw, 2rem);
-  font-variant-numeric: tabular-nums;
-  color: var(--gold);
+.interior__intro .eyebrow {
+  margin-bottom: 14px;
 }
 
-.rooms__track {
-  display: grid;
-  gap: clamp(56px, 8vw, 120px);
-  max-width: var(--content-max);
-  margin: 0 auto;
+.interior__intro .chapter__text {
+  max-width: 30ch;
 }
 
-.room {
-  display: grid;
-  gap: 24px;
+/* The WebGL light layer, when it is running. */
+.interior__fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
 
-.room__media {
+.interior__fx canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.interior__rooms {
+  margin: 0;
+  padding: 0;
+}
+
+.stay__media {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: #1f0b11;
 }
 
-.room__poster,
-.room__media canvas {
+.stay__media img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-
-.room__poster {
   object-fit: cover;
 }
 
-.room__media canvas {
-  opacity: 0;
-  transition: opacity 600ms var(--ease-out);
+.interior__index ol {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
 }
 
-.room__media canvas.is-live {
-  opacity: 1;
+.interior__stop,
+.interior__skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  background: rgba(var(--scrim), 0.74);
+  color: rgba(245, 239, 230, 0.84);
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
-.rooms[data-mode='still'] .room__media canvas {
-  display: none;
+.interior__stop::after {
+  content: '';
+  width: 14px;
+  height: 1px;
+  background: var(--gold);
+  transition: width 300ms var(--ease-out);
+}
+
+.interior__stop[aria-current] {
+  color: var(--ivory);
+}
+
+.interior__stop[aria-current]::after {
+  width: 34px;
+}
+
+.interior__skip {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (pointer: coarse) {
+  .interior__stop,
+  .interior__skip {
+    min-height: 44px;
+  }
 }
 
 .room__tag {
@@ -1527,83 +1551,159 @@ html[data-arrival] .descent__post > span {
   }
 }
 
+/*
+ * Reduced motion, data saver and before hydration: no film. The invitation, the lobby, then
+ * each room as a still beside its card.
+ */
+.interior[data-mode='still'] .chapter__stage {
+  display: grid;
+  gap: clamp(28px, 4vw, 48px);
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  padding: calc(var(--header-h) + 28px) var(--page-gutter) var(--section-space);
+}
+
+.interior[data-mode='still'] .chapter__media {
+  position: relative;
+  inset: auto;
+  order: 2;
+  aspect-ratio: 16 / 9;
+  max-height: 70svh;
+}
+
+.interior[data-mode='still'] .interior__intro {
+  order: 1;
+}
+
+.interior[data-mode='still'] .interior__rooms {
+  order: 3;
+  display: grid;
+  gap: clamp(56px, 8vw, 120px);
+  margin-top: clamp(20px, 4vw, 56px);
+}
+
+.interior[data-mode='still'] .stay {
+  display: grid;
+  gap: 24px;
+}
+
+.interior[data-mode='still'] :is(.interior__index, .interior__tag, .interior__fx, .interior__scrim) {
+  display: none;
+}
+
 @media (min-width: 1024px) {
-  .room {
+  .interior[data-mode='still'] .stay {
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
     align-items: end;
     gap: clamp(28px, 3.4vw, 56px);
   }
 }
 
-/* Desktop: the rooms slide past sideways while the stage is pinned. */
-.rooms[data-mode='cinema'] {
-  height: calc(100vh + 220vh);
+/* With motion the film stands in for the room pictures, and one label covers the whole walk. */
+.interior:is([data-mode='cinema'], [data-mode='pass']) .stay__media {
+  display: none;
 }
 
-.rooms[data-mode='cinema'] .rooms__stage {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  overflow: hidden;
-  padding: calc(var(--header-h-compact) + 4vh) 0 5vh;
+.interior:is([data-mode='cinema'], [data-mode='pass']) .interior__tag {
+  top: calc(var(--header-h-compact) + 16px);
+  left: var(--page-gutter);
+  z-index: 2;
 }
 
-.rooms[data-mode='cinema'] .rooms__head {
-  width: 100%;
-  max-width: none;
-  margin: 0 0 3.5vh;
-  padding: 0 var(--page-gutter);
+.interior[data-mode='cinema'] .interior__scrim {
+  display: none;
 }
 
-.rooms[data-mode='cinema'] .rooms__title {
-  font-size: clamp(2.5rem, 4.2vw, 4.75rem);
+/* Desktop, tablets and phones on their side: the film fills the stage and the words sit over it. */
+@media (min-width: 768px), (orientation: landscape) {
+  .interior:is([data-mode='cinema'], [data-mode='pass']) .interior__intro {
+    position: absolute;
+    z-index: 2;
+    left: var(--page-gutter);
+    bottom: clamp(32px, 8vh, 96px);
+    width: min(28vw, 440px);
+  }
+
+  .interior:is([data-mode='cinema'], [data-mode='pass']) .stay {
+    position: absolute;
+    z-index: 2;
+    left: var(--page-gutter);
+    bottom: clamp(28px, 7vh, 80px);
+    width: min(380px, 36vw);
+    padding: clamp(20px, 2.2vw, 30px);
+    border-top: 1px solid var(--gold);
+    background: rgba(var(--scrim), 0.9);
+  }
+
+  .interior:is([data-mode='cinema'], [data-mode='pass']) .room__name {
+    font-size: clamp(2rem, 3vw, 3.25rem);
+  }
+
+  .interior:is([data-mode='cinema'], [data-mode='pass']) .interior__index {
+    position: absolute;
+    z-index: 3;
+    right: var(--page-gutter);
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    justify-items: end;
+    gap: 18px;
+  }
 }
 
-.rooms[data-mode='cinema'] .rooms__track {
-  display: flex;
-  flex: 1;
-  gap: 6vw;
-  width: max-content;
-  min-height: 0;
-  max-width: none;
-  margin: 0;
-  padding: 0 var(--page-gutter);
-}
+/* Phones held upright: the film in a 4:3 window, the words beneath it. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .interior[data-mode='pass'] .chapter__stage {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 18px;
+    padding: calc(var(--header-h) + 10px) 0 16px;
+  }
 
-.rooms[data-mode='cinema'] .room {
-  width: 78vw;
-  height: 100%;
-  grid-template-rows: minmax(0, 1fr);
-}
+  .interior[data-mode='pass'] .chapter__media {
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+    aspect-ratio: 4 / 3;
+  }
 
-.rooms[data-mode='cinema'] .room__media {
-  height: 100%;
-  aspect-ratio: auto;
-}
+  .interior[data-mode='pass'] :is(.interior__intro, .interior__rooms) {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    padding: 0 var(--page-gutter);
+  }
 
-.rooms[data-mode='cinema'] .room__body {
-  align-self: end;
-  opacity: 0.45;
-  transition: opacity 300ms var(--ease-out);
-}
+  .interior[data-mode='pass'] .interior__rooms {
+    display: grid;
+  }
 
-.rooms[data-mode='cinema'] .room[data-active] .room__body {
-  opacity: 1;
-}
+  .interior[data-mode='pass'] .stay {
+    grid-area: 1 / 1;
+  }
 
-/* Phones with motion (data-deck, set once it is running): the rooms pile up as a deck. */
-.rooms[data-deck] .room {
-  position: sticky;
-  padding-top: 18px;
-  border-top: 1px solid var(--gold);
-  background: var(--wine-deep);
-  transform-origin: 50% 0%;
-}
+  .interior[data-mode='pass'] .room__name {
+    font-size: 2.5rem;
+  }
 
-.rooms[data-deck] :is(.room__poster, .room__media canvas) {
-  transform-origin: 50% 50%;
+  .interior[data-mode='pass'] .interior__index {
+    grid-row: 3;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 var(--page-gutter);
+  }
+
+  .interior[data-mode='pass'] .interior__index ol,
+  .interior[data-mode='pass'] .interior__scrim {
+    display: none;
+  }
+
+  .interior[data-mode='pass'] .interior__tag {
+    top: calc(var(--header-h) + 22px);
+    left: 12px;
+  }
 }
 
 /* ---------- Phones ---------- */
@@ -1615,12 +1715,6 @@ html[data-arrival] .descent__post > span {
   .angles__copy {
     top: auto;
     bottom: 28px;
-  }
-  .rooms__head {
-    grid-template-columns: 1fr;
-  }
-  .rooms__count {
-    display: none;
   }
 }
 

@@ -449,7 +449,7 @@ export function EnquiryForm() {
               <option value="">No preference</option>
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name} · {r.bed.toLowerCase()}
+                  {r.bed ? `${r.name} · ${r.bed.toLowerCase()}` : r.name}
                 </option>
               ))}
             </select>

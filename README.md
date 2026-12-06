@@ -8,7 +8,7 @@ The storyboard is in [docs/STORYBOARD.md](docs/STORYBOARD.md), with a visual ver
 - No contact details are configured, so the form validates and shows a summary but sends nothing.
 - The site asks search engines not to index it.
 - Room rates show as "Rate on request".
-- All aerial, evening and room footage is AI-generated and needs the owner's sign-off.
+- All aerial and evening footage is AI-generated, and the walk through the rooms is a 3D rendering modelled on the lodge's own photos. Both need the owner's sign-off.
 
 `npm run check:launch` lists what is still missing, and [LAUNCH-FACTS.md](LAUNCH-FACTS.md) covers what the owner needs to supply.
 
@@ -43,7 +43,7 @@ Dependencies are pinned to exact versions in `package.json` and `package-lock.js
 | 04b | Every view (curved strip) | `chapters/AngleStrip.tsx` | 280vh, turns with the scroll |
 | 05 | Crafted in Gold | `chapters/CraftedInGold.tsx` | not pinned; lamp loop |
 | 06 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 330vh |
-| 07 | Three ways to stay | `chapters/Rooms.tsx` | 220vh, sideways |
+| 07 | Step inside: the walk through the rooms | `chapters/Interior.tsx` | 800vh; one film with a scroll curve |
 | 08 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
 | 09 | Closing | `Closing.tsx` | — |
 
@@ -54,7 +54,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | Mode | When | What happens |
 | --- | --- | --- |
 | `still` | Motion off (system setting or the on-page switch), data saver or 2G, before hydration, or no JavaScript | Posters and copy in normal flow. Nothing pins, scrubs or loads frames. |
-| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 170vh, 02 140vh, 03 and 04 160vh, 06 220vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the rooms pile up as a deck. |
+| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 170vh, 02 140vh, 03 and 04 160vh, 06 220vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the walk through the rooms holds for 480vh in a 4:3 window with each room's card beneath it. |
 | `cinema` | Desktop with a fine pointer and motion on | Each stage sticks with CSS `position: sticky`. One scrubbed GSAP timeline per chapter drives both the frames and the chapter's choreography, so scrolling back plays it backwards. |
 
 **The frame player.** `src/lib/framePlayer.ts` draws WebP frames onto a canvas.
@@ -123,23 +123,31 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 
 ## Rooms and rates
 
-The three rooms live in `rooms` in `property-config.json`:
+The three rooms (Standard, Executive, Family Twin) live in `rooms` in `property-config.json`:
 
 ```json
-{ "id": "deluxe", "name": "Deluxe", "bed": "One king bed", "summary": "…",
-  "guests": null, "rateGHS": null, "film": "room-deluxe", "concept": true }
+{ "id": "executive", "name": "Executive", "bed": null, "summary": null,
+  "guests": null, "rateGHS": null, "still": "interior-executive", "concept": true }
 ```
 
+- **`bed`** and **`summary`**: text shows on the room's card and in the form's room list. `null` leaves it out. Both are `null` for every room until the lodge confirms them.
 - **`rateGHS`**: a number shows as "GH₵ 1,200 / night". `null` shows "Rate on request".
 - **`guests`**: a number adds a "Sleeps" row. `null` hides it.
-- **`concept: true`** labels the film "Artist's impression". Set it to `false` only once the film or photo shows the lodge's real room.
+- **`still`**: the picture used where the film does not play (reduced motion, data saver).
+- **`concept: true`** means the owner has not yet approved the room's rendering as a fair picture of it, and blocks the launch check. The pictures are labelled "3D rendering" either way.
 
-The bed and summary for each room are a working interpretation and have not been confirmed by the lodge:
-- **Standard:** one double bed.
-- **Double:** two double beds.
-- **Deluxe:** one king bed, with doors onto the veranda.
+A room's `id` ties it to the film: the walk rests in `standard`, `executive` and `family-twin` (see `src/lib/interiorBeats.json`). A room with another id still gets a card in the still layout, but the film has no stop for it.
 
 "Enquire about this room" scrolls to the form and pre-selects the room.
+
+### The walk through the rooms (chapter 07)
+
+One rendered film of 1,101 frames (lobby, corridor, each room), scrubbed by the scroll. See `docs/INTERIOR-FILM.md` for how it was made.
+
+- **Pacing** is in `src/lib/interiorBeats.json`: each beat's source frames and how much scroll it gets. Holds ship no frames of their own; the film rests on the frame before. After changing only `vh` values run `node scripts/prepare-interior.mjs --timing`.
+- **Frames**: `node scripts/prepare-interior.mjs` builds `public/media/seq/interior/{d,m}`, the stills and `src/lib/interior.json`; then `node scripts/count-frames.mjs`. The phone set is a 4:3 crop that pans per beat (`mx`).
+- **Scroll curve**: `ScrollFilm` segments take an optional `map(progress, set)`; `src/lib/interior.ts` builds it from the knots in `interior.json`.
+- **three.js** (`src/lib/interiorFx.ts`, mounted by `InteriorLight` in `chapters/Interior.tsx`): a transparent shader layer over the film on desktop, for the doorway blooms, vignette, grain and the arch's rim. The film never depends on it; without WebGL the layer is simply absent.
 
 ## Business data and the enquiry form
 
@@ -181,7 +189,7 @@ Other config effects:
 
 **Every moving image on the site is AI-generated.** The source clips were made with MAGI-2 on Higgsfield.
 - Exterior clips start from the client's one photograph (`reference/property-original.jpeg`) or from a frame of another clip.
-- Room clips are text-only concepts.
+- The walk through the rooms is not AI video: it is a 3D scene built in Blender from the lodge's own photos of the corridor and rooms, and rendered. It is labelled "3D rendering" on the page.
 
 The page says so twice: under the curved strip and in the footer.
 
@@ -228,14 +236,16 @@ These checks ran on the production build (`next build` + `next start`) in the Cl
   - The ring turning with the orbit, with its three plates.
   - The aerial-to-plan cross-over, with the wall trace aligned to the compound.
   - The gate slit into the evening, with the page darkening.
-  - The sideways room track, with its counter and "Rate on request".
+  - The walk through the rooms (checked 2026-12-06 at 1440×778): the arch mask lines up with the film's arch and opens; each room's card rises on its hold with "Rate on request"; the index jumps to a room; the picture closes to a slit at the end.
   - "Enquire about this room" pre-selecting the room in the form.
+  - Not checked: the three.js light layer. The test browser had WebGL switched off, so only its absence (the film playing without it) was seen.
 - **Phone 375×812, pass mode:**
   - No horizontal overflow.
   - Hero: the vertical clip plays backwards from the sky to the gate, the name lifts away, the rail fills, and the invitation lands at the foot.
-  - Every chapter, the strip and the rooms deck still hold, and nothing overflows sideways.
+  - Every chapter and the strip still hold, and nothing overflows sideways.
   - Films play as each chapter passes.
-  - Stacked rooms.
+  - The walk through the rooms (checked 2026-12-06 in a 386×758 frame): the 4:3 window, each room's card beneath it, both twin beds in view.
+- **Motion off** (same date): the rooms chapter shows the lobby and three stacked room stills, and requests no interior frames.
 - **Motion off:** the still layout, with all copy visible and no frames requested.
 
 ## Not verified
