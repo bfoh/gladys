@@ -97,3 +97,14 @@ The walkthrough is chapter 07 (`#rooms`, `src/components/chapters/Interior.tsx`)
 - **Phones:** a 4:3 window with the cards beneath. **Reduced motion or data saver:** the lobby and three room stills, no frames.
 - **Checked in a browser:** desktop, phone-width and motion-off layouts, the index, and the enquiry pre-selection. **Not checked:** the three.js layer itself, because the test browser had WebGL switched off; only the film playing without it was seen.
 - **Still open:** the scroll length was set from the plan (800vh) and has not been tuned by feel on a real trackpad or phone.
+
+### iPhone freeze, found and fixed (2026-12-06)
+
+The first release froze on iPhones as soon as the film started. Cause: the chapter asked the frame player to load 24 frames ahead with a 40-frame cache, and the player dropped frames by distance alone, so a frame far ahead was dropped in favour of a nearer one already passed, then requested again at once. Chrome fetches each reload asynchronously and survived; Safari answers from memory immediately, so the loop never yielded and the page locked.
+
+- `src/lib/framePlayer.ts`: frames inside the window being loaded are never dropped, and the cache is never smaller than that window.
+- Phones get their own, smaller loading settings (`loadingPass`: 12 ahead, 20 cached, about 55 MB decoded).
+- Upright phones and tablets: the picture window has a set height (`min(75vw, 42svh)`), "Skip the tour" sits on the picture, each room's card comes up as the camera turns to its door and the last one stays, and "Along the corridor / To the Executive" fills the gap between rooms.
+- A phone on its side: the stage is exactly the screen (it was 540px tall on a 340px screen) and the card and index are sized to fit.
+
+Tested in Playwright's WebKit (Safari's engine) as iPhone 14, iPhone SE, iPhone 14 landscape, iPad Mini upright and on its side, and desktop Safari: scrolled down and up through the chapter at several speeds with no stall, every frame fetched once. This is the Safari engine on a Mac, not a real iPhone: memory limits and touch momentum on the device itself are not covered.

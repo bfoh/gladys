@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { watchNear } from '@/lib/framePlayer';
 import { EASE } from '@/lib/gsap';
 import { beat, getInteriorFx, interior, onInteriorFx, piecewise, roomSpan, setInteriorFx } from '@/lib/interior';
@@ -20,7 +20,10 @@ const SEGMENTS: readonly FilmSegment[] = [
     to: 1,
     map: (p, set) => MAPS[set](p),
     // Four times the frames of any other chapter in the same scroll: look further ahead.
-    loading: { ahead: 24, behind: 8, maxCache: 40, concurrency: 6 },
+    // Upright phones: the frames are small (560x420, under 1 MB decoded each), so a phone can
+    // afford to look well ahead through this long walk.
+    loading: { ahead: 20, behind: 6, maxCache: 36, concurrency: 6 },
+    loadingPass: { ahead: 16, behind: 6, maxCache: 36, concurrency: 4 },
   },
 ];
 
@@ -29,6 +32,10 @@ const ARCH = { side: 35, radius: 15 };
 const archClip = (side: number, radius: number) => `inset(0% ${side}% 0% ${side}% round ${radius}vw ${radius}vw 0vw 0vw)`;
 const OPEN = archClip(0, 0);
 const SLIT = 'inset(0% 50% 0% 50% round 0vw 0vw 0vw 0vw)';
+/** Upright phones and tablets: the layout with the picture in a window and the words beneath (matches chapters.css). */
+const PHONE_QUERY = '(orientation: portrait)';
+/** Phones: how far past the turn to a room's door its card comes up (a share of the film). */
+const PHONE_LEAD = 0.045;
 /** The last room's hold ends here; what is left of the chapter closes it. */
 const EXIT = beat('family-twin')[1];
 
@@ -63,8 +70,9 @@ function stopAt(s: number): string {
 }
 
 /** Room cards rise in as the film comes to rest in their room and leave before it walks out. */
-function cards(tl: Timeline, { fromTo, q, gsap }: BuildContext, at: (s: number) => number) {
+function cards(tl: Timeline, { fromTo, q, gsap }: BuildContext, at: (s: number) => number, phone = false) {
   const unit = at(1) - at(0);
+  const visited = rooms.filter((room) => roomSpan(room.id));
   for (const room of rooms) {
     const card = q(`[data-room="${room.id}"]`);
     if (!card.length) continue;
@@ -73,7 +81,11 @@ function cards(tl: Timeline, { fromTo, q, gsap }: BuildContext, at: (s: number) 
       gsap.set(card, { autoAlpha: 0 });
       continue;
     }
-    fromTo(card, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.03 * unit, ease: EASE.ui }, at(span.rest - 0.02));
+    // Phones: the card sits beneath the picture, not over it, so it can come up as the camera
+    // turns to the door, and the last one stays as the stage scrolls away.
+    const arrive = phone ? span.enter + PHONE_LEAD : span.rest - 0.02;
+    fromTo(card, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.03 * unit, ease: EASE.ui }, at(arrive));
+    if (phone && room === visited[visited.length - 1]) continue;
     tl.fromTo(
       card,
       { autoAlpha: 1, y: 0 },
@@ -81,6 +93,21 @@ function cards(tl: Timeline, { fromTo, q, gsap }: BuildContext, at: (s: number) 
       at(span.leave - 0.012),
     );
   }
+  if (!phone) return;
+  // Phones: between rooms the space beneath the picture says where the walk is heading.
+  visited.forEach((room, i) => {
+    const before = i > 0 ? roomSpan(visited[i - 1].id) : null;
+    const span = roomSpan(room.id);
+    const way = q(`[data-way="${room.id}"]`);
+    if (!before || !span || !way.length) return;
+    fromTo(way, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.02 * unit, ease: EASE.ui }, at(before.leave + 0.004));
+    tl.fromTo(
+      way,
+      { autoAlpha: 1, y: 0 },
+      { autoAlpha: 0, y: -10, duration: 0.012 * unit, ease: 'power1.in', immediateRender: false },
+      at(span.enter + PHONE_LEAD - 0.014),
+    );
+  });
 }
 
 /** Marks the current stop in the index. */
@@ -146,7 +173,7 @@ function build(tl: Timeline, ctx: BuildContext) {
  * Phones. The stage arrives with the picture opening out of the arch and holds while the walk
  * plays in a 4:3 window; the words beneath it change from the invitation to each room's card.
  */
-function buildPass(tl: Timeline, ctx: BuildContext) {
+function buildPass(tl: Timeline, ctx: BuildContext, upright: boolean) {
   const { fromTo, q, pin, spans } = ctx;
   const span = spans[0] ?? { from: 0, to: 1 };
   const at = (s: number) => span.from + s * (span.to - span.from);
@@ -155,15 +182,23 @@ function buildPass(tl: Timeline, ctx: BuildContext) {
 
   fromTo(q('.chapter__media'), { clipPath: archClip(28, 22) }, { clipPath: OPEN, duration: pin.start - 0.02, ease: EASE.mask }, 0.02);
   fromTo(q('.chapter__poster, .chapter__layer'), { scale: 1.16 }, { scale: 1, duration: pin.start, ease: 'power2.out' }, 0);
-  fromTo(q('.interior__tag'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.03 }, pin.start);
-  tl.to(q('.interior__intro, .interior__scrim'), { autoAlpha: 0, duration: 0.02, ease: EASE.ui }, at(beat('standard-in')[0] + 0.04));
-  cards(tl, ctx, at);
+  fromTo(q('.interior__tag, .interior__index'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.03 }, pin.start);
+  // The invitation makes way for the first room's card.
+  const lead = (span.to - span.from) * 0.02;
+  const firstCard = upright ? beat('standard-in')[0] + PHONE_LEAD : beat('standard')[0] - 0.02;
+  tl.to(q('.interior__intro, .interior__scrim'), { autoAlpha: 0, duration: lead, ease: EASE.ui }, at(firstCard) - lead * 1.2);
+  // Held upright the words sit beneath the picture; on its side they lie over it, as on desktop.
+  cards(tl, ctx, at, upright);
   // Tablets show the index; keep its current stop marked.
   const mark = markStop(q);
   const state = { p: 0 };
   tl.to(state, { p: 1, duration: span.to - span.from, onUpdate: () => mark(state.p) }, span.from);
   mark(0);
 }
+
+// One timeline for each way of holding the device; turning it swaps them, and ScrollFilm rebuilds.
+const buildPassUpright = (tl: Timeline, ctx: BuildContext) => buildPass(tl, ctx, true);
+const buildPassSideways = (tl: Timeline, ctx: BuildContext) => buildPass(tl, ctx, false);
 
 /** Scrolls to a point of the film (a share of the chapter, 0–1). */
 function jumpTo(share: number) {
@@ -174,7 +209,7 @@ function jumpTo(share: number) {
 }
 
 /**
- * 07 · Step inside. One continuous walk: through the lobby's arch, along the corridor and into
+ * 03 · Step inside. One continuous walk: through the lobby's arch, along the corridor and into
  * each room, scrubbed by the scroll.
  *
  * Desktop with motion: the stage pins for the whole walk; a WebGL light layer adds the doorway
@@ -186,6 +221,14 @@ function jumpTo(share: number) {
  */
 export function Interior() {
   const mode = useSceneMode();
+  const [upright, setUpright] = useState(true);
+  useEffect(() => {
+    const query = window.matchMedia(PHONE_QUERY);
+    const read = () => setUpright(query.matches);
+    read();
+    query.addEventListener('change', read);
+    return () => query.removeEventListener('change', read);
+  }, []);
   if (rooms.length === 0) return null;
 
   return (
@@ -197,7 +240,7 @@ export function Interior() {
       passLength={Math.round(interior.vh * 0.6)}
       segments={SEGMENTS}
       build={build}
-      buildPass={buildPass}
+      buildPass={upright ? buildPassUpright : buildPassSideways}
       poster={{
         ...still('interior-lobby'),
         alt: 'The lodge’s lobby, 3D rendering: a white arch in an orange wall, and through it the corridor and a carved wooden door.',
@@ -207,7 +250,7 @@ export function Interior() {
       <div className="chapter__scrim chapter__scrim--left interior__scrim" aria-hidden="true" />
       <span className="room__tag interior__tag">3D rendering</span>
       <div className="interior__intro">
-        <p className="eyebrow">07 · Rooms</p>
+        <p className="eyebrow">03 · Rooms</p>
         <h2 id="rooms-title" className="interior__title">
           <Line>Step inside.</Line>
         </h2>
@@ -235,6 +278,15 @@ export function Interior() {
           Skip the tour
         </a>
       </nav>
+      {rooms
+        .filter((room) => roomSpan(room.id))
+        .slice(1)
+        .map((room) => (
+          <p className="interior__way" data-way={room.id} key={room.id} aria-hidden="true">
+            <span className="eyebrow">Along the corridor</span>
+            <span className="interior__way-to">To the {room.name}</span>
+          </p>
+        ))}
       <ol className="interior__rooms">
         {rooms.map((room, i) => {
           const rate = formatRate(room.rateGHS);

@@ -8,7 +8,7 @@ import { LoopFilm } from '../LoopFilm';
 import { Line } from '../ScrollFilm';
 
 /**
- * 05 · Crafted in gold. A slow macro of the amber egg lamp, looping, beside the line.
+ * 07 · Crafted in gold. A slow macro of the amber egg lamp, looping, beside the line.
  * With motion, the film's frame opens from a smaller clip as it rises up the screen and the
  * picture settles from a push-in (scrubbed), finishing before the next chapter starts.
  */
@@ -57,7 +57,7 @@ export function CraftedInGold() {
           desktop={{ src: '/media/loops/lamp-macro.mp4', poster: '/media/loops/lamp-macro.webp', width: 1280, height: 720 }}
         />
         <div className="gold__copy">
-          <p className="eyebrow">05 · The details</p>
+          <p className="eyebrow">07 · The details</p>
           <h2 id="gold-title" className="gold__title">
             <Line>Crafted</Line>
             <Line>in gold.</Line>

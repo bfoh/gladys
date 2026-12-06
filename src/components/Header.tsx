@@ -6,9 +6,9 @@ import { Arrow } from './Arrow';
 import { MotionToggle } from './MotionToggle';
 
 const LINKS = [
+  { href: '#rooms', label: 'Rooms' },
   { href: '#lodge', label: 'The Lodge' },
   { href: '#details', label: 'Details' },
-  { href: '#rooms', label: 'Rooms' },
   { href: '#plan', label: 'Plan Your Stay' },
 ] as const;
 

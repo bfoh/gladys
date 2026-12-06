@@ -5,7 +5,7 @@ import { arrive, Line, ScrollFilm, still, type BuildContext, type FilmSegment, t
 
 const SEGMENTS: readonly FilmSegment[] = [{ clip: 'over-the-wall', from: 0, to: 1, focus: { x: 0.5, y: 0.45 } }];
 
-/** 02 · Over the wall, between the amber lamps, toward the veranda. Ends inside a gold frame. */
+/** 04 · Over the wall, between the amber lamps, toward the veranda. Ends inside a gold frame. */
 function build(tl: Timeline, { copyIn, fromTo, q }: BuildContext) {
   copyIn('.otw__copy', 0.06);
   tl.to(q('.otw__copy'), { opacity: 0, y: -32, duration: 0.1, ease: EASE.ui }, 0.62);
@@ -15,7 +15,7 @@ function build(tl: Timeline, { copyIn, fromTo, q }: BuildContext) {
 
 /**
  * Phones: the stage holds while the camera clears the wall. The frame opens as it arrives,
- * the copy rises in, then clears, and the picture draws into the gold frame that 03 opens from.
+ * the copy rises in, then clears, and the picture draws into the gold frame that 05 opens from.
  */
 function buildPass(tl: Timeline, ctx: BuildContext) {
   const { copyIn, fromTo, q, pin } = ctx;
@@ -51,7 +51,7 @@ export function OverTheWall() {
       <div className="chapter__scrim chapter__scrim--left" aria-hidden="true" />
       <div className="chapter__hairline" aria-hidden="true" />
       <div className="chapter__copy otw__copy">
-        <p className="eyebrow">02 · The approach</p>
+        <p className="eyebrow">04 · The approach</p>
         <h2 id="otw-title" className="chapter__title">
           <Line>Between the lamps,</Line>
           <Line>toward the veranda.</Line>

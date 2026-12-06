@@ -62,13 +62,13 @@ export default function HomePage() {
       <Header />
       <main id="main" data-page-region tabIndex={-1}>
         <Descent />
+        <Evening />
+        <Interior />
         <OverTheWall />
         <EveryAngle />
         <AboveItAll />
         <AngleStrip />
         <CraftedInGold />
-        <Evening />
-        <Interior />
         <PlanYourStay />
       </main>
       <Closing />

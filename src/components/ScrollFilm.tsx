@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LazyPlayer, watchNear, type FramePlayerOptions } from '@/lib/framePlayer';
 import { EASE, loadGsap, wave } from '@/lib/gsap';
 import { reportHeroProgress, requestScrollRefresh, useSceneMode, whenSealOpens } from '@/lib/scene';
@@ -59,8 +59,9 @@ export type FilmSegment = {
    * through its walking and rest on its holds.
    */
   map?: (progress: number, set: 'd' | 'm') => number;
-  /** Loading for a clip that is much longer or denser than the rest. */
-  loading?: Pick<FramePlayerOptions, 'ahead' | 'behind' | 'maxCache' | 'concurrency'>;
+  /** Loading for a clip that is much longer or denser than the rest: on desktop, and on upright phones. */
+  loading?: Pick<FramePlayerOptions, 'ahead' | 'behind' | 'maxCache' | 'concurrency' | 'prefetch'>;
+  loadingPass?: Pick<FramePlayerOptions, 'ahead' | 'behind' | 'maxCache' | 'concurrency' | 'prefetch'>;
 };
 
 export type Poster = {
@@ -97,6 +98,36 @@ type Props = {
   children?: ReactNode;
 };
 
+/** An upright phone: the only screen that plays the phone frame sets (they are cropped and sized for it). */
+const PHONE_QUERY = '(max-width: 767px) and (orientation: portrait)';
+const UPRIGHT_QUERY = '(orientation: portrait)';
+
+/** Follows a media query. False until the client has read it. */
+function useMedia(query: string): boolean {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const read = () => setMatches(media.matches);
+    read();
+    media.addEventListener('change', read);
+    return () => media.removeEventListener('change', read);
+  }, [query]);
+  return matches;
+}
+
+/**
+ * How much of a clip a touch device keeps decoded. Phones have little memory and three chapters
+ * can be awake at once, so the windows are small; the phone frames are small too, which is what
+ * lets a phone look this far ahead. Tablets and sideways phones play the desktop frames, which
+ * are over twice the size, so they keep fewer.
+ */
+const TOUCH_LOADING = {
+  m: { ahead: 12, behind: 4, maxCache: 24, prefetch: Infinity },
+  d: { ahead: 8, behind: 3, maxCache: 16, prefetch: 40 },
+} as const;
+/** Desktop: fetch this many frames past the decoded window, so a quick scroll finds them already there. */
+const DESKTOP_PREFETCH = 48;
+
 /**
  * One chapter of the scroll film.
  *
@@ -122,6 +153,8 @@ export function ScrollFilm({
 }: Props) {
   const ref = useRef<HTMLElement>(null);
   const mode = useSceneMode();
+  const phone = useMedia(PHONE_QUERY);
+  const portrait = useMedia(UPRIGHT_QUERY);
 
   useEffect(() => {
     const root = ref.current;
@@ -133,8 +166,9 @@ export function ScrollFilm({
 
     let dead = false;
     const cleanups: (() => void)[] = [];
-    const portrait = window.matchMedia('(orientation: portrait)').matches;
-    const set = mode === 'cinema' ? 'd' : 'm';
+    // Upright phones play the phone sets. Tablets, and phones on their side, play the desktop sets:
+    // the phone sets are upright crops, and would be stretched across a wide screen.
+    const set = mode === 'pass' && phone ? 'm' : 'd';
     const layers = Array.from(root.querySelectorAll<HTMLElement>('[data-film-layer]'));
     const active = segments.map((s) => mode === 'cinema' || !s.cinemaOnly);
     const used = segments.filter((_, i) => active[i]);
@@ -175,7 +209,11 @@ export function ScrollFilm({
       played[i] = source.set;
       const isWarm = Boolean(warm) && i === firstActive;
       return new LazyPlayer(canvas, source, {
-        ...s.loading,
+        ...(mode === 'cinema'
+          ? { prefetch: DESKTOP_PREFETCH, ...s.loading }
+          : source.set === 'm'
+            ? { ...TOUCH_LOADING.m, ...s.loadingPass }
+            : TOUCH_LOADING.d),
         focus: s.focus,
         warm: isWarm ? warm : undefined,
         onWarmProgress: isWarm ? reportHeroProgress : undefined,
@@ -289,7 +327,7 @@ export function ScrollFilm({
       cleanups.forEach((fn) => fn());
       requestScrollRefresh();
     };
-  }, [mode, segments, build, buildPass, warm, passLength]);
+  }, [mode, phone, portrait, segments, build, buildPass, warm, passLength]);
 
   const style = { '--len': `${length}vh`, '--pass-len': `${passLength}vh` } as CSSProperties;
 

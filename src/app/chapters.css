@@ -757,7 +757,7 @@ html[data-arrival] .descent__post > span {
   }
 }
 
-/* ---------- 03 · Every angle ---------- */
+/* ---------- 05 · Every angle ---------- */
 
 .angles__copy {
   top: calc(var(--header-h) + 5vh);
@@ -904,7 +904,7 @@ html[data-arrival] .descent__post > span {
   text-shadow: 0 1px 12px rgba(var(--scrim), 0.7);
 }
 
-/* ---------- 04 · Above it all ---------- */
+/* ---------- 06 · Above it all ---------- */
 
 .trace,
 .above__plan {
@@ -1195,7 +1195,7 @@ html[data-arrival] .descent__post > span {
   }
 }
 
-/* ---------- 05 · Crafted in gold ---------- */
+/* ---------- 07 · Crafted in gold ---------- */
 
 .gold {
   padding: 0 var(--page-gutter) var(--section-space);
@@ -1237,7 +1237,7 @@ html[data-arrival] .descent__post > span {
   }
 }
 
-/* ---------- 06 · Evening ---------- */
+/* ---------- 02 · Evening ---------- */
 
 .evening .chapter__stage {
   background: var(--ivory);
@@ -1362,7 +1362,7 @@ html[data-arrival] .descent__post > span {
   }
 }
 
-/* ---------- 07 · Rooms: the walk inside ---------- */
+/* ---------- 03 · Rooms: the walk inside ---------- */
 
 .interior .chapter__stage {
   background: var(--wine-deep);
@@ -1401,6 +1401,18 @@ html[data-arrival] .descent__post > span {
 .interior__rooms {
   margin: 0;
   padding: 0;
+}
+
+/* "Along the corridor": shown beneath the picture on upright phones, between rooms. */
+.interior__way {
+  display: none;
+}
+
+.interior__way-to {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
 }
 
 .stay__media {
@@ -1616,60 +1628,89 @@ html[data-arrival] .descent__post > span {
   display: none;
 }
 
-/* Desktop, tablets and phones on their side: the film fills the stage and the words sit over it. */
-@media (min-width: 768px), (orientation: landscape) {
-  .interior:is([data-mode='cinema'], [data-mode='pass']) .interior__intro {
-    position: absolute;
-    z-index: 2;
-    left: var(--page-gutter);
-    bottom: clamp(32px, 8vh, 96px);
-    width: min(28vw, 440px);
-  }
-
-  .interior:is([data-mode='cinema'], [data-mode='pass']) .stay {
-    position: absolute;
-    z-index: 2;
-    left: var(--page-gutter);
-    bottom: clamp(28px, 7vh, 80px);
-    width: min(380px, 36vw);
-    padding: clamp(20px, 2.2vw, 30px);
-    border-top: 1px solid var(--gold);
-    background: rgba(var(--scrim), 0.9);
-  }
-
-  .interior:is([data-mode='cinema'], [data-mode='pass']) .room__name {
-    font-size: clamp(2rem, 3vw, 3.25rem);
-  }
-
-  .interior:is([data-mode='cinema'], [data-mode='pass']) .interior__index {
-    position: absolute;
-    z-index: 3;
-    right: var(--page-gutter);
-    top: 50%;
-    translate: 0 -50%;
-    display: grid;
-    justify-items: end;
-    gap: 18px;
-  }
+/* The held stage is exactly the screen, however short (a phone on its side is about 340px tall). */
+.interior[data-mode='pass'] .chapter__stage {
+  min-height: 0;
 }
 
-/* Phones held upright: the film in a 4:3 window, the words beneath it. */
-@media (max-width: 767px) and (orientation: portrait) {
+/*
+ * Desktop, and touch screens on their side: the film fills the stage and the words sit over it.
+ * (Upright touch screens undo this below. The four blocks that follow rely on their order.)
+ */
+.interior:is([data-mode='cinema'], [data-mode='pass']) .interior__intro {
+  position: absolute;
+  z-index: 2;
+  left: var(--page-gutter);
+  bottom: clamp(32px, 8vh, 96px);
+  width: min(28vw, 440px);
+}
+
+.interior:is([data-mode='cinema'], [data-mode='pass']) .stay {
+  position: absolute;
+  z-index: 2;
+  left: var(--page-gutter);
+  bottom: clamp(28px, 7vh, 80px);
+  width: min(380px, 36vw);
+  padding: clamp(20px, 2.2vw, 30px);
+  border-top: 1px solid var(--gold);
+  background: rgba(var(--scrim), 0.9);
+}
+
+.interior:is([data-mode='cinema'], [data-mode='pass']) .room__name {
+  font-size: clamp(2rem, 3vw, 3.25rem);
+}
+
+.interior:is([data-mode='cinema'], [data-mode='pass']) .interior__index {
+  position: absolute;
+  z-index: 3;
+  right: var(--page-gutter);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  justify-items: end;
+  gap: 18px;
+}
+
+/* Phones and tablets held upright: the film in a window across the top, the words beneath it. */
+@media (orientation: portrait) {
   .interior[data-mode='pass'] .chapter__stage {
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 18px;
     padding: calc(var(--header-h) + 10px) 0 16px;
   }
 
+  .interior[data-mode='pass'] .interior__intro {
+    position: static;
+    width: auto;
+  }
+
+  .interior[data-mode='pass'] .stay {
+    position: static;
+    width: auto;
+    max-width: 520px;
+    padding: 0;
+    border-top: 0;
+    background: none;
+  }
+
+  .interior[data-mode='pass'] .interior__index {
+    display: block;
+    translate: none;
+  }
+
+  /* A set height, not aspect-ratio: the window must hold on short screens and never collapse. */
   .interior[data-mode='pass'] .chapter__media {
     position: relative;
     inset: auto;
     grid-row: 1;
-    aspect-ratio: 4 / 3;
+    grid-column: 1;
+    width: 100%;
+    height: min(75vw, 42svh);
   }
 
-  .interior[data-mode='pass'] :is(.interior__intro, .interior__rooms) {
+  .interior[data-mode='pass'] :is(.interior__intro, .interior__rooms, .interior__way) {
     grid-row: 2;
     grid-column: 1;
     align-self: start;
@@ -1684,15 +1725,30 @@ html[data-arrival] .descent__post > span {
     grid-area: 1 / 1;
   }
 
+  .interior[data-mode='pass'] .interior__way {
+    display: grid;
+    gap: 10px;
+  }
+
   .interior[data-mode='pass'] .room__name {
     font-size: 2.5rem;
   }
 
+  .interior[data-mode='pass'] .room__facts {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .interior[data-mode='pass'] .room__cta {
+    margin-top: 18px;
+  }
+
+  /* "Skip the tour" sits on the picture's top corner, across from the label. */
   .interior[data-mode='pass'] .interior__index {
-    grid-row: 3;
-    display: flex;
-    justify-content: flex-end;
-    padding: 0 var(--page-gutter);
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--header-h) + 13px);
+    right: 6px;
   }
 
   .interior[data-mode='pass'] .interior__index ol,
@@ -1703,6 +1759,80 @@ html[data-arrival] .descent__post > span {
   .interior[data-mode='pass'] .interior__tag {
     top: calc(var(--header-h) + 22px);
     left: 12px;
+  }
+}
+
+/* Short phones: tighter words, so the room's button always fits beneath the picture. */
+@media (orientation: portrait) and (max-height: 620px) {
+  .interior[data-mode='pass'] .chapter__stage {
+    gap: 12px;
+  }
+
+  .interior[data-mode='pass'] .chapter__media {
+    height: min(75vw, 38svh);
+  }
+
+  .interior[data-mode='pass'] .interior__title,
+  .interior[data-mode='pass'] .room__name {
+    font-size: 2rem;
+  }
+
+  .interior[data-mode='pass'] .room__facts {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .interior[data-mode='pass'] .room__facts dd {
+    font-size: 1.25rem;
+  }
+
+  .interior[data-mode='pass'] .room__cta {
+    margin-top: 12px;
+  }
+}
+
+/* A phone on its side: everything fits between the header and the foot of a very short screen. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .interior[data-mode='pass'] .interior__intro {
+    bottom: 16px;
+    width: min(40vw, 320px);
+  }
+
+  .interior[data-mode='pass'] .interior__title {
+    font-size: 2rem;
+  }
+
+  .interior[data-mode='pass'] .stay {
+    bottom: 12px;
+    width: min(320px, 44vw);
+    padding: 14px 18px;
+  }
+
+  .interior[data-mode='pass'] .room__name {
+    font-size: 1.75rem;
+  }
+
+  .interior[data-mode='pass'] .room__facts {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+
+  .interior[data-mode='pass'] .room__facts dd {
+    font-size: 1.125rem;
+  }
+
+  .interior[data-mode='pass'] .room__cta {
+    margin-top: 10px;
+    min-height: 44px;
+  }
+
+  .interior[data-mode='pass'] .interior__index {
+    top: calc(50% + var(--header-h) / 2);
+    gap: 8px;
+  }
+
+  .interior[data-mode='pass'] .interior__index ol {
+    gap: 3px;
   }
 }
 

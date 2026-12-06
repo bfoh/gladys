@@ -1,37 +1,36 @@
 {
   "aerial-orbit": {
     "d": 120,
-    "m": 60
+    "m": 80
   },
   "day-to-night": {
     "d": 120,
-    "m": 60
+    "m": 150
   },
   "drone-ascent": {
-    "d": 97,
-    "m": 48
+    "d": 97
   },
   "drone-orbit": {
     "d": 120,
-    "m": 60
+    "m": 125
   },
   "gate-opens": {
-    "d": 62,
-    "m": 31
+    "d": 62
   },
   "hero-vertical": {
-    "m": 74
+    "d": 77,
+    "m": 105
   },
   "interior": {
     "d": 469,
-    "m": 237
+    "m": 315
   },
   "over-the-wall": {
     "d": 74,
-    "m": 37
+    "m": 99
   },
   "top-down": {
     "d": 74,
-    "m": 37
+    "m": 62
   }
 }

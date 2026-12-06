@@ -9,7 +9,7 @@ const SEGMENTS: readonly FilmSegment[] = [
 ];
 
 /**
- * 04 · Above it all. A high orbit, then the camera tilts to look straight down,
+ * 06 · Above it all. A high orbit, then the camera tilts to look straight down,
  * and a gold line traces the compound wall like an architect's plan.
  * The trace is drawn in the frame's own coordinates (1280×720, cover-cropped like the canvas).
  */
@@ -64,7 +64,7 @@ export function AboveItAll() {
         ))}
       </svg>
       <div className="chapter__copy above__copy">
-        <p className="eyebrow">04 · Above it all</p>
+        <p className="eyebrow">06 · Above it all</p>
         <h2 id="above-title" className="chapter__title">
           <Line>The whole compound,</Line>
           <Line>within its walls.</Line>

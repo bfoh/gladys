@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Builds everything the site serves from the MAGI-2 source clips in media-src/film/.
 #
-#   public/media/seq/<id>/d/####.webp   desktop scroll frames, 1280 wide, 12fps
-#   public/media/seq/<id>/m/####.webp   phone scroll frames, 960 wide, 6fps (hero-vertical: 720 wide, 12fps)
+#   public/media/seq/<id>/d/####.webp   desktop, tablet and sideways-phone scroll frames, 1280 wide, 12fps
+#   public/media/seq/<id>/m/####.webp   upright-phone scroll frames: cropped to what an upright
+#                                       screen shows, sized for it, and two to three times as many
+#                                       frames as before, so the film moves with the finger
 #   public/media/loops/lamp-macro.mp4   ping-pong loop for chapter 05
 #   public/media/stills/<name>-<w>.webp stills for plates, posters and backgrounds
 #
@@ -29,15 +31,44 @@ frames() { # id vf width fps quality outdir
   echo "$id → $(basename "$out"): $(ls "$out" | wc -l | tr -d ' ') frames, $(du -sh "$out" | cut -f1)"
 }
 
+# Upright phones. A 16:9 frame on an upright screen shows only its middle third, enlarged almost
+# twice; these sets keep just that part (a 3:4 crop, or 4:3 for the evening's window) at the size
+# the screen draws it. Each frame is about half the bytes, so the sets carry more frames instead:
+# about one new picture every 10px of scroll, where 6fps gave one every 25 to 35px.
+#   id  crop  size  fps  quality
+phone_sets=(
+  "over-the-wall 810:1080 540:720 16 62"
+  "drone-orbit 810:1080 540:720 12.5 62"
+  "aerial-orbit 810:1080 540:720 8 60"
+  "top-down 810:1080 540:720 10 60"
+  "day-to-night 1440:1080 608:456 15 62"
+)
+phone() { # id crop size fps quality
+  local id="$1" crop="$2" size="$3" fps="$4" q="$5" out="$seq/$1/m"
+  rm -rf "$out"; mkdir -p "$out"
+  ff -i "$src/$id.mp4" -vf "fps=$fps,crop=$crop,scale=$size:flags=lanczos" \
+     -c:v libwebp -quality "$q" -compression_level 4 "$out/%04d.webp"
+  echo "$id → m: $(ls "$out" | wc -l | tr -d ' ') frames, $(du -sh "$out" | cut -f1)"
+}
+
 for id in "${landscape[@]}"; do
   selected "$id" || continue
   pre=""; [ "$id" = "drone-ascent" ] && pre="reverse,"   # stored so frame 1 is the high aerial
   [ -d "$seq/$id/d" ] && [ -z "${FORCE:-}" ] || frames "$id" "$pre" 1280 12 76 "$seq/$id/d"
-  frames "$id" "$pre" 960 6 70 "$seq/$id/m"
+done
+# gate-opens and drone-ascent have no phone set: the gate is desktop-only, and upright phones
+# play hero-vertical in place of the descent.
+for spec in "${phone_sets[@]}"; do
+  set -- $spec
+  selected "$1" && phone "$@"
 done
 
 if selected hero-vertical; then
-  frames hero-vertical "" 720 12 74 "$seq/hero-vertical/m"
+  # The upright hero: phones (540 wide, every frame that matters), and tablets held upright (810 wide).
+  rm -rf "$seq/hero-vertical/m" "$seq/hero-vertical/d"; mkdir -p "$seq/hero-vertical/m" "$seq/hero-vertical/d"
+  ff -i "$src/hero-vertical.mp4" -vf "fps=17,scale=540:960:flags=lanczos" -c:v libwebp -quality 62 -compression_level 4 "$seq/hero-vertical/m/%04d.webp"
+  ff -i "$src/hero-vertical.mp4" -vf "fps=12.5,scale=810:1440:flags=lanczos" -c:v libwebp -quality 72 -compression_level 4 "$seq/hero-vertical/d/%04d.webp"
+  echo "hero-vertical → m: $(ls "$seq/hero-vertical/m" | wc -l | tr -d ' ') frames, $(du -sh "$seq/hero-vertical/m" | cut -f1); d: $(ls "$seq/hero-vertical/d" | wc -l | tr -d ' ') frames, $(du -sh "$seq/hero-vertical/d" | cut -f1)"
 fi
 
 if selected lamp-macro; then

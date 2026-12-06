@@ -51,13 +51,13 @@ export function Closing() {
           <nav aria-label="Footer">
             <ul>
               <li>
+                <a href="#rooms">Rooms</a>
+              </li>
+              <li>
                 <a href="#lodge">The Lodge</a>
               </li>
               <li>
                 <a href="#details">Details</a>
-              </li>
-              <li>
-                <a href="#rooms">Rooms</a>
               </li>
               <li>
                 <a href="#plan">Plan Your Stay</a>

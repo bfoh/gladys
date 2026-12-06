@@ -13,7 +13,7 @@ const PLATES = [
 
 const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
 
-/** 03 · Every angle. The camera rises to roof height and arcs round to the front; a gold dial turns with it. */
+/** 05 · Every angle. The camera rises to roof height and arcs round to the front; a gold dial turns with it. */
 function build(tl: Timeline, { copyIn, fromTo, gsap, q }: BuildContext) {
   fromTo(q('.chapter__media'), { clipPath: 'inset(9% 9% 9% 9%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.12, ease: EASE.mask }, 0);
   fromTo(q('.chapter__hairline'), { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.16, duration: 0.12, ease: EASE.mask }, 0);
@@ -34,7 +34,7 @@ function build(tl: Timeline, { copyIn, fromTo, gsap, q }: BuildContext) {
 }
 
 /**
- * Phones: the stage arrives inside 02's gold frame and opens to full bleed as the frame
+ * Phones: the stage arrives inside 04's gold frame and opens to full bleed as the frame
  * lifts away. While it holds, the copy rises and a gold readout counts the orbit round.
  */
 function buildPass(tl: Timeline, ctx: BuildContext) {
@@ -69,7 +69,7 @@ export function EveryAngle() {
       <div className="chapter__scrim chapter__scrim--top" aria-hidden="true" />
       <div className="chapter__hairline" aria-hidden="true" />
       <div className="chapter__copy angles__copy">
-        <p className="eyebrow">03 · The lodge</p>
+        <p className="eyebrow">05 · The lodge</p>
         <h2 id="angles-title" className="chapter__title">
           <Line>Seen from</Line>
           <Line>every side.</Line>

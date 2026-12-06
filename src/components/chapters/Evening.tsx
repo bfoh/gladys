@@ -9,7 +9,7 @@ const SEGMENTS: readonly FilmSegment[] = [
 ];
 
 /**
- * 06 · First light to last lamp. The gate swings open; the gap between its leaves widens
+ * 02 · First light to last lamp. The gate swings open; the gap between its leaves widens
  * into a window onto the house, which goes from day through golden hour to blue dusk
  * while the page darkens from ivory to wine to deep wine and the lamps come on.
  */
@@ -66,7 +66,7 @@ export function Evening() {
         From first light to the last lamp
       </h2>
       <div className="evening__a" aria-hidden="true">
-        <p className="eyebrow">06 · Evening</p>
+        <p className="eyebrow">02 · Evening</p>
         <p className="evening__line">
           <Line>From first light</Line>
         </p>

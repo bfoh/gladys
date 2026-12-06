@@ -1,7 +1,7 @@
 {
   "note": "The interior walkthrough, beat by beat. Source frames are the 1,101 rendered frames (0000-1100, 24fps). vh is how much scroll each beat gets on desktop; phones use the same shares of a shorter chapter. A beat with `hold` adds no frames: the film rests on the frame before it. mx is where the 4:3 phone crop sits across the 16:9 frame (0 left, 1 right) by the end of the beat. scripts/prepare-interior.mjs reads this file and writes interior.json.",
   "frames": 1101,
-  "step": { "d": 2, "m": 4 },
+  "step": { "d": 2, "m": 3 },
   "exitVh": 20,
   "beats": [
     { "id": "lobby", "from": 0, "to": 130, "vh": 80, "mx": 0.5 },

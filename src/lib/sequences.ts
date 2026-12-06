@@ -6,9 +6,11 @@ const table = counts as Record<string, { d?: number; m?: number }>;
 
 export function sequence(id: string, set: 'd' | 'm'): SequenceSource | null {
   const entry = table[id];
-  const count = entry?.[set] ?? (set === 'm' ? entry?.d : undefined);
-  if (!count) return null;
-  return { id, set: entry?.[set] ? set : 'd', count };
+  // A clip with only one set plays it everywhere.
+  const other = set === 'm' ? 'd' : 'm';
+  const use = entry?.[set] ? set : entry?.[other] ? other : null;
+  if (!entry || !use) return null;
+  return { id, set: use, count: entry[use]! };
 }
 
 export function frameSrc(id: string, set: 'd' | 'm', frame = 1): string {

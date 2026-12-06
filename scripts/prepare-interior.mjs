@@ -1,7 +1,8 @@
 // Builds the interior walkthrough's web frames from the rendered frames.
 //
 //   public/media/seq/interior/d/####.webp   desktop: 1280x720, every 2nd source frame
-//   public/media/seq/interior/m/####.webp   phones: 960x720 (a 4:3 crop that pans per beat), every 4th
+//   public/media/seq/interior/m/####.webp   upright phones: 560x420 (a 4:3 crop that pans per beat, at
+//                                            the size a phone draws it), every 3rd
 //   public/media/stills/interior-*-{640,1280}.webp   posters and the reduced-motion room cards
 //   media-src/stills/interior-*.jpg          the same stills, so prepare-web-media.sh can rebuild them
 //   src/lib/interior.json                    where each beat sits on the scroll and in the film
@@ -127,7 +128,7 @@ for (const [set, step] of Object.entries(plan.step)) {
   plan1.kept.forEach(({ frame, mx }, i) => {
     const file = join(out, `${String(i + 1).padStart(4, '0')}.webp`);
     if (set === 'd') webp(join(src, name(frame)), '', 76, file);
-    else webp(join(src, name(frame)), `,crop=960:720:${Math.round(320 * mx)}:0`, 70, file);
+    else webp(join(src, name(frame)), `,crop=960:720:${Math.round(320 * mx)}:0,scale=560:420:flags=lanczos`, 62, file);
   });
 }
 
