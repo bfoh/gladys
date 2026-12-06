@@ -35,7 +35,7 @@ const SLIT = 'inset(0% 50% 0% 50% round 0vw 0vw 0vw 0vw)';
 /** Upright phones and tablets: the layout with the picture in a window and the words beneath (matches chapters.css). */
 const PHONE_QUERY = '(orientation: portrait)';
 /** Phones: how far past the turn to a room's door its card comes up (a share of the film). */
-const PHONE_LEAD = 0.045;
+const PHONE_LEAD = 0.024;
 /** The last room's hold ends here; what is left of the chapter closes it. */
 const EXIT = beat('family-twin')[1];
 
@@ -93,19 +93,20 @@ function cards(tl: Timeline, { fromTo, q, gsap }: BuildContext, at: (s: number) 
       at(span.leave - 0.012),
     );
   }
-  if (!phone) return;
-  // Phones: between rooms the space beneath the picture says where the walk is heading.
+  // Between rooms a short caption says where the walk is heading: beneath the picture on upright
+  // phones, in the corner of it everywhere else. It leaves just before the next room's card.
   visited.forEach((room, i) => {
     const before = i > 0 ? roomSpan(visited[i - 1].id) : null;
     const span = roomSpan(room.id);
     const way = q(`[data-way="${room.id}"]`);
     if (!before || !span || !way.length) return;
+    const next = phone ? span.enter + PHONE_LEAD : span.rest - 0.02;
     fromTo(way, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.02 * unit, ease: EASE.ui }, at(before.leave + 0.004));
     tl.fromTo(
       way,
       { autoAlpha: 1, y: 0 },
       { autoAlpha: 0, y: -10, duration: 0.012 * unit, ease: 'power1.in', immediateRender: false },
-      at(span.enter + PHONE_LEAD - 0.014),
+      at(next - 0.014),
     );
   });
 }
@@ -142,7 +143,11 @@ function build(tl: Timeline, ctx: BuildContext) {
   fromTo(media, { clipPath: archClip(ARCH.side, ARCH.radius) }, { clipPath: OPEN, duration: opening.length, ease: EASE.mask }, opening.at);
   const arch = { k: 1 };
   tl.to(arch, { k: 0, duration: opening.length, ease: EASE.mask }, opening.at);
-  tl.to(q('.interior__intro'), { autoAlpha: 0, y: -20, duration: 0.02, ease: EASE.ui }, 0.018);
+  // "03 · Rooms / Step inside." stays through the lobby and the corridor, on a wash of wine once
+  // the arch has opened, and makes way for the first room's card.
+  const firstCard = Math.min(...rooms.map((room) => roomSpan(room.id)?.rest ?? 1));
+  fromTo(q('.interior__scrim'), { autoAlpha: 0 }, { autoAlpha: 1, duration: opening.length }, opening.at);
+  tl.to(q('.interior__intro, .interior__scrim'), { autoAlpha: 0, duration: 0.02, ease: EASE.ui }, firstCard - 0.045);
   fromTo(q('.interior__tag'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, opening.at + opening.length);
   fromTo(q('.interior__index'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, beat('corridor')[0] - 0.02);
   cards(tl, ctx, (s) => s);
@@ -185,7 +190,8 @@ function buildPass(tl: Timeline, ctx: BuildContext, upright: boolean) {
   fromTo(q('.interior__tag, .interior__index'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.03 }, pin.start);
   // The invitation makes way for the first room's card.
   const lead = (span.to - span.from) * 0.02;
-  const firstCard = upright ? beat('standard-in')[0] + PHONE_LEAD : beat('standard')[0] - 0.02;
+  // Upright, the invitation ("...along the corridor...") leaves as the corridor does, a beat before the first card.
+  const firstCard = upright ? beat('standard-in')[0] + 0.012 : beat('standard')[0] - 0.02;
   tl.to(q('.interior__intro, .interior__scrim'), { autoAlpha: 0, duration: lead, ease: EASE.ui }, at(firstCard) - lead * 1.2);
   // Held upright the words sit beneath the picture; on its side they lie over it, as on desktop.
   cards(tl, ctx, at, upright);
@@ -316,7 +322,7 @@ export function Interior() {
                 {room.summary ? <p className="room__summary">{room.summary}</p> : null}
                 <dl className="room__facts">
                   <div>
-                    <dt>Per night</dt>
+                    <dt className={rate ? undefined : 'visually-hidden'}>Per night</dt>
                     <dd className={rate ? 'room__rate' : 'room__rate room__rate--open'}>{rate ?? 'Rate on request'}</dd>
                   </div>
                   {room.guests ? (

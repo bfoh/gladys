@@ -1,4 +1,5 @@
 import { contact, hasContactDetails, isPreviewOnly, property } from '@/lib/property';
+import { Arrow } from './Arrow';
 import { MotionToggle } from './MotionToggle';
 
 export function Closing() {
@@ -17,7 +18,16 @@ export function Closing() {
           loading="lazy"
           decoding="async"
         />
-        <p className="display closing__title">We look forward to welcoming you.</p>
+        <p className="display closing__title">
+          {/* The display face sets W and w with a wide gap after them; these pull the next letter in. */}
+          <span className="kern-w">W</span>e look for<span className="kern-w">w</span>ard to <span className="kern-w">w</span>elcoming you.
+        </p>
+        <p className="closing__action">
+          <a className="btn btn--gold btn--large" href="#plan">
+            Plan your stay
+            <Arrow />
+          </a>
+        </p>
 
         {hasContactDetails ? (
           <address className="closing__contact">
@@ -54,13 +64,13 @@ export function Closing() {
                 <a href="#rooms">Rooms</a>
               </li>
               <li>
-                <a href="#lodge">The Lodge</a>
+                <a href="#lodge">The lodge</a>
               </li>
               <li>
                 <a href="#details">Details</a>
               </li>
               <li>
-                <a href="#plan">Plan Your Stay</a>
+                <a href="#plan">Plan your stay</a>
               </li>
               <li>
                 <a href="#top">Back to top</a>

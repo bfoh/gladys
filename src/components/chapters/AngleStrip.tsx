@@ -9,12 +9,12 @@ import { Line } from '../ScrollFilm';
 const VIEWS = [
   { name: 'aerial-high', caption: 'Over the palms', alt: 'The lodge and its compound from high above, palms and rooftops around it.' },
   { name: 'orbit-34', caption: 'Three-quarter', alt: 'The lodge from a three-quarter angle at roof height.' },
-  { name: 'aerial-side', caption: 'The side elevation', alt: 'The side of the lodge from the air, with the boundary wall below.' },
+  { name: 'aerial-side', caption: 'Side elevation', alt: 'The side of the lodge from the air, with the boundary wall below.' },
   { name: 'overhead', caption: 'Straight down', alt: 'The hipped roof seen from directly above.' },
   { name: 'aerial-rear', caption: 'From behind', alt: 'The back of the lodge and the compound from the air.' },
   { name: 'orbit-front-high', caption: 'Over the gate', alt: 'The front of the lodge from above the gate.' },
-  { name: 'veranda', caption: 'The veranda', alt: 'The columned upper veranda behind the gateposts.' },
-  { name: 'egg-lamps', caption: 'The gate lamps', alt: 'The two amber egg lamps on the gateposts.' },
+  { name: 'veranda', caption: 'Veranda', alt: 'The columned upper veranda behind the gateposts.' },
+  { name: 'egg-lamps', caption: 'Gate lamps', alt: 'The two amber egg lamps on the gateposts.' },
 ] as const;
 
 /** Degrees between neighbouring plates on the curved strip (26vw plates on a 70vw radius). */
@@ -295,7 +295,7 @@ export function AngleStrip() {
                     width={640}
                     height={360}
                     alt={v.alt}
-                    loading="lazy"
+                    loading={i < 3 ? 'eager' : 'lazy'}
                     decoding="async"
                     draggable={false}
                   />

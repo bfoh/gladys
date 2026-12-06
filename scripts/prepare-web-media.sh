@@ -19,7 +19,9 @@ ff() { ffmpeg -hide_banner -loglevel error -y "$@"; }
 
 # The interior walkthrough (public/media/seq/interior) is built from rendered frames, not a clip:
 # see scripts/prepare-interior.mjs.
-landscape=(drone-ascent over-the-wall drone-orbit aerial-orbit top-down gate-opens day-to-night)
+# hero-descent (Kling, 2026-12-06) replaced drone-ascent and hero-vertical as the hero: one clip
+# that starts on the high aerial view and ends on the lodge's photograph.
+landscape=(hero-descent over-the-wall drone-orbit aerial-orbit top-down gate-opens day-to-night)
 want=("$@")
 selected() { [ ${#want[@]} -eq 0 ] && return 0; local x; for x in "${want[@]}"; do [ "$x" = "$1" ] && return 0; done; return 1; }
 
@@ -37,6 +39,7 @@ frames() { # id vf width fps quality outdir
 # about one new picture every 10px of scroll, where 6fps gave one every 25 to 35px.
 #   id  crop  size  fps  quality
 phone_sets=(
+  "hero-descent 810:1080:441:0 540:720 12 62"
   "over-the-wall 810:1080 540:720 16 62"
   "drone-orbit 810:1080 540:720 12.5 62"
   "aerial-orbit 810:1080 540:720 8 60"
@@ -53,23 +56,14 @@ phone() { # id crop size fps quality
 
 for id in "${landscape[@]}"; do
   selected "$id" || continue
-  pre=""; [ "$id" = "drone-ascent" ] && pre="reverse,"   # stored so frame 1 is the high aerial
+  pre=""
   [ -d "$seq/$id/d" ] && [ -z "${FORCE:-}" ] || frames "$id" "$pre" 1280 12 76 "$seq/$id/d"
 done
-# gate-opens and drone-ascent have no phone set: the gate is desktop-only, and upright phones
-# play hero-vertical in place of the descent.
+# gate-opens has no phone set: the gate is desktop-only.
 for spec in "${phone_sets[@]}"; do
   set -- $spec
   selected "$1" && phone "$@"
 done
-
-if selected hero-vertical; then
-  # The upright hero: phones (540 wide, every frame that matters), and tablets held upright (810 wide).
-  rm -rf "$seq/hero-vertical/m" "$seq/hero-vertical/d"; mkdir -p "$seq/hero-vertical/m" "$seq/hero-vertical/d"
-  ff -i "$src/hero-vertical.mp4" -vf "fps=17,scale=540:960:flags=lanczos" -c:v libwebp -quality 62 -compression_level 4 "$seq/hero-vertical/m/%04d.webp"
-  ff -i "$src/hero-vertical.mp4" -vf "fps=12.5,scale=810:1440:flags=lanczos" -c:v libwebp -quality 72 -compression_level 4 "$seq/hero-vertical/d/%04d.webp"
-  echo "hero-vertical → m: $(ls "$seq/hero-vertical/m" | wc -l | tr -d ' ') frames, $(du -sh "$seq/hero-vertical/m" | cut -f1); d: $(ls "$seq/hero-vertical/d" | wc -l | tr -d ' ') frames, $(du -sh "$seq/hero-vertical/d" | cut -f1)"
-fi
 
 if selected lamp-macro; then
   mkdir -p "$root/public/media/loops"

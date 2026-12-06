@@ -7,9 +7,6 @@
     "d": 120,
     "m": 150
   },
-  "drone-ascent": {
-    "d": 97
-  },
   "drone-orbit": {
     "d": 120,
     "m": 125
@@ -17,9 +14,9 @@
   "gate-opens": {
     "d": 62
   },
-  "hero-vertical": {
-    "d": 77,
-    "m": 105
+  "hero-descent": {
+    "d": 121,
+    "m": 121
   },
   "interior": {
     "d": 469,

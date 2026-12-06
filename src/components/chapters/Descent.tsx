@@ -2,7 +2,7 @@
 
 import { EASE, wave } from '@/lib/gsap';
 import { property } from '@/lib/property';
-import { frameSrc, sequence } from '@/lib/sequences';
+import { frameSrc } from '@/lib/sequences';
 import { Arrow } from '../Arrow';
 import { Line, ScrollFilm, type BuildContext, type FilmSegment, type Timeline } from '../ScrollFilm';
 
@@ -12,22 +12,19 @@ import { Line, ScrollFilm, type BuildContext, type FilmSegment, type Timeline } 
  */
 const SEGMENTS: readonly FilmSegment[] = [
   {
-    clip: 'drone-ascent',
-    portrait: 'hero-vertical',
-    portraitReverse: true,
+    // One clip for every screen: it starts on the high aerial view and ends on the lodge's own
+    // photograph. Upright phones play a 3:4 crop of it (the `m` set).
+    clip: 'hero-descent',
     from: 0,
     to: 0.86,
     focus: { x: 0.5, y: 0.6 },
   },
 ];
 
-/**
- * The opening frame of each version doubles as the poster, so the canvas takes over without a
- * jump. The upright clip plays backwards, so its poster is its last file.
- */
+/** The opening frame of each version doubles as the poster, so the canvas takes over without a jump. */
 export const HERO_POSTER = {
-  landscape: frameSrc('drone-ascent', 'd'),
-  portrait: frameSrc('hero-vertical', 'm', sequence('hero-vertical', 'm')?.count ?? 1),
+  landscape: frameSrc('hero-descent', 'd'),
+  portrait: frameSrc('hero-descent', 'm'),
 } as const;
 
 const NAME = 'GLADYS'.split('');
@@ -68,8 +65,8 @@ function rail({ fromTo, q }: BuildContext, tl: Timeline, from: number, to: numbe
   fromTo(q('.descent__rail-fill'), { scaleY: 0 }, { scaleY: 1, duration: to - from }, from);
   stops.forEach((stop, i) => {
     const reach = from + i * step;
-    fromTo(stop, { opacity: 0.4 }, { opacity: 1, duration: 0.03 }, Math.max(from - 0.03, reach - 0.015));
-    if (i < stops.length - 1) tl.to(stop, { opacity: 0.4, duration: 0.03 }, reach + step - 0.015);
+    fromTo(stop, { opacity: 0.62 }, { opacity: 1, duration: 0.03 }, Math.max(from - 0.03, reach - 0.015));
+    if (i < stops.length - 1) tl.to(stop, { opacity: 0.62, duration: 0.03 }, reach + step - 0.015);
   });
   tl.to(q('.descent__rail'), { opacity: 0, x: 12, duration: 0.05, ease: EASE.ui }, to + 0.005);
 }
@@ -104,6 +101,8 @@ function build(tl: Timeline, ctx: BuildContext) {
   nameAway(ctx, tl, 0.02, 0.28, 0.06);
   rail(ctx, tl, 0.04, 0.6);
   tl.to(q('.descent__scrim--top'), { opacity: 0, duration: 0.26 }, 0.3);
+  // The invitation lands on a soft wine wash down the left, so it reads over a bright sky.
+  ctx.fromTo(q('.descent__scrim--bottom'), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.6);
   landing(ctx, 0.66);
 }
 

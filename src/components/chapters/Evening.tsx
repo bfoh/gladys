@@ -18,7 +18,9 @@ function build(tl: Timeline, { copyIn, fromTo, q }: BuildContext) {
   tl.to(q('.evening__gate'), { opacity: 0, duration: 0.06 }, 0.24);
   fromTo(q('[data-film-layer="1"]'), { clipPath: 'inset(0% 52% 0% 48%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.14, ease: EASE.mask }, 0.24);
   copyIn('.evening__a', 0.36);
-  tl.to(q('.evening__a'), { opacity: 0, y: -24, duration: 0.08, ease: EASE.ui }, 0.6);
+  // "From first light" stays for the whole chapter, so the sentence is complete when "to the
+  // last lamp." lands. It turns ivory as the page behind it darkens to wine.
+  tl.to(q('.evening__a .evening__line'), { color: '#f5efe6', duration: 0.16 }, 0.5);
   fromTo(q('.evening__bg--wine'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.48);
   fromTo(q('.evening__bg--deep'), { opacity: 0 }, { opacity: 1, duration: 0.18 }, 0.68);
   copyIn('.evening__b', 0.8);
@@ -59,9 +61,12 @@ export function Evening() {
         alt: 'The lodge at night: warm light in the veranda, the amber lamps lit on the gateposts and a deep blue sky.',
       }}
     >
-      <p className="evening__gate" aria-hidden="true">
-        <Line>Through the gate.</Line>
-      </p>
+      <div className="evening__gate" aria-hidden="true">
+        <p className="eyebrow">02 · Evening</p>
+        <p>
+          <Line>Through the gate.</Line>
+        </p>
+      </div>
       <h2 id="evening-title" className="visually-hidden">
         From first light to the last lamp
       </h2>
@@ -74,9 +79,6 @@ export function Evening() {
       <div className="evening__b">
         <p className="evening__line" aria-hidden="true">
           <Line>to the last lamp.</Line>
-        </p>
-        <p className="chapter__text">
-          Day turns to golden hour, then to blue. The veranda glows and the lamps on the gateposts come on.
         </p>
       </div>
     </ScrollFilm>

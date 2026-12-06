@@ -140,6 +140,37 @@ A room's `id` ties it to the film: the walk rests in `standard`, `executive` and
 
 "Enquire about this room" scrolls to the form and pre-selects the room.
 
+### Design review and polish pass (2026-12-06)
+
+One hour, with independent judges (Opus, extra-high effort) scoring stills of every section on desktop (1440×900) and phone (390 wide) before and after. Each round used fresh judges who had not seen earlier notes. Target was 9/10; nothing reached it.
+
+| Section | Before (desktop / phone) | After, round 3 |
+|---|---|---|
+| 01 Hero | 7 / 7 | 7 / 6 |
+| 02 Evening | 6 / 7 | 7 / 8 |
+| 03 Rooms | 5 / 5 | 7 / 5 |
+| 04 The approach | 7 / 6 | 7 / 6 |
+| 05 The lodge | 6 / 5 | 7 / 6 |
+| 06 Above it all | 5 / 5 | 7 / 6 |
+| 06b Strip | 3 / 8 | 7 / 7 |
+| 07 The details | 7 / 6 | 6 / 6 |
+| 08 Your stay | 6 / 6 | 7 / 6 |
+| 09 Closing | 7 / 7 | 7 / 7 |
+| Header | 7 / 7 | 7 / 7 |
+
+Reading the table: the judges disagree with each other by about a point from round to round (the hero scored 8 / 7 in round two with the same picture), and the strip's first 3 was a test-browser artefact, not the site (the headless WebKit screenshot flattens CSS 3D; real Chrome draws the curve). A few tweaks were made after the round-three captures and were not re-scored. What the judges keep marking down is the imagery itself: the AI exterior footage is soft and inconsistent between angles, and the 3D rooms read as computer-made. Layout and type changes cannot fix that.
+
+What changed:
+- **Hero film:** regenerated with Kling 4.0 (`media-src/film/hero-descent.mp4`, 10 s, 1080p). It starts on the same high aerial view as before and ends exactly on the lodge's photograph. One clip now serves every screen; phones play a 3:4 crop. `drone-ascent` and `hero-vertical` are retired.
+- **Enquiry background:** the lodge's photograph relit to blue hour with the lamps on (`night-plan`), lifted so the lit veranda shows above the form.
+- **Hero:** the landing copy sits in ivory on a wash, the rail's stops are readable, the button is cream.
+- **Evening:** the chapter label shows from the first frame; "From first light" stays so the sentence completes; the stage-direction paragraph is gone.
+- **Rooms:** "Step inside." stays through the corridor; "Along the corridor / To the Executive" between rooms; the tour's stops are one quiet panel; "Rate on request" has no label over it; a taller picture window on phones.
+- **04–06:** washes keep to the text (styles in `src/app/polish.css`); 04's framed ending clears the header; 05's dial is smaller and low, plates land in step with the orbit; 06 hands over with a wipe, not a double exposure, and its wall trace is a visible 2px line.
+- **Form, footer, header:** steppers for guests, clearer empty dates, check-out at least a day after check-in, the orphaned G removed, a real "Plan your stay" button, footer links in two columns, sentence-case nav without the duplicate link.
+
+Still open, from the judges: regenerate the exterior clips at higher fidelity and consistent geometry (04, 05, 06 and the lamp loop); re-render the rooms with more neutral light; show the gate's gold ornament in 07; mark the current section in the header; make the header transparent over the films.
+
 ### Phones: how the films stay smooth
 
 Measured in the Safari engine as an iPhone (2026-12-06), the films stepped: a new picture only every 23–35px of scroll, stretched to almost twice its size. Three causes, three fixes:

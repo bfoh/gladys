@@ -396,8 +396,16 @@ section:focus {
 }
 
 .site-header__cta {
-  min-height: 44px;
-  padding: 0 16px;
+  position: relative;
+  min-height: 38px;
+  padding: 0 18px;
+}
+
+/* The button is 38px tall in the phone bar; this keeps the tap target at 46px. */
+.site-header__cta::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 
 .site-header__cta .arrow {
@@ -553,7 +561,11 @@ section:focus {
     gap: 20px;
   }
   .site-header__cta {
+    min-height: 44px;
     padding: 0 20px;
+  }
+  .site-header__cta::after {
+    content: none;
   }
   .site-header__cta .arrow {
     display: block;
@@ -697,14 +709,17 @@ section:focus {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 62%;
+  /* Lifted so the lit veranda and gate lamps sit above the panel that rises over this band. */
+  object-position: 24% 100%;
+  transform: translateY(-30%);
 }
 
 .plan__night::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(50, 19, 28, 0.15) 0%, rgba(50, 19, 28, 0.35) 55%, var(--wine-deep) 100%);
+  /* Navy down from the top takes the relit sky from afternoon blue to dusk. */
+  background: linear-gradient(180deg, rgba(8, 12, 44, 0.62) 0%, rgba(24, 16, 48, 0.36) 34%, var(--wine-deep) 68%);
 }
 
 .plan__over {
@@ -733,12 +748,16 @@ section:focus {
   max-width: 24ch;
 }
 
-.plan__ribbon {
-  position: relative;
-}
-
-.plan__ribbon .ribbon-fallback {
-  width: 64px;
+/* The intro's copy of the form note: shown only where the intro travels beside the form. */
+.plan__note {
+  display: none;
+  max-width: 40ch;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
 }
 
 @media (min-width: 1024px) {
@@ -747,25 +766,24 @@ section:focus {
     column-gap: var(--grid-gap);
     align-items: start;
   }
+  /* Sticky under the compact header, so the heading keeps the form company all the way down. */
   .plan__intro {
-    grid-column: 1 / span 5;
+    grid-column: 1 / span 6;
     position: sticky;
     top: calc(var(--header-h-compact) + 40px);
   }
-  .plan__ribbon {
-    grid-column: 6 / span 2;
-    position: sticky;
-    top: calc(var(--header-h-compact) + 24px);
-    height: min(620px, calc(100vh - var(--header-h-compact) - 64px));
-    display: grid;
-    place-items: start center;
-  }
-  .plan__ribbon .ribbon-fallback {
-    width: clamp(88px, 8vw, 124px);
-    margin-top: 12px;
-  }
   .plan__form {
     grid-column: 8 / span 5;
+  }
+}
+
+/* Tall enough for the whole intro to stay in view: the note moves from under the button to under the intro. */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .plan__note {
+    display: block;
+  }
+  .enquiry__note--status {
+    display: none;
   }
 }
 
@@ -838,6 +856,105 @@ section:focus {
   -webkit-appearance: none;
 }
 
+/*
+ * An empty date field otherwise shows the browser's own placeholder (greyed digits, or nothing
+ * on iOS), which reads as disabled. Until it has a value or focus it shows "Select date" in ink.
+ */
+.field__date {
+  position: relative;
+}
+
+.field__date-empty {
+  position: absolute;
+  inset: 0 44px 0 15px;
+  display: none;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 1.0625rem;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.field__date[data-empty]:not(:focus-within) .field__date-empty {
+  display: flex;
+}
+
+.field__date[data-empty]:not(:focus-within) input {
+  color: transparent;
+}
+
+.field__date[data-empty]:not(:focus-within) input::-webkit-datetime-edit {
+  opacity: 0;
+}
+
+/* Guest counts: real number inputs between a minus and a plus button; the native spinners go. */
+.field input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.field input[type='number']::-webkit-inner-spin-button,
+.field input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+}
+
+.stepper input {
+  padding-left: 4px;
+  padding-right: 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepper__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 0;
+  background: #fbf8f3;
+  color: var(--wine);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-ui) var(--ease-out),
+    color var(--duration-ui) var(--ease-out);
+}
+
+.stepper__btn:first-child {
+  border-right: 0;
+}
+
+.stepper__btn:last-child {
+  border-left: 0;
+}
+
+.stepper__btn:focus-visible {
+  position: relative;
+  outline-offset: 0;
+}
+
+.stepper__btn[aria-disabled='true'] {
+  color: var(--ink-soft);
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stepper__btn:not([aria-disabled='true']):hover {
+    background: var(--wine);
+    color: var(--ivory);
+  }
+}
+
 .field textarea {
   resize: vertical;
   min-height: 108px;
@@ -896,6 +1013,11 @@ section:focus {
   padding: 11px 13px;
 }
 
+.stepper [aria-invalid='true'] {
+  padding-left: 3px;
+  padding-right: 3px;
+}
+
 .field__hint {
   font-size: 0.875rem;
   color: var(--ink-soft);
@@ -943,6 +1065,13 @@ section:focus {
   max-width: 44ch;
   font-size: 0.875rem;
   color: var(--ink-soft);
+}
+
+@media (max-width: 767px) {
+  .enquiry__submit .btn {
+    width: 100%;
+    min-height: 56px;
+  }
 }
 
 .enquiry-result {
@@ -1066,7 +1195,7 @@ section:focus {
 .closing__inner {
   max-width: calc(var(--content-max) + 2 * var(--page-gutter));
   margin: 0 auto;
-  padding: var(--section-space) var(--page-gutter) 32px;
+  padding: var(--section-space) var(--page-gutter) calc(48px + env(safe-area-inset-bottom, 0px));
 }
 
 .closing__g {
@@ -1078,6 +1207,29 @@ section:focus {
   max-width: 11ch;
   color: var(--ivory);
   font-size: clamp(3rem, 8.8vw, 9.25rem);
+  font-kerning: normal;
+}
+
+/* The last action on the page. */
+.closing__action {
+  margin-top: clamp(32px, 3.4vw, 48px);
+}
+
+.closing__action a {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 8px;
+}
+
+.closing__action .arrow {
+  color: var(--gold);
 }
 
 .closing__contact {
@@ -1101,10 +1253,11 @@ section:focus {
   font-size: 0.9375rem;
 }
 
+/* Phones: two tidy columns rather than a ragged wrap. */
 .closing__foot ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 28px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
 }
 
 .closing__foot nav a {
@@ -1120,6 +1273,12 @@ section:focus {
     text-decoration: underline;
     text-underline-offset: 6px;
   }
+  .closing__action a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .closing__action a:hover .arrow {
+    transform: translateX(4px);
+  }
 }
 
 .closing__legal {
@@ -1127,12 +1286,20 @@ section:focus {
 }
 
 @media (min-width: 768px) {
+  .closing__inner {
+    padding-bottom: 64px;
+  }
   .closing__g {
     width: 112px;
   }
   .closing__foot {
     grid-template-columns: 1fr auto;
     align-items: center;
+  }
+  .closing__foot ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
   }
   .closing__legal {
     grid-column: 1 / -1;
@@ -1208,4 +1375,30 @@ html[data-motion='off'] .field[data-picked] select {
   body {
     padding-top: 0;
   }
+}
+
+/* Closing headline: the display face leaves a wide gap after W and w. */
+.kern-w {
+  letter-spacing: -0.075em;
+}
+
+/* Polish pass, round two. */
+/* The label stays a plain gold line like the other chapters'; a soft shadow holds it over the sky. */
+.plan__over .eyebrow {
+  text-shadow:
+    0 1px 2px rgba(8, 12, 44, 0.9),
+    0 0 18px rgba(8, 12, 44, 0.8);
+}
+
+.closing__action a.btn {
+  text-decoration: none;
+}
+
+.closing__legal {
+  max-width: 70ch;
+}
+
+/* "Back to top" on its own line, not stranded in the second column. */
+.closing__foot li:last-child {
+  grid-column: 1 / -1;
 }

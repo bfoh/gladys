@@ -5,12 +5,14 @@ import { property } from '@/lib/property';
 import { Arrow } from './Arrow';
 import { MotionToggle } from './MotionToggle';
 
-const LINKS = [
+// The desktop bar leaves #plan to the "Enquire about a stay" button beside it.
+const NAV_LINKS = [
   { href: '#rooms', label: 'Rooms' },
-  { href: '#lodge', label: 'The Lodge' },
+  { href: '#lodge', label: 'The lodge' },
   { href: '#details', label: 'Details' },
-  { href: '#plan', label: 'Plan Your Stay' },
 ] as const;
+
+const MENU_LINKS = [...NAV_LINKS, { href: '#plan', label: 'Plan your stay' }] as const;
 
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
@@ -117,7 +119,7 @@ export function Header() {
 
         <nav className="site-nav" aria-label="Primary">
           <ul>
-            {LINKS.map((link) => (
+            {NAV_LINKS.map((link) => (
               <li key={link.href}>
                 <a href={link.href}>{link.label}</a>
               </li>
@@ -150,7 +152,7 @@ export function Header() {
         <div className="site-menu__sheet">
         <nav aria-label="Menu">
           <ul>
-            {LINKS.map((link) => (
+            {MENU_LINKS.map((link) => (
               <li key={link.href}>
                 <a href={link.href} onClick={() => close(false)}>
                   {link.label}

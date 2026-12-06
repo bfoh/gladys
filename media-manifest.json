@@ -9,7 +9,7 @@
       "ratio": "16:9",
       "seconds": 8,
       "credits": 20,
-      "usedIn": "01 (reversed), aerial stills"
+      "usedIn": "retired 2026-12-06 (replaced by hero-descent)"
     },
     {
       "id": "over-the-wall",
@@ -89,7 +89,7 @@
       "ratio": "9:16",
       "seconds": 6,
       "credits": 15,
-      "usedIn": "01 on upright phones"
+      "usedIn": "retired 2026-12-06 (replaced by hero-descent)"
     },
     {
       "id": "room-standard",
@@ -130,6 +130,16 @@
       "seconds": 45.9,
       "credits": 39.3,
       "usedIn": "07"
+    },
+    {
+      "id": "hero-descent",
+      "file": "media-src/film/hero-descent.mp4",
+      "bytes": 22252857,
+      "from": "Kling 4.0 image-to-video: first frame the earlier hero's high aerial view, last frame the client photo",
+      "ratio": "16:9",
+      "seconds": 10,
+      "credits": "150 Kling credits",
+      "usedIn": "01 (desktop, tablets; phones play a 3:4 crop)"
     }
   ],
   "rejected": [
@@ -179,16 +189,6 @@
       "note": "4:3 crop for the phone window"
     },
     {
-      "id": "drone-ascent",
-      "set": "d",
-      "path": "/media/seq/drone-ascent/d/{0001..0097}.webp",
-      "count": 97,
-      "width": 1280,
-      "fps": 12,
-      "bytes": 6786626,
-      "note": "stored reversed: frame 0001 is the high aerial"
-    },
-    {
       "id": "drone-orbit",
       "set": "d",
       "path": "/media/seq/drone-orbit/d/{0001..0120}.webp",
@@ -217,24 +217,24 @@
       "bytes": 2661332
     },
     {
-      "id": "hero-vertical",
+      "id": "hero-descent",
       "set": "d",
-      "path": "/media/seq/hero-vertical/d/{0001..0077}.webp",
-      "count": 77,
-      "bytes": 3155428,
-      "width": 810,
-      "fps": 12.5,
-      "note": "tablets held upright"
+      "path": "/media/seq/hero-descent/d/{0001..0121}.webp",
+      "count": 121,
+      "bytes": 8022844,
+      "width": 1280,
+      "fps": 12,
+      "note": ""
     },
     {
-      "id": "hero-vertical",
+      "id": "hero-descent",
       "set": "m",
-      "path": "/media/seq/hero-vertical/m/{0001..0105}.webp",
-      "count": 105,
+      "path": "/media/seq/hero-descent/m/{0001..0121}.webp",
+      "count": 121,
+      "bytes": 2940656,
       "width": 540,
-      "fps": 17,
-      "bytes": 2352964,
-      "note": "upright phones"
+      "fps": 12,
+      "note": "3:4 crop for upright phones"
     },
     {
       "id": "interior",
@@ -428,6 +428,21 @@
     {
       "src": "/media/stills/night-640.webp",
       "bytes": 11182
+    },
+    {
+      "src": "/media/stills/night-plan-1280.webp",
+      "bytes": 42360,
+      "note": "client photo relit to blue hour (Gemini 3 Pro image via Kling, 20 credits); enquiry section background"
+    },
+    {
+      "src": "/media/stills/night-plan-1920.webp",
+      "bytes": 72950,
+      "note": "client photo relit to blue hour (Gemini 3 Pro image via Kling, 20 credits); enquiry section background"
+    },
+    {
+      "src": "/media/stills/night-plan-640.webp",
+      "bytes": 16058,
+      "note": "client photo relit to blue hour (Gemini 3 Pro image via Kling, 20 credits); enquiry section background"
     },
     {
       "src": "/media/stills/orbit-34-1280.webp",

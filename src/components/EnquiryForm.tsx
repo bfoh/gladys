@@ -53,6 +53,18 @@ const FIELD_LABEL: Record<keyof EnquiryValues, string> = {
 };
 
 const SEND_TIMEOUT_MS = 15_000;
+
+type CountField = 'adults' | 'children';
+const COUNT_NOUN: Record<CountField, [string, string]> = { adults: ['adult', 'adults'], children: ['child', 'children'] };
+
+/** The calendar day after a YYYY-MM-DD date, or undefined if it is not one. */
+function dayAfter(iso: string | undefined): string | undefined {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return undefined;
+  const time = Date.parse(`${iso}T00:00:00Z`);
+  if (Number.isNaN(time)) return undefined;
+  const next = new Date(time + 86_400_000).toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(next) ? next : undefined;
+}
 const canSend = !isPreviewOnly && Boolean(contact.enquiryEndpoint);
 
 async function copyText(text: string, fallbackSource: HTMLElement | null): Promise<boolean> {
@@ -87,6 +99,7 @@ export function EnquiryForm() {
   const [phase, setPhase] = useState<Phase>({ kind: 'editing' });
   const [today, setToday] = useState<string | undefined>(undefined);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [stepNote, setStepNote] = useState('');
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const summaryTextRef = useRef<HTMLPreElement>(null);
@@ -129,6 +142,38 @@ export function EnquiryForm() {
       return next;
     });
   };
+
+  // Minus / plus buttons beside the guest counts. The inputs stay ordinary number fields.
+  const count = (name: CountField): number | null => {
+    const v = values[name].trim();
+    return /^\d{1,3}$/.test(v) ? Number(v) : null;
+  };
+  const canStep = (name: CountField, delta: 1 | -1, min: number, max: number) => {
+    const current = count(name);
+    if (current === null) return delta > 0 || min > 0;
+    return delta > 0 ? current < max : current > min;
+  };
+  const step = (name: CountField, delta: 1 | -1, min: number, max: number) => {
+    if (!canStep(name, delta, min, max)) return;
+    const current = count(name);
+    const next = current === null ? Math.max(min, delta > 0 ? 1 : 0) : Math.min(max, Math.max(min, current + delta));
+    set(name)({ target: { value: String(next) } });
+    setStepNote(plural(next, ...COUNT_NOUN[name]));
+  };
+  const stepButton = (name: CountField, delta: 1 | -1, min: number, max: number) => (
+    <button
+      type="button"
+      className="stepper__btn"
+      aria-label={`${delta > 0 ? 'Add' : 'Remove'} one ${COUNT_NOUN[name][0]}`}
+      aria-controls={id(name)}
+      aria-disabled={canStep(name, delta, min, max) ? undefined : true}
+      onClick={() => step(name, delta, min, max)}
+    >
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+        <path d={delta > 0 ? 'M1 7h12M7 1v12' : 'M1 7h12'} fill="none" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    </button>
+  );
 
   const send = async (summary: EnquirySummary) => {
     if (!contact.enquiryEndpoint) return;
@@ -360,33 +405,43 @@ export function EnquiryForm() {
         <div className="enquiry__row">
           <div className="field">
             <label htmlFor={id('checkIn')}>Check-in</label>
-            <input
-              ref={firstFieldRef}
-              id={id('checkIn')}
-              name="checkIn"
-              type="date"
-              required
-              min={today}
-              value={values.checkIn}
-              onChange={set('checkIn')}
-              aria-invalid={errors.checkIn ? true : undefined}
-              aria-describedby={describedBy('checkIn')}
-            />
+            <div className="field__date" data-empty={values.checkIn ? undefined : ''}>
+              <input
+                ref={firstFieldRef}
+                id={id('checkIn')}
+                name="checkIn"
+                type="date"
+                required
+                min={today}
+                value={values.checkIn}
+                onChange={set('checkIn')}
+                aria-invalid={errors.checkIn ? true : undefined}
+                aria-describedby={describedBy('checkIn')}
+              />
+              <span className="field__date-empty" aria-hidden="true">
+                Add date
+              </span>
+            </div>
             {fieldError('checkIn')}
           </div>
           <div className="field">
             <label htmlFor={id('checkOut')}>Check-out</label>
-            <input
-              id={id('checkOut')}
-              name="checkOut"
-              type="date"
-              required
-              min={values.checkIn || today}
-              value={values.checkOut}
-              onChange={set('checkOut')}
-              aria-invalid={errors.checkOut ? true : undefined}
-              aria-describedby={describedBy('checkOut')}
-            />
+            <div className="field__date" data-empty={values.checkOut ? undefined : ''}>
+              <input
+                id={id('checkOut')}
+                name="checkOut"
+                type="date"
+                required
+                min={dayAfter(values.checkIn) ?? dayAfter(today)}
+                value={values.checkOut}
+                onChange={set('checkOut')}
+                aria-invalid={errors.checkOut ? true : undefined}
+                aria-describedby={describedBy('checkOut')}
+              />
+              <span className="field__date-empty" aria-hidden="true">
+                Add date
+              </span>
+            </div>
             {fieldError('checkOut')}
           </div>
         </div>
@@ -397,39 +452,48 @@ export function EnquiryForm() {
         <div className="enquiry__row">
           <div className="field">
             <label htmlFor={id('adults')}>Adults</label>
-            <input
-              id={id('adults')}
-              name="adults"
-              type="number"
-              inputMode="numeric"
-              required
-              min={1}
-              max={LIMITS.maxAdults}
-              step={1}
-              value={values.adults}
-              onChange={set('adults')}
-              aria-invalid={errors.adults ? true : undefined}
-              aria-describedby={describedBy('adults')}
-            />
+            <div className="stepper">
+              {stepButton('adults', -1, 1, LIMITS.maxAdults)}
+              <input
+                id={id('adults')}
+                name="adults"
+                type="number"
+                inputMode="numeric"
+                required
+                min={1}
+                max={LIMITS.maxAdults}
+                step={1}
+                value={values.adults}
+                onChange={set('adults')}
+                aria-invalid={errors.adults ? true : undefined}
+                aria-describedby={describedBy('adults')}
+              />
+              {stepButton('adults', 1, 1, LIMITS.maxAdults)}
+            </div>
             {fieldError('adults')}
           </div>
           <div className="field">
             <label htmlFor={id('children')}>
               Children <span className="field__optional">optional</span>
             </label>
-            <input
-              id={id('children')}
-              name="children"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={LIMITS.maxChildren}
-              step={1}
-              value={values.children}
-              onChange={set('children')}
-              aria-invalid={errors.children ? true : undefined}
-              aria-describedby={describedBy('children')}
-            />
+            <div className="stepper">
+              {stepButton('children', -1, 0, LIMITS.maxChildren)}
+              <input
+                id={id('children')}
+                name="children"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={LIMITS.maxChildren}
+                step={1}
+                placeholder="0"
+                value={values.children}
+                onChange={set('children')}
+                aria-invalid={errors.children ? true : undefined}
+                aria-describedby={describedBy('children')}
+              />
+              {stepButton('children', 1, 0, LIMITS.maxChildren)}
+            </div>
             {fieldError('children')}
           </div>
         </div>
@@ -520,7 +584,7 @@ export function EnquiryForm() {
           {sending ? 'Sending…' : canSend ? 'Send enquiry' : 'Review enquiry'}
           <Arrow />
         </button>
-        <p className="enquiry__note" id={id('form-note')}>
+        <p className="enquiry__note enquiry__note--status" id={id('form-note')}>
           {isPreviewOnly
             ? 'Preview site: reviewing your enquiry does not send it. Dates are a request, not live availability.'
             : 'Dates are a request, not live availability. Nothing is booked or charged here.'}
@@ -529,6 +593,9 @@ export function EnquiryForm() {
       </div>
       <p className="visually-hidden" role="status" aria-live="polite">
         {sending ? 'Sending your enquiry.' : ''}
+      </p>
+      <p className="visually-hidden" role="status" aria-live="polite">
+        {stepNote}
       </p>
     </form>
   );

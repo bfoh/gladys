@@ -1,0 +1,226 @@
+/*
+ * Polish pass, 2026-12-06: overrides for chapters 04-06 (the approach, the lodge, above it all),
+ * loaded after chapters.css. Kept in its own file so it can be reviewed or dropped as one piece.
+ */
+
+/* ---------- 04 · The approach ---------- */
+
+/*
+ * The scrim only darkens where the copy sits. Desktop: the lower-left corner (about the bottom
+ * half of the left 55%), clear everywhere else, so the grey walls stay grey.
+ */
+.otw .chapter__scrim--left {
+  background: linear-gradient(
+    0deg,
+    rgba(var(--scrim), 0.86) 0%,
+    rgba(var(--scrim), 0.62) 24%,
+    rgba(var(--scrim), 0.34) 40%,
+    rgba(var(--scrim), 0) 52%
+  );
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 30%, transparent 56%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 30%, transparent 56%);
+}
+
+/* Phones: nothing above 55% of the height, about 80% at the foot, so the headline holds over the rails. */
+@media (max-width: 767px) {
+  .otw .chapter__scrim--left {
+    background: linear-gradient(
+      0deg,
+      rgba(var(--scrim), 0.8) 0%,
+      rgba(var(--scrim), 0.7) 18%,
+      rgba(var(--scrim), 0.48) 32%,
+      rgba(var(--scrim), 0) 45%
+    );
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/*
+ * Desktop: the gold frame 04 closes into and 05 opens from sits centred under the fixed header,
+ * with 40px of plum above and below. The picture's clip is set to the same box by the timelines
+ * (FRAME_MARGIN in OverTheWall.tsx and EveryAngle.tsx).
+ */
+:is(.otw, .angles)[data-mode='cinema'] .chapter__hairline {
+  inset: calc(var(--header-h-compact) + 40px) 9% 40px 9%;
+}
+
+/* ---------- 05 · The lodge ---------- */
+
+/*
+ * Desktop: a smaller dial, seated low on the forecourt. The ring box now covers the stage, so
+ * the readout can sit in the bottom-right corner; the dial itself is placed by .ring__tilt and
+ * the vanishing point stays on the dial's centre.
+ */
+.angles[data-mode='cinema'] .ring {
+  --size: min(34vw, 490px);
+  --seat: clamp(70px, 10.5vh, 104px);
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  perspective-origin: 50% calc(100% - var(--seat));
+}
+
+.angles[data-mode='cinema'] .ring__tilt {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--seat) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  transform: rotateX(78deg);
+}
+
+.angles[data-mode='cinema'] .ring__readout {
+  left: auto;
+  top: auto;
+  right: var(--page-gutter);
+  bottom: clamp(28px, 6vh, 72px);
+  justify-items: end;
+  margin: 0;
+  padding: 12px 16px;
+  background: rgba(var(--scrim), 0.82);
+}
+
+/* The three plates share one right edge, inside the page gutter. */
+.angles[data-mode='cinema'] .plates {
+  right: var(--page-gutter);
+  justify-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.angles .plate {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+}
+
+/* Wide screens: a soft dark pool behind the copy (top left) instead of a tint across the sky. */
+@media (min-width: 768px) {
+  .angles .chapter__scrim--top {
+    background: radial-gradient(
+      ellipse 38% 42% at 15% 29%,
+      rgba(20, 8, 12, 0.7) 0%,
+      rgba(20, 8, 12, 0.6) 50%,
+      rgba(20, 8, 12, 0) 100%
+    );
+  }
+
+  .angles .chapter__text {
+    font-size: 1.125rem;
+    color: var(--ivory);
+    text-shadow: 0 1px 14px rgba(20, 8, 12, 0.5);
+  }
+
+  /* Touch tablets: the readout leaves the pale sky for the bottom-right corner, on plum. */
+  .angles[data-phone-film] .ring {
+    top: auto;
+    bottom: clamp(28px, 6vh, 72px);
+  }
+
+  .angles[data-phone-film] .ring__readout {
+    padding: 12px 16px;
+    background: rgba(var(--scrim), 0.82);
+    text-shadow: none;
+  }
+}
+
+/* Phones: the readout sits inside the bottom scrim, to the right of the headline and above the text. */
+@media (max-width: 767px) {
+  .angles[data-phone-film] .ring {
+    top: auto;
+    bottom: 124px;
+  }
+}
+
+/* ---------- 06 · Above it all ---------- */
+
+/* The wall trace: a fine gold line with a dark edge so it holds on pale concrete and red earth. */
+.above[data-mode='cinema'] .trace {
+  filter: drop-shadow(0 0 2px rgba(20, 8, 12, 0.9));
+}
+
+/*
+ * 2px on screen: the timeline sets the width for the current scale (AboveItAll.tsx); this is
+ * the value at a 1600px-wide frame. Butt caps: an undrawn line leaves no dot at its end.
+ */
+.above .trace__line {
+  stroke-width: 1.6;
+  stroke-linecap: butt;
+}
+
+.above .trace__node {
+  stroke-width: 1.6;
+}
+
+/* Phones and touch tablets: the top-down film is labelled "Plan view" (no trace there, so no note). */
+.above[data-phone-film] .above__plan {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--header-h) + 18px);
+  right: var(--page-gutter);
+  display: grid;
+  padding: 9px 12px;
+  background: rgba(var(--scrim), 0.82);
+}
+
+.above[data-phone-film] .above__plan-note {
+  display: none;
+}
+
+/* ---------- Round two (from the second review) ---------- */
+
+/* 04 · Desktop: the wash reaches the headline at mid-height, still only on the left. */
+.otw .chapter__scrim--left {
+  background: linear-gradient(0deg, rgba(var(--scrim), 0.88) 0%, rgba(var(--scrim), 0.72) 30%, rgba(var(--scrim), 0.44) 48%, rgba(var(--scrim), 0) 64%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 60%);
+}
+
+/* 04 · Phones: the wash starts above the chapter label, not at the body copy. */
+@media (max-width: 767px) {
+  .otw .chapter__scrim--left {
+    background: linear-gradient(0deg, rgba(var(--scrim), 0.88) 0%, rgba(var(--scrim), 0.78) 30%, rgba(var(--scrim), 0.5) 50%, rgba(var(--scrim), 0) 68%);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* 05 · Wide screens: the same wine wash as its neighbours, down the left behind the copy, not a grey pool. */
+@media (min-width: 768px) {
+  .angles .chapter__scrim--top {
+    background: linear-gradient(100deg, rgba(var(--scrim), 0.86) 0%, rgba(var(--scrim), 0.62) 22%, rgba(var(--scrim), 0.16) 40%, rgba(var(--scrim), 0) 48%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 44%, transparent 70%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 44%, transparent 70%);
+  }
+}
+
+/* 05 · Phones: the wash starts above the chapter label. */
+@media (max-width: 767px) {
+  .angles .chapter__scrim--top {
+    background: linear-gradient(0deg, rgba(var(--scrim), 0.88) 0%, rgba(var(--scrim), 0.74) 34%, rgba(var(--scrim), 0.4) 52%, rgba(var(--scrim), 0) 66%);
+  }
+}
+
+/* 06 · The wash keeps to the words, so the red earth and the roof keep their colour. */
+.above .chapter__scrim--left {
+  background: linear-gradient(0deg, rgba(var(--scrim), 0.82) 0%, rgba(var(--scrim), 0.5) 26%, rgba(var(--scrim), 0) 50%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 62%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 62%);
+}
+
+@media (max-width: 767px) {
+  .above .chapter__scrim--left {
+    background: linear-gradient(0deg, rgba(var(--scrim), 0.88) 0%, rgba(var(--scrim), 0.72) 32%, rgba(var(--scrim), 0.34) 50%, rgba(var(--scrim), 0) 64%);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Phones show only the roof from above, with no wall to trace, so the "Plan view" tag goes. */
+  .above[data-phone-film] .above__plan {
+    display: none;
+  }
+}

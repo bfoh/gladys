@@ -6,6 +6,7 @@ import { MotionProvider } from '@/lib/motion';
 import { canonicalOrigin, isPreviewOnly, property } from '@/lib/property';
 import './globals.css';
 import './chapters.css';
+import './polish.css';
 
 // Self-hosted, latin subset, variable. Licences: src/fonts/OFL-*.txt
 const display = localFont({

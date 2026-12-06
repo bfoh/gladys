@@ -1624,9 +1624,6 @@ html[data-arrival] .descent__post > span {
   z-index: 2;
 }
 
-.interior[data-mode='cinema'] .interior__scrim {
-  display: none;
-}
 
 /* The held stage is exactly the screen, however short (a phone on its side is about 340px tall). */
 .interior[data-mode='pass'] .chapter__stage {
@@ -1852,4 +1849,251 @@ html[data-arrival] .descent__post > span {
   .angles .chapter__scrim--top {
     background: linear-gradient(0deg, rgba(var(--scrim), 0.74) 0%, rgba(var(--scrim), 0) 52%);
   }
+}
+
+/* ---------- Polish pass, 2026-12-06 (from the design review) ---------- */
+
+/* 01 · The top wash is neutral, so the sky keeps its colour behind the name. */
+.descent__scrim--top {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0.2) 38%, rgba(0, 0, 0, 0) 66%);
+}
+
+/* 01 · Rail: the stops still to come stay readable against cloud. */
+.descent__stop {
+  opacity: 0.62;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 1px 14px rgba(var(--scrim), 0.8);
+}
+
+/* 01 · Desktop: the invitation lands in ivory on a wine wash down the left, not in wine on bright cloud. */
+.descent[data-mode='cinema'] .descent__scrim--bottom {
+  display: block;
+  background: linear-gradient(98deg, rgba(var(--scrim), 0.88) 0%, rgba(var(--scrim), 0.66) 30%, rgba(var(--scrim), 0.18) 52%, rgba(var(--scrim), 0) 64%);
+}
+
+.descent[data-mode='cinema'] .descent__rest {
+  color: var(--ivory);
+  text-shadow: none;
+}
+
+.descent[data-mode='cinema'] .descent__intro {
+  max-width: 520px;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: rgba(245, 239, 230, 0.92);
+}
+
+.descent[data-mode='cinema'] .descent__rest .btn--primary {
+  background: var(--ivory);
+  border-color: var(--ivory);
+  color: var(--wine-deep);
+}
+
+.descent[data-mode='cinema'] .descent__rest .text-link {
+  color: var(--ivory);
+  --focus: var(--ivory);
+}
+
+/* 02 · Desktop: the gate line carries the chapter label from the first frame. */
+.evening__gate .eyebrow {
+  margin-bottom: 14px;
+}
+
+/* 03 · Desktop: the invitation stays over the picture on its wash until the first room. */
+.interior[data-mode='cinema'] .interior__scrim {
+  background: linear-gradient(96deg, rgba(var(--scrim), 0.84) 0%, rgba(var(--scrim), 0.5) 26%, rgba(var(--scrim), 0) 46%);
+}
+
+/* 03 · The tour's stops: one quiet panel, not a stack of boxes. */
+.interior:is([data-mode='cinema'], [data-mode='pass']) .interior__index {
+  gap: 0;
+  padding: 8px 4px;
+  background: rgba(var(--scrim), 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.interior__index ol {
+  justify-items: stretch;
+  gap: 0;
+}
+
+.interior__index .interior__stop,
+.interior__index .interior__skip {
+  width: 100%;
+  justify-content: space-between;
+  background: none;
+}
+
+.interior__stop[aria-current] {
+  color: var(--ivory);
+}
+
+.interior__stop:not([aria-current]) {
+  color: rgba(245, 239, 230, 0.62);
+}
+
+.interior__index .interior__skip {
+  margin-top: 6px;
+  padding-top: 2px;
+  border-top: 1px solid rgba(185, 154, 102, 0.5);
+  justify-content: flex-start;
+}
+
+/* 03 · Upright phones: the label and "Skip the tour" are a matched pair inside the picture's top corners. */
+@media (orientation: portrait) {
+  .interior[data-mode='pass'] .interior__index {
+    top: calc(var(--header-h) + 22px);
+    right: 12px;
+    padding: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .interior[data-mode='pass'] .interior__index .interior__skip {
+    position: relative;
+    width: auto;
+    min-height: 26px;
+    margin: 0;
+    padding: 0 10px;
+    border: 0;
+    background: rgba(var(--scrim), 0.8);
+    font-size: 0.625rem;
+    letter-spacing: 0.16em;
+  }
+
+  /* The tap target stays 44px tall around the smaller label. */
+  .interior[data-mode='pass'] .interior__index .interior__skip::after {
+    content: '';
+    position: absolute;
+    inset: -9px -6px;
+  }
+
+  .interior[data-mode='pass'] .interior__tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 10px;
+    font-size: 0.625rem;
+  }
+}
+
+/* A room with no rate yet shows the one line, without a label over it. */
+.room__rate--open {
+  margin-top: 0;
+}
+
+/* 07 · The loop's pause control: a small round button, not a labelled box over the picture. */
+.gold .film__control {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--ivory);
+}
+
+.gold .film__control span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Polish pass, round two ---------- */
+
+/* 01 · Desktop: a deeper, shorter wash, so the sky on the right keeps its blue. */
+.descent[data-mode='cinema'] .descent__scrim--bottom {
+  background: linear-gradient(98deg, rgba(var(--scrim), 0.93) 0%, rgba(var(--scrim), 0.74) 20%, rgba(var(--scrim), 0.2) 36%, rgba(var(--scrim), 0) 44%);
+}
+
+/* 01 · Phones: the wash starts higher and is dark enough behind the words over the veranda. */
+.descent:not([data-mode='cinema']) .descent__scrim--bottom {
+  background: linear-gradient(0deg, rgba(var(--scrim), 0.92) 0%, rgba(var(--scrim), 0.78) 30%, rgba(var(--scrim), 0.3) 46%, rgba(var(--scrim), 0) 58%);
+}
+
+/* 03 · Upright phones: a taller picture window. */
+@media (orientation: portrait) {
+  .interior[data-mode='pass'] .chapter__media {
+    height: min(92vw, 50svh);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 620px) {
+  .interior[data-mode='pass'] .chapter__media {
+    height: min(80vw, 42svh);
+  }
+}
+
+/* 03 · Desktop and sideways screens: "Along the corridor" sits in the picture's lower corner between rooms. */
+.interior:is([data-mode='cinema'], [data-mode='pass']) .interior__way {
+  position: absolute;
+  z-index: 2;
+  left: var(--page-gutter);
+  bottom: clamp(28px, 7vh, 80px);
+  display: grid;
+  gap: 8px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--gold);
+  background: rgba(var(--scrim), 0.82);
+}
+
+@media (orientation: portrait) {
+  .interior[data-mode='pass'] .interior__way {
+    position: static;
+    padding: 0 var(--page-gutter);
+    border-top: 0;
+    background: none;
+  }
+}
+
+/* 07 · The pause button reads against the grey post. */
+.gold .film__control {
+  border: 1px solid rgba(245, 239, 230, 0.85);
+}
+
+/* 07 · Phones: a taller crop, so the lamp reads as a close-up. */
+@media (max-width: 767px) {
+  .gold__film {
+    aspect-ratio: 4 / 3;
+  }
+
+  /* The lamp sits right of centre and high in the clip; keep it in the middle of the crop. */
+  .gold__film :is(.film__poster, .film__video) {
+    object-position: 62% 30%;
+  }
+}
+
+/* ---------- Polish pass, round three ---------- */
+
+/* 01 · Desktop: the wash covers the whole headline. */
+.descent[data-mode='cinema'] .descent__scrim--bottom {
+  background: linear-gradient(98deg, rgba(var(--scrim), 0.93) 0%, rgba(var(--scrim), 0.8) 24%, rgba(var(--scrim), 0.42) 40%, rgba(var(--scrim), 0) 54%);
+}
+
+/* 01 · Phones: a neutral shadow over the lower half only, so the gate and lamps stay in the picture. */
+.descent:not([data-mode='cinema']) .descent__scrim--bottom {
+  background: linear-gradient(0deg, rgba(14, 7, 9, 0.9) 0%, rgba(14, 7, 9, 0.72) 26%, rgba(14, 7, 9, 0.28) 42%, rgba(14, 7, 9, 0) 52%);
+}
+
+/* 01 · The enquiry button is cream on every screen: wine on a dark wash disappears. */
+.descent__rest .btn--primary {
+  background: var(--ivory);
+  border-color: var(--ivory);
+  color: var(--wine-deep);
+}
+
+/* 03 · Desktop: the tour's stops keep one width and sit low on the right, level with the room card and off the beds. */
+.interior[data-mode='cinema'] .interior__index {
+  top: auto;
+  bottom: clamp(28px, 7vh, 80px);
+  translate: none;
+  width: 196px;
 }

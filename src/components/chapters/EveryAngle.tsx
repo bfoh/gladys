@@ -6,16 +6,26 @@ import { arrive, Line, ScrollFilm, still, type BuildContext, type FilmSegment, t
 const SEGMENTS: readonly FilmSegment[] = [{ clip: 'drone-orbit', from: 0, to: 1, focus: { x: 0.5, y: 0.5 } }];
 
 const PLATES = [
-  { name: 'orbit-34', caption: 'Three-quarter', at: 0.3 },
-  { name: 'orbit-front', caption: 'Front elevation', at: 0.58 },
-  { name: 'orbit-front-high', caption: 'Over the gate', at: 0.86 },
+  { name: 'orbit-34', caption: 'Three-quarter', at: 0.28 },
+  { name: 'orbit-front', caption: 'Front elevation', at: 0.52 },
+  // The last plate has landed by 0.86, well before the chapter lets go: it used to still be sliding in.
+  { name: 'orbit-front-high', caption: 'Over the gate', at: 0.76 },
 ] as const;
 
 const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
 
+/** Plum margin above and below the framed picture on desktop, in px. Keep in step with polish.css and OverTheWall. */
+const FRAME_MARGIN = 40;
+
+/** Desktop: the gold frame 04 closed into, centred under the fixed header. The chapter opens from it. */
+function framed(root: HTMLElement): string {
+  const header = parseFloat(getComputedStyle(root).getPropertyValue('--header-h-compact')) || 66;
+  return `inset(${header + FRAME_MARGIN}px 9% ${FRAME_MARGIN}px 9%)`;
+}
+
 /** 05 · Every angle. The camera rises to roof height and arcs round to the front; a gold dial turns with it. */
-function build(tl: Timeline, { copyIn, fromTo, gsap, q }: BuildContext) {
-  fromTo(q('.chapter__media'), { clipPath: 'inset(9% 9% 9% 9%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.12, ease: EASE.mask }, 0);
+function build(tl: Timeline, { copyIn, fromTo, gsap, q, root }: BuildContext) {
+  fromTo(q('.chapter__media'), { clipPath: () => framed(root) }, { clipPath: 'inset(0px 0% 0px 0%)', duration: 0.12, ease: EASE.mask }, 0);
   fromTo(q('.chapter__hairline'), { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.16, duration: 0.12, ease: EASE.mask }, 0);
   copyIn('.angles__copy', 0.08);
   fromTo(q('.ring'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.12, ease: EASE.arrive }, 0.06);
