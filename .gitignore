@@ -7,3 +7,7 @@ next-env.d.ts
 source-backup.zip
 .claude/settings.local.json
 .env*
+
+# Interior film: the rendered frames are too large for git (151 MB); see docs/INTERIOR-FILM.md
+blender/renders/
+media-src/interior-frames/
