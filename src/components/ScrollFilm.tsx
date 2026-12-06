@@ -122,11 +122,11 @@ function useMedia(query: string): boolean {
  * are over twice the size, so they keep fewer.
  */
 const TOUCH_LOADING = {
-  m: { ahead: 12, behind: 4, maxCache: 24, prefetch: Infinity },
-  d: { ahead: 8, behind: 3, maxCache: 16, prefetch: 40 },
+  m: { ahead: 12, behind: 4, maxCache: 24, prefetch: Infinity, maxDpr: 1.25 },
+  d: { ahead: 8, behind: 3, maxCache: 16, prefetch: 40, keepBytes: 120 },
 } as const;
-/** Desktop: fetch this many frames past the decoded window, so a quick scroll finds them already there. */
-const DESKTOP_PREFETCH = 48;
+/** Desktop: while the page rests, fetch this many frames past the decoded window; keep at most this many as bytes. */
+const DESKTOP_LOADING = { prefetch: 48, keepBytes: 200 } as const;
 
 /**
  * One chapter of the scroll film.
@@ -210,7 +210,7 @@ export function ScrollFilm({
       const isWarm = Boolean(warm) && i === firstActive;
       return new LazyPlayer(canvas, source, {
         ...(mode === 'cinema'
-          ? { prefetch: DESKTOP_PREFETCH, ...s.loading }
+          ? { ...DESKTOP_LOADING, ...s.loading }
           : source.set === 'm'
             ? { ...TOUCH_LOADING.m, ...s.loadingPass }
             : TOUCH_LOADING.d),

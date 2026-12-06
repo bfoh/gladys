@@ -37,13 +37,13 @@ Dependencies are pinned to exact versions in `package.json` and `package-lock.js
 | --- | --- | --- | --- |
 | 00 | The Seal (preloader) | `Seal.tsx` | time-based, about 2.4 s |
 | 01 | Descent (hero) | `chapters/Descent.tsx` | 340vh |
-| 02 | Over the Wall | `chapters/OverTheWall.tsx` | 200vh |
-| 03 | Every Angle | `chapters/EveryAngle.tsx` | 300vh |
-| 04 | Above It All | `chapters/AboveItAll.tsx` | 250vh |
-| 04b | Every view (curved strip) | `chapters/AngleStrip.tsx` | 280vh, turns with the scroll |
-| 05 | Crafted in Gold | `chapters/CraftedInGold.tsx` | not pinned; lamp loop |
-| 06 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 330vh |
-| 07 | Step inside: the walk through the rooms | `chapters/Interior.tsx` | 800vh; one film with a scroll curve |
+| 02 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 330vh |
+| 03 | Step inside: the walk through the rooms | `chapters/Interior.tsx` | 800vh; one film with a scroll curve |
+| 04 | Over the Wall | `chapters/OverTheWall.tsx` | 200vh |
+| 05 | Every Angle | `chapters/EveryAngle.tsx` | 300vh |
+| 06 | Above It All | `chapters/AboveItAll.tsx` | 250vh |
+| 06b | Every view (curved strip) | `chapters/AngleStrip.tsx` | 280vh, turns with the scroll |
+| 07 | Crafted in Gold | `chapters/CraftedInGold.tsx` | not pinned; lamp loop |
 | 08 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
 | 09 | Closing | `Closing.tsx` | — |
 
@@ -54,7 +54,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | Mode | When | What happens |
 | --- | --- | --- |
 | `still` | Motion off (system setting or the on-page switch), data saver or 2G, before hydration, or no JavaScript | Posters and copy in normal flow. Nothing pins, scrubs or loads frames. |
-| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 170vh, 02 140vh, 03 and 04 160vh, 06 220vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the walk through the rooms holds for 480vh in a 4:3 window with each room's card beneath it. |
+| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 170vh, 02 220vh, 03 480vh, 04 140vh, 05 and 06 160vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the walk through the rooms holds for 480vh in a 4:3 window with each room's card beneath it. |
 | `cinema` | Desktop with a fine pointer and motion on | Each stage sticks with CSS `position: sticky`. One scrubbed GSAP timeline per chapter drives both the frames and the chapter's choreography, so scrolling back plays it backwards. |
 
 **The frame player.** `src/lib/framePlayer.ts` draws WebP frames onto a canvas.
@@ -140,6 +140,18 @@ A room's `id` ties it to the film: the walk rests in `standard`, `executive` and
 
 "Enquire about this room" scrolls to the form and pre-selects the room.
 
+### Phones: how the films stay smooth
+
+Measured in the Safari engine as an iPhone (2026-12-06), the films stepped: a new picture only every 23–35px of scroll, stretched to almost twice its size. Three causes, three fixes:
+
+- **The player drew a frame late.** `FramePlayer.setProgress` asked for an animation frame from inside one, so every second request was swallowed and the film changed picture on every other frame at best, on desktop too. It now draws at once.
+- **Too few, too large frames.** The phone sets were 960×540 at 6fps, of which an upright phone shows the middle third. They are now cropped and sized for the screen, so each frame is about half the bytes and the sets carry two to three times as many frames: about 16 MB for the whole page (was about 20 MB), 936 frames (was 565).
+- **Loading.** Every frame is fetched once and kept as bytes (`FrameBytes`), so decoding it again never touches the network. While the page rests, awake chapters fetch the rest of their clip in the background; while it moves, only the frames about to be shown are loaded. Phones keep 24 decoded frames per film and draw on a canvas no finer than the frames.
+
+Which set plays: upright phones (`max-width: 767px`, portrait) play `m`; everything else plays `d`. `ScrollFilm` rebuilds when the device is turned.
+
+Tested with Playwright's WebKit (`~/.npm/_npx/.../playwright`, browser in `~/Library/Caches/ms-playwright`) as iPhone 14, iPhone SE, iPhone 14 landscape, iPad Mini both ways and desktop Safari. That is Safari's engine on a Mac: a real phone's memory limits and touch momentum are not covered.
+
 ### The walk through the rooms (chapter 07)
 
 One rendered film of 1,101 frames (lobby, corridor, each room), scrubbed by the scroll. See `docs/INTERIOR-FILM.md` for how it was made.
@@ -198,7 +210,7 @@ The media pipeline:
 1. Source clips sit in `media-src/film/`; full-size stills in `media-src/stills/`.
 2. `scripts/prepare-web-media.sh [clip …]` writes what the site serves (needs ffmpeg with libwebp and libx264):
    - `public/media/seq/<clip>/d/` — desktop frames, 1280 wide at 12fps.
-   - `public/media/seq/<clip>/m/` — phone frames, 960 wide at 6fps (`hero-vertical`: 720 wide at 12fps).
+   - `public/media/seq/<clip>/m/` — upright-phone frames: cropped to what an upright screen shows (3:4, or 4:3 for windowed films), sized for it (540×720, 608×456, 560×420), and two to three times as many frames as a 6fps set. Tablets and phones on their side play the `d` sets.
    - `public/media/loops/` — the lamp loop and its poster.
    - `public/media/stills/` — 640, 1280 and, where needed, 1920 WebP stills.
 3. `node scripts/count-frames.mjs` updates `src/lib/sequences.json`.

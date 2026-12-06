@@ -152,11 +152,12 @@
     {
       "id": "aerial-orbit",
       "set": "m",
-      "path": "/media/seq/aerial-orbit/m/{0001..0060}.webp",
-      "count": 60,
-      "width": 960,
-      "fps": 6,
-      "bytes": 3352582
+      "path": "/media/seq/aerial-orbit/m/{0001..0080}.webp",
+      "count": 80,
+      "width": 540,
+      "fps": 8,
+      "bytes": 2333772,
+      "note": "3:4 crop for upright phones"
     },
     {
       "id": "day-to-night",
@@ -170,11 +171,12 @@
     {
       "id": "day-to-night",
       "set": "m",
-      "path": "/media/seq/day-to-night/m/{0001..0060}.webp",
-      "count": 60,
-      "width": 960,
-      "fps": 6,
-      "bytes": 1388136
+      "path": "/media/seq/day-to-night/m/{0001..0150}.webp",
+      "count": 150,
+      "width": 608,
+      "fps": 15,
+      "bytes": 2056548,
+      "note": "4:3 crop for the phone window"
     },
     {
       "id": "drone-ascent",
@@ -184,16 +186,6 @@
       "width": 1280,
       "fps": 12,
       "bytes": 6786626,
-      "note": "stored reversed: frame 0001 is the high aerial"
-    },
-    {
-      "id": "drone-ascent",
-      "set": "m",
-      "path": "/media/seq/drone-ascent/m/{0001..0048}.webp",
-      "count": 48,
-      "width": 960,
-      "fps": 6,
-      "bytes": 2077210,
       "note": "stored reversed: frame 0001 is the high aerial"
     },
     {
@@ -208,11 +200,12 @@
     {
       "id": "drone-orbit",
       "set": "m",
-      "path": "/media/seq/drone-orbit/m/{0001..0060}.webp",
-      "count": 60,
-      "width": 960,
-      "fps": 6,
-      "bytes": 1788036
+      "path": "/media/seq/drone-orbit/m/{0001..0125}.webp",
+      "count": 125,
+      "width": 540,
+      "fps": 12.5,
+      "bytes": 2316656,
+      "note": "3:4 crop for upright phones"
     },
     {
       "id": "gate-opens",
@@ -224,22 +217,24 @@
       "bytes": 2661332
     },
     {
-      "id": "gate-opens",
-      "set": "m",
-      "path": "/media/seq/gate-opens/m/{0001..0031}.webp",
-      "count": 31,
-      "width": 960,
-      "fps": 6,
-      "bytes": 790878
+      "id": "hero-vertical",
+      "set": "d",
+      "path": "/media/seq/hero-vertical/d/{0001..0077}.webp",
+      "count": 77,
+      "bytes": 3155428,
+      "width": 810,
+      "fps": 12.5,
+      "note": "tablets held upright"
     },
     {
       "id": "hero-vertical",
       "set": "m",
-      "path": "/media/seq/hero-vertical/m/{0001..0074}.webp",
-      "count": 74,
-      "width": 720,
-      "fps": 12,
-      "bytes": 2697716
+      "path": "/media/seq/hero-vertical/m/{0001..0105}.webp",
+      "count": 105,
+      "width": 540,
+      "fps": 17,
+      "bytes": 2352964,
+      "note": "upright phones"
     },
     {
       "id": "interior",
@@ -254,12 +249,12 @@
     {
       "id": "interior",
       "set": "m",
-      "path": "/media/seq/interior/m/{0001..0237}.webp",
-      "count": 237,
-      "width": 960,
+      "path": "/media/seq/interior/m/{0001..0315}.webp",
+      "count": 315,
+      "width": 560,
       "fps": null,
-      "bytes": 7666326,
-      "note": "4:3 crop that pans per beat; every 4th rendered frame"
+      "bytes": 4317470,
+      "note": "4:3 crop that pans per beat; every 3rd rendered frame"
     },
     {
       "id": "over-the-wall",
@@ -273,11 +268,12 @@
     {
       "id": "over-the-wall",
       "set": "m",
-      "path": "/media/seq/over-the-wall/m/{0001..0037}.webp",
-      "count": 37,
-      "width": 960,
-      "fps": 6,
-      "bytes": 1032266
+      "path": "/media/seq/over-the-wall/m/{0001..0099}.webp",
+      "count": 99,
+      "width": 540,
+      "fps": 16,
+      "bytes": 1762002,
+      "note": "3:4 crop for upright phones"
     },
     {
       "id": "top-down",
@@ -291,11 +287,12 @@
     {
       "id": "top-down",
       "set": "m",
-      "path": "/media/seq/top-down/m/{0001..0037}.webp",
-      "count": 37,
-      "width": 960,
-      "fps": 6,
-      "bytes": 1946286
+      "path": "/media/seq/top-down/m/{0001..0062}.webp",
+      "count": 62,
+      "width": 540,
+      "fps": 10,
+      "bytes": 1544744,
+      "note": "3:4 crop for upright phones"
     }
   ],
   "loops": [

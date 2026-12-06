@@ -190,8 +190,8 @@ export function Descent() {
             Enquire about a stay
             <Arrow />
           </a>
-          <a className="text-link descent__explore" href="#approach">
-            Begin the approach
+          <a className="text-link descent__explore" href="#evening">
+            Step through the gate
           </a>
         </div>
       </div>

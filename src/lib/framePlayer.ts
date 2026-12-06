@@ -26,13 +26,21 @@ export type FramePlayerOptions = {
   behind?: number;
   concurrency?: number;
   /**
-   * How many frames past the decoded window to fetch, undecoded, so they are already on the
-   * device when the scroll gets there. A compressed frame is a few KB where a decoded one is a
-   * megabyte or more, so this can reach far further than `ahead` can. Infinity: the whole clip.
+   * How many frames past the decoded window to fetch, undecoded, while the scroll rests, so they
+   * are already on the device when the scroll gets there. A compressed frame is a few KB where
+   * a decoded one is a megabyte or more, so this can reach far further than `ahead` can.
+   * Infinity: the whole clip.
    */
   prefetch?: number;
-  /** Frames whose bytes have been asked for already. Shared by a LazyPlayer across its players. */
-  fetched?: Set<number>;
+  /** The most frames to keep as bytes (nearest the current one). Default: all of them. */
+  keepBytes?: number;
+  /** Where fetched frames are kept as bytes. A LazyPlayer shares one across its players. */
+  bytes?: FrameBytes;
+  /**
+   * The most canvas pixels per CSS pixel. A canvas finer than the frames drawn on it only costs
+   * time to fill, so sets made of small frames (phones) ask for less than the default 1.5.
+   */
+  maxDpr?: number;
   /** Progress (0–1) to start at, so a re-created player resumes where the scroll is. */
   start?: number;
   /** Load this many opening frames first and report them through onWarmProgress. */
@@ -43,22 +51,51 @@ export type FramePlayerOptions = {
   onWarmProgress?: (fraction: number) => void;
 };
 
+/**
+ * Frames as fetched, before decoding. Every frame is fetched exactly once and kept here, so
+ * decoding it (again, after it has been dropped from the decoded cache, or for the first time
+ * after a background fetch) never goes back to the network or depends on the browser's cache.
+ */
+export type FrameBytes = { blobs: Map<number, Blob>; pending: Map<number, Promise<Blob>> };
+
 export function frameUrl(source: SequenceSource, index: number): string {
   const file = source.reverse ? source.count - index : index + 1;
   return `/media/seq/${source.id}/${source.set}/${String(file).padStart(4, '0')}.webp`;
 }
 
 const MAX_DPR = 1.5;
+/** How long the scroll must be still before the player treats it as resting. */
+const REST_MS = 180;
 const MAX_BACKING_WIDTH = 1920;
+
+// Background fetching waits for the page to rest. One scroll listener serves every player.
+const awake = new Set<FramePlayer>();
+let lastScroll = 0;
+let restTimer = 0;
+let watching = false;
+function scrolled(): void {
+  lastScroll = performance.now();
+  window.clearTimeout(restTimer);
+  restTimer = window.setTimeout(() => awake.forEach((player) => player.fetchAhead()), REST_MS + 20);
+}
+function watchScroll(): void {
+  if (!watching) {
+    watching = true;
+    window.addEventListener('scroll', scrolled, { passive: true });
+  }
+  // A player that wakes while the page is already resting should start fetching too.
+  window.clearTimeout(restTimer);
+  restTimer = window.setTimeout(() => awake.forEach((player) => player.fetchAhead()), REST_MS + 20);
+}
 
 export class FramePlayer {
   private readonly ctx: CanvasRenderingContext2D | null;
   private readonly frames = new Map<number, HTMLImageElement>();
   private readonly inFlight = new Set<number>();
   private readonly failed = new Set<number>();
-  private readonly opts: Required<Omit<FramePlayerOptions, 'onFirstDraw' | 'onWarmProgress' | 'start' | 'warm' | 'fetched'>> &
+  private readonly opts: Required<Omit<FramePlayerOptions, 'onFirstDraw' | 'onWarmProgress' | 'start' | 'warm' | 'bytes'>> &
     Pick<FramePlayerOptions, 'onFirstDraw' | 'onWarmProgress'>;
-  private readonly fetched: Set<number>;
+  private readonly bytes: FrameBytes;
   private fetching = 0;
   private readonly resizeObserver: ResizeObserver | null = null;
   private target = 0;
@@ -85,10 +122,12 @@ export class FramePlayer {
       behind,
       concurrency: options.concurrency ?? 4,
       prefetch: options.prefetch ?? 0,
+      keepBytes: options.keepBytes ?? Infinity,
+      maxDpr: options.maxDpr ?? MAX_DPR,
       onFirstDraw: options.onFirstDraw,
       onWarmProgress: options.onWarmProgress,
     };
-    this.fetched = options.fetched ?? new Set<number>();
+    this.bytes = options.bytes ?? { blobs: new Map(), pending: new Map() };
     this.target = Math.round(Math.min(1, Math.max(0, options.start ?? 0)) * (source.count - 1));
     this.ctx = canvas.getContext('2d', { alpha: false });
     if (typeof ResizeObserver !== 'undefined') {
@@ -98,6 +137,8 @@ export class FramePlayer {
     this.resize();
     if (options.warm) this.warmUp(options.warm);
     this.pump();
+    awake.add(this);
+    watchScroll();
   }
 
   get count(): number {
@@ -116,13 +157,20 @@ export class FramePlayer {
     if (next === this.target) return;
     this.direction = next > this.target ? 1 : -1;
     this.target = next;
+    // The film is still moving (the scroll timeline glides on for a moment after the finger stops).
+    scrolled();
     this.pump();
-    this.requestDraw();
+    // Draw now, not on the next animation frame. The scroll timeline calls this from inside an
+    // animation frame; asking for another one there lands a frame late, and the request made on
+    // the following tick is then swallowed by the one still pending, so the film only ever
+    // showed a new picture on every second frame.
+    this.draw();
   }
 
   destroy(): void {
     this.destroyed = true;
     cancelAnimationFrame(this.raf);
+    awake.delete(this);
     this.resizeObserver?.disconnect();
     this.frames.forEach((img) => {
       img.src = '';
@@ -134,7 +182,7 @@ export class FramePlayer {
   private resize(): void {
     const box = this.canvas.getBoundingClientRect();
     if (box.width === 0 || box.height === 0) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.opts.maxDpr);
     const scale = Math.min(dpr, MAX_BACKING_WIDTH / box.width);
     const w = Math.max(1, Math.round(box.width * scale));
     const h = Math.max(1, Math.round(box.height * scale));
@@ -157,17 +205,19 @@ export class FramePlayer {
       if (index < 0 || index >= this.source.count) continue;
       this.load(index, false);
     }
-    this.fetchAhead();
   }
 
   /**
    * Fetches frames beyond the decoded window without decoding them, nearest first in the
-   * direction of travel, then the other way. Only while the decoded window is not waiting on
-   * the network, and two at a time, so it never competes with the frame the scroll needs now.
+   * direction of travel, then the other way. Only while the page rests (someone reading the
+   * chapter's words, or the chapter waiting just below the screen), two at a time: a moving
+   * scroll needs every request and all of the processor for the frames it is about to show.
    */
-  private fetchAhead(): void {
-    const { prefetch, ahead, behind, concurrency } = this.opts;
-    if (!prefetch) return;
+  fetchAhead(): void {
+    const { ahead, behind, concurrency, prefetch } = this.opts;
+    if (!prefetch || this.destroyed) return;
+    if (performance.now() - lastScroll < REST_MS) return;
+    const { blobs, pending } = this.bytes;
     const count = this.source.count;
     while (this.fetching < 2 && this.inFlight.size < concurrency) {
       let next = -1;
@@ -178,7 +228,7 @@ export class FramePlayer {
         for (let i = from; i <= prefetch; i += 1) {
           const index = this.target + i * dir;
           if (index < 0 || index >= count) break;
-          if (!this.fetched.has(index)) {
+          if (!blobs.has(index) && !pending.has(index) && !this.failed.has(index)) {
             next = index;
             break;
           }
@@ -186,20 +236,60 @@ export class FramePlayer {
         if (next !== -1) break;
       }
       if (next === -1) return;
-      this.fetched.add(next);
+      const index = next;
       this.fetching += 1;
-      const img = new Image();
-      const done = () => {
-        img.onload = null;
-        img.onerror = null;
-        img.src = '';
-        this.fetching -= 1;
-        // A timer, not a direct call: a cached response can answer at once, and this must not recurse.
-        if (!this.destroyed) window.setTimeout(() => this.fetchAhead(), 0);
-      };
-      img.onload = done;
-      img.onerror = done;
-      img.src = frameUrl(this.source, next);
+      this.fetchBytes(index, true)
+        .catch(() => {
+          this.failed.add(index);
+        })
+        .then(() => {
+          this.fetching -= 1;
+          // A timer, not a direct call, so a run of instant answers cannot hold the thread.
+          if (!this.destroyed) window.setTimeout(() => this.fetchAhead(), 0);
+        });
+    }
+  }
+
+  /** The frame's bytes: from the store, from a fetch already under way, or from the network (once). */
+  private fetchBytes(index: number, background = false): Promise<Blob> {
+    const { blobs, pending } = this.bytes;
+    const have = blobs.get(index);
+    if (have) return Promise.resolve(have);
+    let request = pending.get(index);
+    if (!request) {
+      request = fetch(frameUrl(this.source, index), background ? ({ priority: 'low' } as RequestInit) : undefined)
+        .then((response) => {
+          if (!response.ok) throw new Error(`Frame ${index}: ${response.status}`);
+          return response.blob();
+        })
+        .then(
+          (blob) => {
+            pending.delete(index);
+            blobs.set(index, blob);
+            this.trimBytes();
+            return blob;
+          },
+          (error) => {
+            pending.delete(index);
+            throw error;
+          },
+        );
+      pending.set(index, request);
+    }
+    return request;
+  }
+
+  /** Keeps the byte store within `keepBytes`, dropping the frames furthest from the current one. */
+  private trimBytes(): void {
+    const { keepBytes } = this.opts;
+    const { blobs } = this.bytes;
+    if (this.destroyed || blobs.size <= keepBytes) return;
+    const far = Array.from(blobs.keys())
+      .filter((index) => !this.wanted(index))
+      .sort((a, b) => Math.abs(b - this.target) - Math.abs(a - this.target));
+    for (const index of far) {
+      if (blobs.size <= keepBytes) break;
+      blobs.delete(index);
     }
   }
 
@@ -207,11 +297,11 @@ export class FramePlayer {
     if (this.frames.has(index) || this.inFlight.has(index) || this.failed.has(index)) return;
     if (!force && this.inFlight.size >= this.opts.concurrency) return;
     this.inFlight.add(index);
-    this.fetched.add(index);
     const img = new Image();
     img.decoding = 'async';
-    img.src = frameUrl(this.source, index);
+    let url = '';
     const done = (ok: boolean) => {
+      if (url) URL.revokeObjectURL(url);
       this.inFlight.delete(index);
       if (this.destroyed) return;
       if (ok) {
@@ -227,10 +317,18 @@ export class FramePlayer {
       }
       this.pump();
     };
-    img
-      .decode()
-      .then(() => done(true))
-      .catch(() => done(img.complete && img.naturalWidth > 0));
+    this.fetchBytes(index).then(
+      (blob) => {
+        if (this.destroyed) return done(false);
+        url = URL.createObjectURL(blob);
+        img.src = url;
+        img
+          .decode()
+          .then(() => done(true))
+          .catch(() => done(img.complete && img.naturalWidth > 0));
+      },
+      () => done(false),
+    );
   }
 
   /** True for a frame inside the window pump() loads: `ahead` in the direction of travel, `behind` the other way. */
@@ -309,8 +407,8 @@ export class FramePlayer {
 export class LazyPlayer {
   private player: FramePlayer | null = null;
   private progress = 0;
-  /** Outlives each player, so waking again does not ask for the whole clip a second time. */
-  private readonly fetched = new Set<number>();
+  /** Outlives each player: a frame is fetched once, however often the chapter sleeps and wakes. */
+  private readonly bytes: FrameBytes = { blobs: new Map(), pending: new Map() };
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -320,7 +418,7 @@ export class LazyPlayer {
 
   wake(): void {
     if (!this.player) {
-      this.player = new FramePlayer(this.canvas, this.source, { ...this.options, start: this.progress, fetched: this.fetched });
+      this.player = new FramePlayer(this.canvas, this.source, { ...this.options, start: this.progress, bytes: this.bytes });
     }
   }
 

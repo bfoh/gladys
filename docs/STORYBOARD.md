@@ -40,6 +40,7 @@ The line-up comes from the lodge's own photos (2026-12-06). Bed descriptions, gu
 
 ### Seams
 
+- Order since 2026-12-06: 01 Descent, 02 Evening (was 06), 03 Step Inside (was 07), 04 Over the Wall, 05 Every Angle, 06 Above It All and the strip, 07 Crafted in Gold, 08 Your Stay. The numbers in the tables and joins below are the earlier order. New joins: the hero's gate hands to 02's opening gate; 03 closes to a slit on deep wine before 04's film arrives; 07's ivory page meets 08's night frame.
 - 00 → 01: gate-split reveal; 01's first frame is decoded behind the preloader.
 - 01 → 02: 01 ends on the photo's framing, 02 starts on it. No cut.
 - 02 → 03: gold hairline frame closes in; 03 opens framed and expands back.
