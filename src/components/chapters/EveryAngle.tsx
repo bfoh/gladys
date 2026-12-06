@@ -6,10 +6,11 @@ import { arrive, Line, ScrollFilm, still, type BuildContext, type FilmSegment, t
 const SEGMENTS: readonly FilmSegment[] = [{ clip: 'drone-orbit', from: 0, to: 1, focus: { x: 0.5, y: 0.5 } }];
 
 const PLATES = [
-  { name: 'orbit-34', caption: 'Three-quarter', at: 0.28 },
+  // In the order the orbit reaches them: each plate is a frame of the film at about that point.
+  { name: 'orbit-front-high', caption: 'Over the gate', at: 0.28 },
   { name: 'orbit-front', caption: 'Front elevation', at: 0.52 },
   // The last plate has landed by 0.86, well before the chapter lets go: it used to still be sliding in.
-  { name: 'orbit-front-high', caption: 'Over the gate', at: 0.76 },
+  { name: 'orbit-34', caption: 'Three-quarter', at: 0.76 },
 ] as const;
 
 const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);

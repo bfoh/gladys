@@ -2065,9 +2065,9 @@ html[data-arrival] .descent__post > span {
     aspect-ratio: 4 / 3;
   }
 
-  /* The lamp sits right of centre and high in the clip; keep it in the middle of the crop. */
+  /* Keep the lamp in the middle of the crop. */
   .gold__film :is(.film__poster, .film__video) {
-    object-position: 62% 30%;
+    object-position: 50% 42%;
   }
 }
 

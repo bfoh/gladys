@@ -68,7 +68,7 @@ done
 if selected lamp-macro; then
   mkdir -p "$root/public/media/loops"
   ff -i "$src/lamp-macro.mp4" -filter_complex "[0]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,scale=1280:-2,format=yuv420p" \
-     -c:v libx264 -preset slow -crf 27 -movflags +faststart -an "$root/public/media/loops/lamp-macro.mp4"
+     -c:v libx264 -preset slow -crf 23 -movflags +faststart -an "$root/public/media/loops/lamp-macro.mp4"
   ff -i "$src/lamp-macro.mp4" -frames:v 1 -vf "scale=1280:-2" -c:v libwebp -quality 78 "$root/public/media/loops/lamp-macro.webp"
   echo "lamp-macro loop: $(du -h "$root/public/media/loops/lamp-macro.mp4" | cut -f1)"
 fi

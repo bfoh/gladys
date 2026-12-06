@@ -169,6 +169,8 @@ What changed:
 - **04–06:** washes keep to the text (styles in `src/app/polish.css`); 04's framed ending clears the header; 05's dial is smaller and low, plates land in step with the orbit; 06 hands over with a wipe, not a double exposure, and its wall trace is a visible 2px line.
 - **Form, footer, header:** steppers for guests, clearer empty dates, check-out at least a day after check-in, the orphaned G removed, a real "Plan your stay" button, footer links in two columns, sentence-case nav without the duplicate link.
 
+**Later the same day, the other exterior clips were regenerated with Kling the same way** (first and last frames pinned, the last frames sharpened first so each clip ends crisp): the approach (`over-the-wall`), the orbit (`drone-orbit`), the top-down view (`top-down`) and the lamp loop. The stills taken from them (`veranda`, `overhead`, `orbit-34`, `orbit-front`, `orbit-front-high`) were refreshed from the new clips, and the orbit's plates now appear in the order the orbit reaches them. Not regenerated: the high aerial orbit and the evening pair (`gate-opens`, `day-to-night`); these were not re-scored.
+
 Still open, from the judges: regenerate the exterior clips at higher fidelity and consistent geometry (04, 05, 06 and the lamp loop); re-render the rooms with more neutral light; show the gate's gold ornament in 07; mark the current section in the header; make the header transparent over the films.
 
 ### Phones: how the films stay smooth
