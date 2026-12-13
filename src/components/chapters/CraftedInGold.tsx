@@ -57,7 +57,6 @@ export function CraftedInGold() {
           desktop={{ src: '/media/loops/lamp-macro.mp4', poster: '/media/loops/lamp-macro.webp', width: 1280, height: 720 }}
         />
         <div className="gold__copy">
-          <p className="eyebrow">07 · The details</p>
           <h2 id="gold-title" className="gold__title">
             <Line>Crafted</Line>
             <Line>in gold.</Line>

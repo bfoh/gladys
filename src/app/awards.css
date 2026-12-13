@@ -1,0 +1,545 @@
+/*
+ * The gate, the hovering camera, the lamps, and type that holds over film. See DESIGN.md.
+ * Loaded last, after polish.css.
+ */
+
+/* ---------- The gate between distant sections (GateJump) ---------- */
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.gate[data-state] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.gate__leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.1%;
+  background: var(--wine-deep);
+  transition: transform 460ms var(--ease-open);
+}
+
+.gate__leaf--l {
+  left: 0;
+  border-right: 1px solid var(--gold);
+  transform: translateX(-101%);
+}
+
+.gate__leaf--r {
+  right: 0;
+  transform: translateX(101%);
+}
+
+.gate[data-state='closed'] .gate__leaf {
+  transform: none;
+}
+
+.gate[data-state='opening'] .gate__leaf {
+  transition-duration: 760ms;
+}
+
+.gate__g {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 88px;
+  height: auto;
+  margin: -44px 0 0 -44px;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.gate[data-state='closed'] .gate__g {
+  opacity: 1;
+  transition: opacity 220ms ease 240ms;
+}
+
+/* ---------- Jumps land exactly on a held chapter ---------- */
+
+.chapter[id],
+.strip[id],
+.rates[id] {
+  scroll-margin-top: 0;
+}
+
+/* A jump to the prices leaves air between the header and their heading. */
+.rates[id] {
+  scroll-margin-top: 72px;
+}
+
+@media (max-width: 1023px) {
+  .rates[id] {
+    scroll-margin-top: 28px;
+  }
+}
+
+/* ---------- At rest: the camera hovers ---------- */
+
+/*
+ * Outdoor films only, desktop only (a phone's pictures already drift with its timeline). The
+ * picture is drawn 3% over size and wanders inside that, so no edge ever shows. The individual
+ * transform properties leave `transform` to the timelines.
+ */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  html[data-motion='on'] :is(.descent, .angles) :is(.chapter__poster, .chapter__layer canvas) {
+    scale: 1.03;
+  }
+
+  html[data-motion='on'] :is(.descent, .angles)[data-near] :is(.chapter__poster, .chapter__layer canvas) {
+    animation: camera-hovers 16s ease-in-out infinite;
+  }
+}
+
+@keyframes camera-hovers {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  22% {
+    translate: 0.7% -0.9%;
+  }
+  48% {
+    translate: -0.5% 0.5%;
+  }
+  74% {
+    translate: -0.9% -0.6%;
+  }
+}
+
+/* ---------- 02 · The lamps breathe ---------- */
+
+.evening__lamps {
+  display: none;
+}
+
+.evening:is([data-mode='cinema'], [data-phone-film]) .evening__lamps {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.evening__lamps circle {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.evening[data-near] .evening__lamps circle {
+  animation: lamp-breathes 4.6s ease-in-out infinite;
+}
+
+.evening[data-near] .evening__lamps circle + circle {
+  animation-duration: 5.3s;
+  animation-delay: -1.7s;
+}
+
+@keyframes lamp-breathes {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  52% {
+    opacity: 0.82;
+    transform: scale(1.04);
+  }
+  64% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+/* ---------- Display type: a sturdier cut, so hairlines and full stops survive film and small screens ---------- */
+
+:is(.display, .chapter__title, .interior__title, .interior__way-to, .descent__tagline, .evening__line, .evening__gate, .room__name, .rates__title, .rates__name, .strip__title, .gold__title) {
+  font-variation-settings: 'opsz' 28;
+}
+
+.descent__name,
+.descent__pre {
+  font-variation-settings: 'opsz' 34;
+}
+
+/* ---------- 01 · Labels over the roof ---------- */
+
+.descent__post {
+  font-size: clamp(0.75rem, 1.05vw, 1rem);
+  letter-spacing: 0.3em;
+}
+
+.descent__rail::before,
+.descent__cue::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.descent__rail::before {
+  /* The whole right edge, top to bottom (the stage clips it): a patch behind the labels shows as a smudge in the sky. */
+  inset: -100vh calc(-1 * var(--page-gutter)) -100vh -300px;
+  background: linear-gradient(to left, rgba(20, 8, 12, 0.72), rgba(20, 8, 12, 0.56) 40%, rgba(20, 8, 12, 0.2) 76%, rgba(20, 8, 12, 0));
+}
+
+/* The name flies over the shade, never under it. */
+.descent[data-mode] .descent__title {
+  z-index: 4;
+}
+
+/* Upright phones: the labels lie over the dark roof, so a light shade is enough. */
+@media (max-width: 767px) {
+  .descent__rail::before {
+    left: -190px;
+    background: linear-gradient(to left, rgba(20, 8, 12, 0.5), rgba(20, 8, 12, 0.34) 45%, rgba(20, 8, 12, 0));
+  }
+}
+
+.descent__cue::before {
+  inset: -70px -150px -22px;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(20, 8, 12, 0.7), rgba(20, 8, 12, 0.38) 45%, rgba(20, 8, 12, 0) 100%);
+}
+
+.descent__stop,
+.descent:is([data-mode='cinema'], [data-phone-film]) .descent__cue {
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+}
+
+/*
+ * Before the page has hydrated, the invitation already sits where the desktop film will put it,
+ * so nothing shifts behind the seal.
+ */
+@media (min-width: 1024px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  html[data-motion='on'] .descent .descent__rest {
+    top: calc(var(--header-h-compact) + 7vh);
+    bottom: auto;
+  }
+}
+
+/* ---------- Small labels: gold on wine, wine on ivory ---------- */
+
+.strip .eyebrow,
+.gold .eyebrow {
+  color: var(--wine);
+}
+
+.chapter__title,
+.gold__title {
+  margin-top: 0;
+}
+
+/* ---------- 03 · The invitation is the chapter's poster line ---------- */
+
+@media (min-width: 1024px) {
+  .interior[data-mode='cinema'] .interior__intro {
+    width: min(40vw, 620px);
+  }
+  .interior[data-mode='cinema'] .interior__title {
+    font-size: clamp(3.25rem, 5.6vw, 6.5rem);
+  }
+}
+
+/* ---------- 03 · The tour's index keeps its columns whichever stop is current ---------- */
+
+.interior:is([data-mode='cinema'], [data-mode='pass']) .interior__index {
+  justify-items: stretch;
+}
+
+.interior__stop::after {
+  flex: none;
+  width: 34px;
+  transform: scaleX(0.42);
+  transform-origin: 100% 50%;
+  transition: transform var(--duration-open) var(--ease-open);
+}
+
+.interior__stop[aria-current]::after {
+  width: 34px;
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .interior__stop:hover {
+    color: var(--ivory);
+  }
+  .interior__stop:hover::after {
+    transform: none;
+  }
+  .interior__skip:hover {
+    text-decoration-thickness: 2px;
+    color: var(--ivory);
+  }
+}
+
+/* ---------- The strip: its heading starts on the page's left edge, its plates are larger ---------- */
+
+.strip__head {
+  width: 100%;
+}
+
+#details {
+  scroll-margin-top: 18vh;
+}
+
+.strip__viewport:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 6px;
+}
+
+/* ---------- 404 ---------- */
+
+.lost {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 100svh;
+  padding: 120px var(--page-gutter) clamp(40px, 9vh, 96px);
+  overflow: hidden;
+  background: var(--wine-deep);
+  color: var(--ivory);
+  --focus: var(--ivory);
+}
+
+.lost__night {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 70%;
+}
+
+.lost::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(var(--scrim), 0.96) 0%, rgba(var(--scrim), 0.7) 34%, rgba(var(--scrim), 0) 72%);
+}
+
+.lost > :not(.lost__night) {
+  position: relative;
+  z-index: 2;
+}
+
+.lost__title {
+  max-width: 12ch;
+  color: var(--ivory);
+  font-variation-settings: 'opsz' 28;
+}
+
+.lost__text {
+  max-width: 40ch;
+  margin-top: 20px;
+}
+
+.lost__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 30px;
+}
+
+.lost .text-link {
+  color: var(--ivory);
+}
+
+.lost__brand {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  display: block;
+  padding: 18px var(--page-gutter);
+  background: var(--ivory);
+}
+
+.lost__brand img {
+  width: 180px;
+}
+
+/* ---------- The logo answers like the links: a line opens beneath it, inside the bar ---------- */
+
+.brand,
+.lost__brand {
+  position: relative;
+}
+
+.brand::after,
+.lost__brand::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 27px);
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform var(--duration-open) var(--ease-open);
+  pointer-events: none;
+}
+
+.lost__brand::after {
+  top: auto;
+  bottom: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover::after,
+  .lost__brand:hover::after {
+    transform: none;
+  }
+}
+
+.site-header.is-compact .brand::after {
+  right: 18.8%; /* the compact logo is drawn at 0.812 */
+}
+
+/* ---------- Rates: the whole line answers, opening from its centre ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .rates__option {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    background: linear-gradient(rgba(185, 154, 102, 0.2), rgba(185, 154, 102, 0.2)) 50% 50% / 0% 100% no-repeat;
+    transition: background-size var(--duration-open) var(--ease-open);
+  }
+
+  .rates__option:is(:hover, :focus-within) {
+    background-size: 100% 100%;
+  }
+}
+
+/* Wine meets wine above and below: cover the sub-pixel seam where the ivory page would show through. */
+.rates {
+  box-shadow: 0 1px 0 var(--wine-deep), 0 -1px 0 var(--wine-deep);
+}
+
+/* The price list follows straight on from the tour. */
+.rates__inner {
+  padding-top: clamp(40px, 5vw, 80px);
+}
+
+/* ---------- Buttons that fill with gold take their arrow to wine ---------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .closing__action a:hover .arrow {
+    color: inherit;
+  }
+
+  .gold .film__control:hover {
+    background: var(--gold);
+    color: var(--wine-deep);
+    border-color: var(--gold);
+  }
+}
+
+/* ---------- Between pages (the 404 and home): the next page opens from the centre, over the last ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: page-opens 760ms var(--ease-open) both;
+  mix-blend-mode: normal;
+}
+
+html[data-motion='off']::view-transition-new(root) {
+  animation: none;
+}
+
+@keyframes page-opens {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0 0);
+  }
+}
+
+/* The seal locks scrolling; keeping the bar's space meanwhile means nothing shifts when it lets go. */
+html:is([data-seal='on'], [data-seal='opening']):has(.seal) {
+  scrollbar-gutter: stable;
+}
+
+/* ---------- Last lines, and the parts a browser draws itself ---------- */
+
+/* No word left alone on a last line. */
+p,
+dd,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--wine);
+  color: var(--ivory);
+}
+
+/* On wine, wine would not show. */
+:is(.rates, .closing, .interior, .evening, .descent, .lost) ::selection {
+  background: var(--gold);
+  color: var(--wine-deep);
+}
+
+:root {
+  accent-color: var(--wine);
+}
+
+:is(input, textarea) {
+  caret-color: var(--wine);
+}
+
+/* 05 · Tablets: the caption keeps to the wash, clear of bright cloud. */
+@media (min-width: 768px) {
+  .angles .chapter__text {
+    max-width: 23ch;
+  }
+}
+
+/* The enquiry summary on phones: narrower labels, so a date stays on one line. */
+@media (max-width: 767px) {
+  .enquiry-result {
+    padding-inline: 16px;
+  }
+  .enquiry-result__list > div {
+    grid-template-columns: 5.2em minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+/* A date breaks before "(3 nights)", never inside itself. */
+.enquiry-result__list dd {
+  text-wrap: wrap;
+}
+.enquiry-result__list .muted {
+  white-space: nowrap;
+}
+
+/* Tabbing to a field keeps its label and hint in view, clear of the header. */
+.field :is(input, select, textarea) {
+  scroll-margin-block: 120px;
+}

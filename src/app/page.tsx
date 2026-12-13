@@ -1,19 +1,21 @@
 import { AboveItAll } from '@/components/chapters/AboveItAll';
 import { AngleStrip } from '@/components/chapters/AngleStrip';
 import { CraftedInGold } from '@/components/chapters/CraftedInGold';
-import { Descent, HERO_POSTER } from '@/components/chapters/Descent';
+import { Descent } from '@/components/chapters/Descent';
 import { Evening } from '@/components/chapters/Evening';
 import { EveryAngle } from '@/components/chapters/EveryAngle';
-import { OverTheWall } from '@/components/chapters/OverTheWall';
 import { Interior } from '@/components/chapters/Interior';
 import { Closing } from '@/components/Closing';
+import { GateJump } from '@/components/GateJump';
 import { Header } from '@/components/Header';
 import { PlanYourStay } from '@/components/PlanYourStay';
+import { Rates } from '@/components/Rates';
 import { RibbonLayer } from '@/components/RibbonLayer';
 import { Seal } from '@/components/Seal';
-import { canonicalOrigin, contact, property } from '@/lib/property';
+import { HERO_POSTER } from '@/lib/hero';
+import { canonicalOrigin, contact, property, rooms } from '@/lib/property';
 
-/** Lodging structured data, limited to confirmed fields. No geo, ratings, offers or prices. */
+/** Lodging structured data, limited to confirmed fields. No geo, ratings or offers. */
 function structuredData() {
   const data: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -26,9 +28,11 @@ function structuredData() {
       ...(contact.address ? { streetAddress: contact.address } : {}),
     },
   };
+  const prices = rooms.flatMap((room) => room.rates.map((rate) => rate.ghs));
+  if (prices.length) data.priceRange = `GHS ${Math.min(...prices)}-${Math.max(...prices)} per night`;
   if (canonicalOrigin) {
     data.url = `${canonicalOrigin}/`;
-    data.image = `${canonicalOrigin}/media/hero-desktop.jpg`;
+    data.image = `${canonicalOrigin}/media/og.jpg`;
   }
   if (contact.phone) data.telephone = contact.phone;
   if (contact.email) data.email = contact.email;
@@ -64,7 +68,7 @@ export default function HomePage() {
         <Descent />
         <Evening />
         <Interior />
-        <OverTheWall />
+        <Rates />
         <EveryAngle />
         <AboveItAll />
         <AngleStrip />
@@ -72,6 +76,7 @@ export default function HomePage() {
         <PlanYourStay />
       </main>
       <Closing />
+      <GateJump />
       <RibbonLayer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
     </>

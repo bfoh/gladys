@@ -7,7 +7,7 @@ The storyboard is in [docs/STORYBOARD.md](docs/STORYBOARD.md), with a visual ver
 **Status: preview.**
 - No contact details are configured, so the form validates and shows a summary but sends nothing.
 - The site asks search engines not to index it.
-- Room rates show as "Rate on request".
+- Room rates are the owner's (received 2026-12-13): per night, tax included. Bed descriptions and guest numbers are still to come.
 - All aerial and evening footage is AI-generated, and the walk through the rooms is a 3D rendering modelled on the lodge's own photos. Both need the owner's sign-off.
 
 `npm run check:launch` lists what is still missing, and [LAUNCH-FACTS.md](LAUNCH-FACTS.md) covers what the owner needs to supply.
@@ -35,17 +35,19 @@ Dependencies are pinned to exact versions in `package.json` and `package-lock.js
 
 | # | Chapter | Component | Desktop scroll (pinned) |
 | --- | --- | --- | --- |
-| 00 | The Seal (preloader) | `Seal.tsx` | time-based, about 2.4 s |
-| 01 | Descent (hero) | `chapters/Descent.tsx` | 340vh |
-| 02 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 330vh |
-| 03 | Step inside: the walk through the rooms | `chapters/Interior.tsx` | 800vh; one film with a scroll curve |
-| 04 | Over the Wall | `chapters/OverTheWall.tsx` | 200vh |
-| 05 | Every Angle | `chapters/EveryAngle.tsx` | 300vh |
-| 06 | Above It All | `chapters/AboveItAll.tsx` | 250vh |
-| 06b | Every view (curved strip) | `chapters/AngleStrip.tsx` | 280vh, turns with the scroll |
+| 00 | The Seal (preloader) | `Seal.tsx` | time-based, about 1.7 s |
+| 01 | Descent (hero) | `chapters/Descent.tsx` | 290vh |
+| 02 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 250vh |
+| 03 | Step inside: the walk through the rooms | `chapters/Interior.tsx` | 649vh; one film with a scroll curve |
+| 03b | Rooms and rates (price list) | `Rates.tsx` | — |
+| 05 | Every Angle | `chapters/EveryAngle.tsx` | 210vh |
+| 06 | Above It All | `chapters/AboveItAll.tsx` | 180vh |
+| 06b | Every view (curved strip) | `chapters/AngleStrip.tsx` | 130vh, turns with the scroll |
 | 07 | Crafted in Gold | `chapters/CraftedInGold.tsx` | not pinned; lamp loop |
 | 08 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
 | 09 | Closing | `Closing.tsx` | — |
+
+The numbers are for these documents only; the page shows none. There is no 04: "Over the Wall" was removed on 2026-12-13 with the client's agreement, because it repeated the opening. Its source clip is still `media-src/film/over-the-wall.mp4`. Instead the header marks the section you are in. `GateJump.tsx` handles in-page links: near ones scroll, distant ones close two wine leaves, move the page behind them and open on the section. An unknown address gets `not-found.tsx`. The look and the motion rules are in `DESIGN.md`.
 
 ## How the chapters behave
 
@@ -54,7 +56,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | Mode | When | What happens |
 | --- | --- | --- |
 | `still` | Motion off (system setting or the on-page switch), data saver or 2G, before hydration, or no JavaScript | Posters and copy in normal flow. Nothing pins, scrubs or loads frames. |
-| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 170vh, 02 220vh, 03 480vh, 04 140vh, 05 and 06 160vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the walk through the rooms holds for 480vh in a 4:3 window with each room's card beneath it. |
+| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 165vh, 02 170vh, 03 389vh, 05 and 06 155vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the walk through the rooms holds for 389vh in a 4:3 window with each room's card beneath it. |
 | `cinema` | Desktop with a fine pointer and motion on | Each stage sticks with CSS `position: sticky`. One scrubbed GSAP timeline per chapter drives both the frames and the chapter's choreography, so scrolling back plays it backwards. |
 
 **The frame player.** `src/lib/framePlayer.ts` draws WebP frames onto a canvas.
@@ -62,26 +64,28 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - Around the scroll position it loads up to 10 frames ahead and 4 behind, with 4 requests in flight and a cache of 28 frames.
 - Until the wanted frame arrives, it draws the nearest loaded one. Scrubbing never shows a blank canvas once the first frame is in.
 - Backing resolution is capped at 1.5× device pixels and 1920px wide.
+- Chromium decodes frames to `ImageBitmap`; Safari and Firefox keep `<img>` (Safari's engine measured slower with bitmaps).
+- A frame that fails to load is asked for again, waiting longer each time, so a dropped connection leaves no gap.
 
 **The seal.**
-- Shown on every load, and only when motion is on.
+- Shown on every arrival, and only when motion is on. Not when coming from another page of this site (the 404): there the page opens from its centre with a view transition.
 - The logo draws itself, in CSS from first paint (inline SVG, `src/lib/logoMark.ts`):
   - a pen stroke uncovers the gold G along its curl, then its bar;
   - DE rises;
   - GLADYS rises letter by letter through a mask;
   - MEMORIAL LODGE wipes in.
-- The drawing is complete about 2.35 s in.
+- The drawing is complete about 1.65 s in.
 - The gate opens once the drawing has finished and the hero's first 12 frames have loaded, or after 4.6 s at most. A thin counter appears only if the frames are still loading after the drawing. It reports frames as they load; it is not a timer.
 - "Skip intro" opens the gate at once.
 - A 6-second CSS failsafe removes the seal if scripts never run.
 
 **The hero (01).** One scrubbed timeline, and everything lands before the hold ends.
-- *Desktop, 340vh:*
+- *Desktop, 290vh:*
   - 0–30%: GLADYS lifts away over the camera. The lockup rises and grows while the letters part outward from the centre.
   - 4–60%: a gold rail on the right fills with the descent and lights its stops in turn: From the sky, Over the roof, At the gate.
   - 66–88%: the camera has landed (86%). A gold rule wipes in, the two tagline lines rise, then the intro and the buttons follow.
   - The last 12% is held still before 02 begins.
-- *Upright phones, 170vh held from the top:* the same story.
+- *Upright phones, 165vh held from the top:* the same story.
   - The vertical clip rises from the gate, so it plays backwards here (`portraitReverse`); its poster is its last frame.
   - The picture pushes in slowly as it sinks.
   - The invitation lands at the foot with its scrim by 82%, then the hold.
@@ -91,8 +95,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - It lives in a plain module because a server layout cannot import strings from a `'use client'` file. An earlier version imported them from one, so the script never reached the HTML. That is now fixed.
 
 **3D.**
-- The ring in chapter 03 is an SVG dial inside a CSS 3D tilt.
-- The curved strip after chapter 04 is a CSS 3D cylinder of eight plates. On desktop it holds on screen for 280vh and the scroll turns it from the second view to the seventh, so all eight pass the centre, with a gold line filling under it. It can also be dragged: free for two plates either way, then friction, and it eases back on release. On phones it holds on screen for 220vh while the scroll carries the row sideways and settles on the next view; each plate swings away as it leaves the centre, and a gold line fills as you go. Screens under 620px tall are not held: desktop drifts as it passes, phones get a swipe row with the same swing (CSS scroll-driven animation, Chrome 115+ and Safari 26+).
+- The curved strip after chapter 06 is a CSS 3D cylinder of five plates. On desktop it holds on screen for 130vh and the scroll turns it from the second view to the fourth, so all five are seen, with a gold line filling under it. It can also be dragged: free for two plates either way, then friction, and it eases back on release. The arrow keys turn it one view at a time. Each plate shows a tiny blurred preview until its picture loads. On phones it holds on screen for 130vh while the scroll carries the row sideways and settles on the next view; each plate swings away as it leaves the centre, and a gold line fills as you go. Screens under 620px tall are not held: desktop drifts as it passes, phones get a swipe row with the same swing (CSS scroll-driven animation, Chrome 115+ and Safari 26+).
 - The only WebGL is the gold ribbon beside the enquiry form (`RibbonLayer.tsx`, `src/lib/ribbonScene.ts`). It is desktop-only, and the static gold G replaces it everywhere else.
 
 **Motion vocabulary.** Three eases are used throughout: `expo.out` for arrivals, `power4.inOut` for masks and wipes, and `power2.out` for UI. Headlines rise through line masks, and chapter seams are clip-path insets and slits rather than fades. Hidden states are only ever set by script, so the server HTML is complete.
@@ -106,7 +109,8 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | `property-config.json` | **The single source of business data**, rooms and rates included. Edit this, nothing else. |
 | `src/app/page.tsx`, `layout.tsx` | Page assembly, metadata, structured data, fonts, hero preload links |
 | `src/app/globals.css` | Tokens, header, form, plan and closing styles; extends `implementation/brand-tokens.css` |
-| `src/app/chapters.css` | Seal, chapters, ring, wall trace, strip, evening, rooms, and the phone and still layouts |
+| `src/app/awards.css` | Loaded last: the gate between sections, the hovering camera, the lamps, type over film, hovers, the 404 |
+| `src/app/chapters.css` | Seal, chapters, wall trace, strip, evening, rooms, and the phone and still layouts |
 | `src/components/ScrollFilm.tsx` | One chapter: poster, frame layers, sticky stage, scrubbed timeline, mode handling |
 | `src/components/chapters/` | The chapters, each a set of film segments plus a `build()` choreography |
 | `src/components/Seal.tsx` | The preloader exit |
@@ -123,17 +127,21 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 
 ## Rooms and rates
 
-The three rooms (Standard, Executive, Family Twin) live in `rooms` in `property-config.json`:
+The four rooms (Standard, Executive, Twin/Family Room, Deluxe) live in `rooms` in `property-config.json`:
 
 ```json
-{ "id": "executive", "name": "Executive", "bed": null, "summary": null,
-  "guests": null, "rateGHS": null, "still": "interior-executive", "concept": true }
+{ "id": "standard", "name": "Standard", "bed": null, "summary": null, "guests": null,
+  "rates": [
+    { "id": "no-ac", "label": "Without A.C.", "ghs": 200 },
+    { "id": "ac", "label": "With A.C.", "ghs": 250 }
+  ],
+  "still": "interior-standard", "concept": true }
 ```
 
 - **`bed`** and **`summary`**: text shows on the room's card and in the form's room list. `null` leaves it out. Both are `null` for every room until the lodge confirms them.
-- **`rateGHS`**: a number shows as "GH₵ 1,200 / night". `null` shows "Rate on request".
+- **`rates`**: one entry per price, shown on the room's card, in the price list after the tour (`Rates.tsx`, `#rates`) and in the form. `label` says what sets it apart, and is `null` for a room with one plain rate. An empty list shows "Rate on request".
 - **`guests`**: a number adds a "Sleeps" row. `null` hides it.
-- **`still`**: the picture used where the film does not play (reduced motion, data saver).
+- **`still`**: the picture used where the film does not play (reduced motion, data saver). `null` means there is no picture yet (Deluxe): the room is left out of the tour and appears only in the price list and the form.
 - **`concept: true`** means the owner has not yet approved the room's rendering as a fair picture of it, and blocks the launch check. The pictures are labelled "3D rendering" either way.
 
 A room's `id` ties it to the film: the walk rests in `standard`, `executive` and `family-twin` (see `src/lib/interiorBeats.json`). A room with another id still gets a card in the still layout, but the film has no stop for it.
@@ -215,7 +223,7 @@ Validation rules:
 
 Errors appear in a focused summary and beside each field.
 
-**If you add an endpoint,** it receives `{ checkIn, checkOut, nights, adults, children, room, name, contact, contactKind, message, property, timezone }`, where `room` is the room's name or `null`. No server is included. The server must:
+**If you add an endpoint,** it receives `{ checkIn, checkOut, nights, adults, children, room, name, contact, contactKind, message, property, timezone }`, where `room` is the room, option and rate as text ("Standard, with A.C. (GH₵ 250 per night)") or `null`. No server is included. The server must:
 - re-validate everything;
 - rate-limit, answering 429;
 - return 2xx only once the enquiry is stored or delivered;
@@ -236,7 +244,7 @@ Other config effects:
 - Exterior clips start from the client's one photograph (`reference/property-original.jpeg`) or from a frame of another clip.
 - The walk through the rooms is not AI video: it is a 3D scene built in Blender from the lodge's own photos of the corridor and rooms, and rendered. It is labelled "3D rendering" on the page.
 
-The page says so twice: under the curved strip and in the footer.
+The page says so in the Above It All chapter, over the curved strip and in the footer.
 
 The media pipeline:
 
@@ -270,6 +278,8 @@ The logo artwork is used as supplied in the header, footer and closing section: 
 
 ## What was tested
 
+**Latest checks (2026-12-13): see [docs/SCORECARD.md](docs/SCORECARD.md).** The list below is from the earlier version of the page and is kept as history.
+
 These checks ran on the production build (`next build` + `next start`) in the Claude desktop app's built-in Chromium browser, by screenshot review and in-page script checks. This is not the scripted 76-check suite or the Lighthouse runs of the first version; those results no longer apply and were not repeated.
 
 - **Build:** type-check and production build are clean, with no console errors during a full scroll.
@@ -295,9 +305,9 @@ These checks ran on the production build (`next build` + `next start`) in the Cl
 
 ## Not verified
 
-- **Load performance:** no Lighthouse, LCP, CLS or INP measurement for this version.
+- **Load performance:** LCP and CLS were measured in a lab browser (docs/SCORECARD.md). No Lighthouse or INP run.
 - **Frame-scrub smoothness** on low-end phones and on slow networks. The frame cache and look-ahead are tuned by eye, not by measurement.
-- **Real browsers and devices:** Safari, iOS, Android and Firefox were not tested. Check sticky stages, canvas drawing, the CSS 3D strip and the date pickers there first.
+- **Real devices:** Safari's engine was tested through Playwright, as desktop and iPhone; a real iPhone, Android phone and Firefox were not. Check sticky stages, canvas drawing, the CSS 3D strip and the date pickers there first.
 - **Dragging the curved strip** while it is held: a quick synthetic drag turned it and it eased back, but a slow, real drag was not tried.
 - **The seal on a phone:** the logo drawing was checked frame by frame on desktop only.
 - **Screen readers** (VoiceOver, TalkBack, NVDA) were not run. Each chapter has a real heading and alt text, but the reading order through pinned chapters was not checked with assistive technology.

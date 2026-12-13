@@ -1,6 +1,6 @@
 # Facts needed before launch
 
-The site states as fact only the name De Gladys Memorial Lodge, that it is a lodge, and that it is in Ghana. It also names three room categories (Standard, Executive, Family Twin, from the lodge's own photos) and shows each as a 3D rendering, awaiting the owner's confirmation. Everything else below is unknown and is neither shown nor guessed.
+The site states as fact only the name De Gladys Memorial Lodge, that it is a lodge, and that it is in Ghana. It also names four room categories with the nightly rates the owner gave on 2026-12-13, and shows three of them (Standard, Executive, Twin/Family Room) as 3D renderings awaiting the owner's confirmation. Deluxe has no picture yet. Everything else below is unknown and is neither shown nor guessed.
 
 Each item goes into `property-config.json`. Run `npm run check:launch` to see what is still missing.
 
@@ -24,7 +24,7 @@ Each item goes into `property-config.json`. Run `npm run check:launch` to see wh
 | --- | --- | --- |
 | Map pin or link | `mapUrl`, `coordinates` | Adds an "Open map" link; coordinates are never estimated |
 | Check-in and check-out times, cancellation and payment terms, accessibility details | `policiesApproved` | A display section still has to be built |
-| Confirm the three room types (currently Standard, Executive, Family Twin), each room's bed description and a sentence or two about it, how many guests each sleeps, nightly rates in GH₵ and whether taxes are included | `rooms[].bed`, `summary`, `guests`, `rateGHS` | Each room shows only its name and "Rate on request" |
+| Each room's bed description and a sentence or two about it, how many guests each sleeps; a photo of the Deluxe room | `rooms[].bed`, `summary`, `guests`, `still` | Rates are in (per night, tax included). Deluxe appears only in the price list and the form |
 | The facilities that actually exist | `amenities` | None are claimed today |
 | Whether the story behind the name may be told, and the approved wording | `historyApproved` | The page says nothing about "Memorial" |
 | Guest testimonials with permission | `testimonials` | No reviews, ratings or awards appear |

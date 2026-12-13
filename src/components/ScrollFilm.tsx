@@ -77,6 +77,8 @@ type Props = {
   id?: string;
   className?: string;
   labelledBy?: string;
+  /** Where a jump to this chapter lands, as a share of its hold: far enough in that its words are up. */
+  land?: number;
   /** Extra scroll while the stage is pinned on desktop, in vh. */
   length: number;
   /** Extra scroll while pinned on phones. 0: the film plays as the chapter passes. */
@@ -94,6 +96,8 @@ type Props = {
   warm?: number;
   /** Rendered behind the film (page colour layers). */
   backdrop?: ReactNode;
+  /** Drawn on the picture itself: it keeps the film's box and is clipped with it. */
+  onPicture?: ReactNode;
   /** Overlays: copy, scrims, frames. */
   children?: ReactNode;
 };
@@ -141,6 +145,7 @@ export function ScrollFilm({
   id,
   className = '',
   labelledBy,
+  land = 0,
   length,
   passLength = 0,
   segments,
@@ -149,6 +154,7 @@ export function ScrollFilm({
   buildPass,
   warm,
   backdrop,
+  onPicture,
   children,
 }: Props) {
   const ref = useRef<HTMLElement>(null);
@@ -225,8 +231,14 @@ export function ScrollFilm({
     cleanups.push(
       watchNear(
         root,
-        () => players.forEach((p) => p?.wake()),
-        () => players.forEach((p) => p?.sleep()),
+        () => {
+          root.dataset.near = '';
+          players.forEach((p) => p?.wake());
+        },
+        () => {
+          delete root.dataset.near;
+          players.forEach((p) => p?.sleep());
+        },
       ),
       () => players.forEach((p) => p?.sleep()),
       () =>
@@ -254,6 +266,20 @@ export function ScrollFilm({
         delete root.dataset.reveal;
       });
     }
+
+    // Links that only appear partway through a held chapter: tabbing to one brings the page there.
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      const at = parseFloat(target.closest<HTMLElement>('[data-focus-at]')?.dataset.focusAt ?? '');
+      const held = root.offsetHeight - window.innerHeight;
+      if (!Number.isFinite(at) || held < 40 || !target.matches(':focus-visible')) return;
+      window.scrollTo({ top: root.getBoundingClientRect().top + window.scrollY + at * held, behavior: 'instant' });
+    };
+    root.addEventListener('focusin', onFocus);
+    cleanups.push(() => {
+      root.removeEventListener('focusin', onFocus);
+      delete root.dataset.near;
+    });
 
     void loadGsap().then(({ gsap }) => {
       if (dead) return;
@@ -298,7 +324,7 @@ export function ScrollFilm({
             const text = q(`${scope} .chapter__text`);
             if (eyebrow.length) fromTo(eyebrow, { opacity: 0 }, { opacity: 1, duration: 0.08 * pace }, at);
             lines.forEach((line, i) =>
-              fromTo(line, { yPercent: 110 }, { yPercent: 0, duration: 0.14 * pace, ease: EASE.arrive }, at + starts[i]),
+              fromTo(line, { yPercent: 140 }, { yPercent: 0, duration: 0.14 * pace, ease: EASE.arrive }, at + starts[i]),
             );
             if (text.length) {
               fromTo(
@@ -337,6 +363,7 @@ export function ScrollFilm({
       id={id}
       className={`chapter ${className}`}
       data-mode={mode ?? 'still'}
+      data-land={land}
       data-pinned={passLength > 0 ? '' : undefined}
       aria-labelledby={labelledBy}
       style={style}
@@ -366,6 +393,7 @@ export function ScrollFilm({
               <canvas aria-hidden="true" />
             </div>
           ))}
+          {onPicture}
         </div>
         {children}
       </div>

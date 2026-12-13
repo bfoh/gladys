@@ -14,3 +14,8 @@ media-src/interior-frames/
 
 # Design-review screenshots
 .review/
+
+# The lodge's original photos and large working files: this repository is public
+pics/
+media-src/blender-ref/
+media-src/film/interior-walkthrough-v*.mp4

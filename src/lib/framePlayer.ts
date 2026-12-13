@@ -67,6 +67,8 @@ const MAX_DPR = 1.5;
 /** How long the scroll must be still before the player treats it as resting. */
 const REST_MS = 180;
 const MAX_BACKING_WIDTH = 1920;
+const MAX_TRIES = 4;
+const RETRY_MS = 800;
 
 // Background fetching waits for the page to rest. One scroll listener serves every player.
 const awake = new Set<FramePlayer>();
@@ -88,11 +90,40 @@ function watchScroll(): void {
   restTimer = window.setTimeout(() => awake.forEach((player) => player.fetchAhead()), REST_MS + 20);
 }
 
+/**
+ * A decoded frame. Chromium decodes to an ImageBitmap: the picture is ready to draw and is freed
+ * the moment it is dropped (a throttled phone went from 38 to 50 fps, measured 2026-12-13).
+ * Safari's engine measured slower that way, so it and the rest keep an <img>.
+ */
+type Picture = HTMLImageElement | ImageBitmap;
+const isBitmap = (picture: Picture): picture is ImageBitmap => 'close' in picture;
+const release = (picture: Picture) => {
+  if (isBitmap(picture)) picture.close();
+  else picture.src = '';
+};
+
+async function decode(blob: Blob): Promise<Picture> {
+  if ('userAgentData' in navigator && 'createImageBitmap' in window) return createImageBitmap(blob);
+  const img = new Image();
+  img.decoding = 'async';
+  const url = URL.createObjectURL(blob);
+  img.src = url;
+  try {
+    await img.decode();
+  } catch (error) {
+    if (!img.complete || img.naturalWidth === 0) throw error;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+  return img;
+}
+
 export class FramePlayer {
   private readonly ctx: CanvasRenderingContext2D | null;
-  private readonly frames = new Map<number, HTMLImageElement>();
+  private readonly frames = new Map<number, Picture>();
   private readonly inFlight = new Set<number>();
-  private readonly failed = new Set<number>();
+  /** Frames that did not load, and when each may be asked for again (a dropped connection comes back). */
+  private readonly failed = new Map<number, { tries: number; after: number }>();
   private readonly opts: Required<Omit<FramePlayerOptions, 'onFirstDraw' | 'onWarmProgress' | 'start' | 'warm' | 'bytes'>> &
     Pick<FramePlayerOptions, 'onFirstDraw' | 'onWarmProgress'>;
   private readonly bytes: FrameBytes;
@@ -172,9 +203,7 @@ export class FramePlayer {
     cancelAnimationFrame(this.raf);
     awake.delete(this);
     this.resizeObserver?.disconnect();
-    this.frames.forEach((img) => {
-      img.src = '';
-    });
+    this.frames.forEach(release);
     this.frames.clear();
     this.inFlight.clear();
   }
@@ -228,7 +257,7 @@ export class FramePlayer {
         for (let i = from; i <= prefetch; i += 1) {
           const index = this.target + i * dir;
           if (index < 0 || index >= count) break;
-          if (!blobs.has(index) && !pending.has(index) && !this.failed.has(index)) {
+          if (!blobs.has(index) && !pending.has(index) && !this.blocked(index)) {
             next = index;
             break;
           }
@@ -240,7 +269,7 @@ export class FramePlayer {
       this.fetching += 1;
       this.fetchBytes(index, true)
         .catch(() => {
-          this.failed.add(index);
+          this.fail(index);
         })
         .then(() => {
           this.fetching -= 1;
@@ -293,23 +322,39 @@ export class FramePlayer {
     }
   }
 
+  private blocked(index: number): boolean {
+    const miss = this.failed.get(index);
+    return miss !== undefined && performance.now() < miss.after;
+  }
+
+  /**
+   * Notes a failed frame and tries again later, waiting longer each time. After MAX_TRIES it stops
+   * asking by itself, and only asks again when the scroll next wants the frame.
+   */
+  private fail(index: number): void {
+    const tries = (this.failed.get(index)?.tries ?? 0) + 1;
+    const delay = RETRY_MS * 2 ** (Math.min(tries, MAX_TRIES) - 1);
+    this.failed.set(index, { tries, after: performance.now() + delay });
+    if (tries < MAX_TRIES && !this.destroyed) window.setTimeout(() => this.pump(), delay + 20);
+  }
+
   private load(index: number, force: boolean): void {
-    if (this.frames.has(index) || this.inFlight.has(index) || this.failed.has(index)) return;
+    if (this.frames.has(index) || this.inFlight.has(index) || this.blocked(index)) return;
     if (!force && this.inFlight.size >= this.opts.concurrency) return;
     this.inFlight.add(index);
-    const img = new Image();
-    img.decoding = 'async';
-    let url = '';
-    const done = (ok: boolean) => {
-      if (url) URL.revokeObjectURL(url);
+    const done = (picture: Picture | null) => {
       this.inFlight.delete(index);
-      if (this.destroyed) return;
-      if (ok) {
-        this.frames.set(index, img);
+      if (this.destroyed) {
+        if (picture) release(picture);
+        return;
+      }
+      if (picture) {
+        this.failed.delete(index);
+        this.frames.set(index, picture);
         this.evict();
         if (Math.abs(index - this.target) < Math.abs(this.drawn - this.target) || this.drawn === -1) this.requestDraw();
       } else {
-        this.failed.add(index);
+        this.fail(index);
       }
       if (index < this.warm) {
         this.warmLoaded += 1;
@@ -319,15 +364,10 @@ export class FramePlayer {
     };
     this.fetchBytes(index).then(
       (blob) => {
-        if (this.destroyed) return done(false);
-        url = URL.createObjectURL(blob);
-        img.src = url;
-        img
-          .decode()
-          .then(() => done(true))
-          .catch(() => done(img.complete && img.naturalWidth > 0));
+        if (this.destroyed) return done(null);
+        decode(blob).then(done, () => done(null));
       },
-      () => done(false),
+      () => done(null),
     );
   }
 
@@ -351,6 +391,9 @@ export class FramePlayer {
       .sort((a, b) => Math.abs(b - this.target) - Math.abs(a - this.target));
     for (const index of spare) {
       if (this.frames.size <= maxCache) break;
+      const dropped = this.frames.get(index);
+      // An <img> is left to the collector, as before; only a bitmap has memory to hand back now.
+      if (dropped && isBitmap(dropped)) dropped.close();
       this.frames.delete(index);
     }
   }
@@ -384,8 +427,8 @@ export class FramePlayer {
     if (!img) return;
     const cw = this.canvas.width;
     const ch = this.canvas.height;
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
+    const iw = isBitmap(img) ? img.width : img.naturalWidth;
+    const ih = isBitmap(img) ? img.height : img.naturalHeight;
     const scale = Math.max(cw / iw, ch / ih);
     const dw = iw * scale;
     const dh = ih * scale;

@@ -29,6 +29,9 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-ui: 180ms;
   --duration-press: 160ms;
+  /* Things that open from their centre: fills, underlines, the gate. */
+  --duration-open: 460ms;
+  --ease-open: cubic-bezier(0.76, 0, 0.24, 1);
   /* Mobile menu: opening is a sheet, closing gets out of the way faster. */
   --duration-sheet-in: 320ms;
   --duration-sheet-out: 200ms;
@@ -55,10 +58,6 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--ivory);
-}
-
-html[data-motion='on'] {
-  scroll-behavior: smooth;
 }
 
 body {
@@ -203,9 +202,22 @@ section:focus {
 
 /* ---------- Buttons and links ---------- */
 
+/* The arrow leaves to the right and a second one arrives from the left. */
 .arrow {
   flex: none;
-  transition: transform var(--duration-ui) var(--ease-out);
+  display: inline-grid;
+  width: 20px;
+  height: 12px;
+  overflow: clip;
+}
+
+.arrow svg {
+  grid-area: 1 / 1;
+  transition: translate var(--duration-open) var(--ease-open);
+}
+
+.arrow svg + svg {
+  translate: -130% 0;
 }
 
 .btn {
@@ -224,10 +236,16 @@ section:focus {
   letter-spacing: 0.005em;
   text-decoration: none;
   cursor: pointer;
+  /* The fill opens from the centre line, like the two leaves of the gate. */
+  background-image: linear-gradient(var(--gold), var(--gold));
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  background-size: 0% 100%;
+  background-origin: border-box;
   transition:
-    background-color var(--duration-ui) var(--ease-out),
-    color var(--duration-ui) var(--ease-out),
-    border-color var(--duration-ui) var(--ease-out),
+    background-size var(--duration-open) var(--ease-open),
+    color var(--duration-ui) var(--ease-out) 60ms,
+    border-color var(--duration-open) var(--ease-out),
     transform var(--duration-press) var(--ease-out);
 }
 
@@ -239,12 +257,12 @@ section:focus {
 }
 
 .btn--primary {
-  background: var(--wine);
+  background-color: var(--wine);
   color: var(--ivory);
 }
 
 .btn--outline {
-  background: transparent;
+  background-color: transparent;
   border-color: var(--rule-strong);
   color: var(--wine);
 }
@@ -271,27 +289,44 @@ section:focus {
   color: var(--wine);
   font-size: 0.9375rem;
   font-weight: 650;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 50% calc(100% - 9px) / 100% 1px no-repeat;
   cursor: pointer;
 }
 
+/* A text link's line closes and opens again from its centre. */
+@keyframes line-opens {
+  from {
+    background-size: 0% 2px;
+  }
+  to {
+    background-size: 100% 2px;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .btn--primary:hover {
-    background: var(--wine-deep);
+  .btn:not([disabled]):hover {
+    background-size: 100% 100%;
+    border-color: var(--gold);
+    color: var(--wine-deep);
   }
-  .btn--outline:hover {
-    background: var(--wine);
-    border-color: var(--wine);
-    color: var(--ivory);
+  :is(.btn, .text-link, .rates__link):hover .arrow svg {
+    translate: 130% 0;
   }
-  .btn:hover .arrow,
-  .text-link:hover .arrow {
-    transform: translateX(4px);
+  :is(.btn, .text-link, .rates__link):hover .arrow svg + svg {
+    translate: 0 0;
   }
   .text-link:hover {
-    text-decoration-thickness: 2px;
+    animation: line-opens var(--duration-open) var(--ease-open) both;
+  }
+  .motion-toggle:hover .motion-toggle__track {
+    background: color-mix(in srgb, var(--gold) 38%, transparent);
+  }
+  .motion-toggle:hover .motion-toggle__thumb {
+    translate: 3px 0;
+  }
+  .motion-toggle[aria-checked='true']:hover .motion-toggle__thumb {
+    translate: -3px 0;
   }
 }
 
@@ -316,6 +351,7 @@ section:focus {
   height: 18px;
   border: 1px solid currentColor;
   border-radius: 9px;
+  transition: background-color var(--duration-ui) var(--ease-out);
 }
 
 .motion-toggle__thumb {
@@ -329,6 +365,7 @@ section:focus {
   opacity: 0.55;
   transition:
     transform var(--duration-ui) var(--ease-out),
+    translate var(--duration-ui) var(--ease-out),
     opacity var(--duration-ui) var(--ease-out);
 }
 
@@ -568,7 +605,7 @@ section:focus {
     content: none;
   }
   .site-header__cta .arrow {
-    display: block;
+    display: inline-grid;
   }
 }
 
@@ -595,9 +632,9 @@ section:focus {
     font-weight: 600;
     color: var(--ink);
     text-decoration: none;
-    background: linear-gradient(var(--wine), var(--wine)) 0 calc(100% - 9px) / 0 1px no-repeat;
+    background: linear-gradient(var(--wine), var(--wine)) 50% calc(100% - 8px) / 0% 2px no-repeat;
     transition:
-      background-size 220ms var(--ease-out),
+      background-size var(--duration-open) var(--ease-open),
       color var(--duration-ui) var(--ease-out);
   }
 }
@@ -605,8 +642,23 @@ section:focus {
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .site-nav a:hover {
     color: var(--wine);
-    background-size: 100% 1px;
+    background-size: 100% 2px;
   }
+}
+
+/* Where you are: the section's link keeps its line. */
+.site-nav a[aria-current],
+.site-nav a:focus-visible {
+  color: var(--wine);
+  background-size: 100% 2px;
+}
+
+.site-menu nav a[aria-current]::after {
+  content: '';
+  width: 28px;
+  height: 2px;
+  margin-left: 16px;
+  background: var(--gold);
 }
 
 @media (min-width: 1024px) {
@@ -722,12 +774,6 @@ section:focus {
   background: linear-gradient(180deg, rgba(8, 12, 44, 0.62) 0%, rgba(24, 16, 48, 0.36) 34%, var(--wine-deep) 68%);
 }
 
-.plan__over {
-  position: absolute;
-  top: clamp(28px, 6vh, 64px);
-  left: var(--page-gutter);
-}
-
 .plan__grid {
   position: relative;
   display: grid;
@@ -740,24 +786,12 @@ section:focus {
 }
 
 .plan__title {
-  font-size: clamp(3rem, 7.6vw, 7.75rem);
+  font-size: clamp(3rem, 6.7vw, 7rem);
 }
 
 .plan__intro .lede {
   margin-top: clamp(20px, 2.4vw, 36px);
   max-width: 24ch;
-}
-
-/* The intro's copy of the form note: shown only where the intro travels beside the form. */
-.plan__note {
-  display: none;
-  max-width: 40ch;
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid var(--rule);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--ink-soft);
 }
 
 @media (min-width: 1024px) {
@@ -774,16 +808,6 @@ section:focus {
   }
   .plan__form {
     grid-column: 8 / span 5;
-  }
-}
-
-/* Tall enough for the whole intro to stay in view: the note moves from under the button to under the intro. */
-@media (min-width: 1024px) and (min-height: 760px) {
-  .plan__note {
-    display: block;
-  }
-  .enquiry__note--status {
-    display: none;
   }
 }
 
@@ -1266,18 +1290,13 @@ section:focus {
   min-height: 44px;
   font-weight: 600;
   text-decoration: none;
+  background: linear-gradient(var(--gold), var(--gold)) 50% calc(100% - 9px) / 0% 1px no-repeat;
+  transition: background-size var(--duration-open) var(--ease-open);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .closing__foot nav a:hover {
-    text-decoration: underline;
-    text-underline-offset: 6px;
-  }
-  .closing__action a:hover {
-    text-decoration-thickness: 2px;
-  }
-  .closing__action a:hover .arrow {
-    transform: translateX(4px);
+    background-size: 100% 1px;
   }
 }
 
@@ -1383,13 +1402,6 @@ html[data-motion='off'] .field[data-picked] select {
 }
 
 /* Polish pass, round two. */
-/* The label stays a plain gold line like the other chapters'; a soft shadow holds it over the sky. */
-.plan__over .eyebrow {
-  text-shadow:
-    0 1px 2px rgba(8, 12, 44, 0.9),
-    0 0 18px rgba(8, 12, 44, 0.8);
-}
-
 .closing__action a.btn {
   text-decoration: none;
 }

@@ -14,11 +14,23 @@ const NAV_LINKS = [
 
 const MENU_LINKS = [...NAV_LINKS, { href: '#plan', label: 'Plan your stay' }] as const;
 
+/** Which header link each part of the page belongs to. */
+const PLACES: Record<string, string> = {
+  rooms: '#rooms',
+  rates: '#rooms',
+  lodge: '#lodge',
+  above: '#lodge',
+  views: '#lodge',
+  details: '#details',
+  plan: '#plan',
+};
+
 const FOCUSABLE = 'a[href], button:not([disabled])';
 
 export function Header() {
   const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState('');
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -40,6 +52,25 @@ export function Header() {
       window.removeEventListener('scroll', onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
+  }, []);
+
+  // Mark the section under the middle of the screen.
+  useEffect(() => {
+    const main = document.getElementById('main');
+    if (!main) return;
+    const here = new Set<string>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(({ target, isIntersecting }) => (isIntersecting ? here.add(target.id) : here.delete(target.id)));
+        const last = Array.from(main.children).filter((el) => here.has(el.id)).pop();
+        setPlace(last ? (PLACES[last.id] ?? '') : '');
+      },
+      { rootMargin: '-45% 0px -55% 0px' },
+    );
+    Array.from(main.children).forEach((el) => {
+      if (el.id) io.observe(el);
+    });
+    return () => io.disconnect();
   }, []);
 
   const close = useCallback((returnFocus: boolean) => {
@@ -121,7 +152,9 @@ export function Header() {
           <ul>
             {NAV_LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href}>{link.label}</a>
+                <a href={link.href} aria-current={place === link.href ? 'true' : undefined}>
+                  {link.label}
+                </a>
               </li>
             ))}
           </ul>
@@ -154,7 +187,7 @@ export function Header() {
           <ul>
             {MENU_LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href} onClick={() => close(false)}>
+                <a href={link.href} aria-current={place === link.href ? 'true' : undefined} onClick={() => close(false)}>
                   {link.label}
                 </a>
               </li>

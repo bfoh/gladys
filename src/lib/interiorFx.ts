@@ -54,9 +54,9 @@ const FRAGMENT = /* glsl */ `
   uniform vec3 uArch; // top inset (of height), side inset (of width), corner radius (of width)
 
   float hash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
   }
 
   // Signed distance to the arch: a rectangle to the bottom edge with a rounded top. Negative inside.
@@ -77,8 +77,9 @@ const FRAGMENT = /* glsl */ `
 
     float shade = smoothstep(0.16, 0.6, dot(c, c * vec2(1.0, 1.3))) * 0.4 * uLens;
 
-    float n = hash(floor(px / 1.5) + uSeed) - 0.5;
-    float grain = abs(n) * 0.085 * uLens;
+    // One value per drawn pixel: coarser cells, or a weaker hash, show up as a woven grid on flat walls.
+    float n = hash(floor(gl_FragCoord.xy) + mod(uSeed, 512.0) * vec2(17.0, 31.0)) - 0.5;
+    float grain = abs(n) * 0.034 * uLens;
     light += step(0.0, n) * grain;
     shade += grain * (1.0 - shade);
 
@@ -86,7 +87,7 @@ const FRAGMENT = /* glsl */ `
       float l = uHasFilm > 0.5 ? dot(texture2D(uFilm, vUv).rgb, vec3(0.299, 0.587, 0.114)) : 0.5;
       float glow = smoothstep(0.35, 0.95, l);
       float veil = 0.25 + 0.5 * (1.0 - smoothstep(0.0, 0.7, length(c * vec2(1.0, 1.3))));
-      light += vec3(1.0, 0.86, 0.62) * uBloom * (0.5 * glow + 0.4 * veil);
+      light += vec3(1.0, 0.86, 0.62) * uBloom * (0.14 * glow + 0.3 * veil);
     }
 
     if (uRim > 0.001) {

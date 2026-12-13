@@ -21,7 +21,7 @@ ff() { ffmpeg -hide_banner -loglevel error -y "$@"; }
 # see scripts/prepare-interior.mjs.
 # hero-descent (Kling, 2026-12-06) replaced drone-ascent and hero-vertical as the hero: one clip
 # that starts on the high aerial view and ends on the lodge's photograph.
-landscape=(hero-descent over-the-wall drone-orbit aerial-orbit top-down gate-opens day-to-night)
+landscape=(hero-descent drone-orbit aerial-orbit top-down gate-opens day-to-night)
 want=("$@")
 selected() { [ ${#want[@]} -eq 0 ] && return 0; local x; for x in "${want[@]}"; do [ "$x" = "$1" ] && return 0; done; return 1; }
 
@@ -40,7 +40,6 @@ frames() { # id vf width fps quality outdir
 #   id  crop  size  fps  quality
 phone_sets=(
   "hero-descent 810:1080:441:0 540:720 12 62"
-  "over-the-wall 810:1080 540:720 16 62"
   "drone-orbit 810:1080 540:720 12.5 62"
   "aerial-orbit 810:1080 540:720 8 60"
   "top-down 810:1080 540:720 10 60"

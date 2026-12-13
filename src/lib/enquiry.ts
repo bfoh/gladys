@@ -1,11 +1,11 @@
-import { property, rooms } from './property';
+import { property, roomChoices } from './property';
 
 export type EnquiryValues = {
   checkIn: string;
   checkOut: string;
   adults: string;
   children: string;
-  /** Room id from property-config.json, or '' for no preference. */
+  /** A value from `roomChoices` (a room, or one of its rates), or '' for no preference. */
   room: string;
   name: string;
   contact: string;
@@ -93,7 +93,7 @@ export function validateEnquiry(values: EnquiryValues, today: string = todayAtPr
     else if (children > LIMITS.maxChildren) errors.children = `Enter ${LIMITS.maxChildren} children or fewer.`;
   }
 
-  if (values.room && !rooms.some((r) => r.id === values.room)) errors.room = 'Choose a room from the list, or no preference.';
+  if (values.room && !roomChoices.some((c) => c.value === values.room)) errors.room = 'Choose a room from the list, or no preference.';
 
   const name = values.name.trim();
   if (!name) errors.name = 'Enter your name.';
@@ -101,7 +101,7 @@ export function validateEnquiry(values: EnquiryValues, today: string = todayAtPr
 
   if (!values.contact.trim()) errors.contact = 'Enter an email address or phone number.';
   else if (!contactKind(values.contact))
-    errors.contact = 'Enter a valid email address, or a phone number with country code (for example +233 …).';
+    errors.contact = 'Enter a full email address or phone number.';
 
   if (values.message.length > LIMITS.maxMessage) errors.message = `Keep the message under ${LIMITS.maxMessage} characters.`;
 
@@ -114,13 +114,19 @@ export type EnquirySummary = {
   nights: number;
   adults: number;
   children: number;
-  /** Room name, or null for no preference. */
+  /** Room, option and nightly rate as offered ("Standard, with A.C. (GH₵ 250 per night)"), or null for no preference. */
   room: string | null;
   name: string;
   contact: string;
   contactKind: 'email' | 'phone';
   message: string;
 };
+
+function roomText(value: string): string | null {
+  const choice = roomChoices.find((c) => c.value === value);
+  if (!choice) return null;
+  return choice.rate ? `${choice.label} (${choice.rate} per night)` : choice.label;
+}
 
 export function toSummary(values: EnquiryValues): EnquirySummary {
   return {
@@ -129,7 +135,7 @@ export function toSummary(values: EnquiryValues): EnquirySummary {
     nights: nightsBetween(values.checkIn, values.checkOut),
     adults: Number(values.adults.trim()),
     children: values.children.trim() === '' ? 0 : Number(values.children.trim()),
-    room: rooms.find((r) => r.id === values.room)?.name ?? null,
+    room: roomText(values.room),
     name: values.name.trim().replace(/\s+/g, ' '),
     contact: values.contact.trim(),
     contactKind: contactKind(values.contact) ?? 'email',

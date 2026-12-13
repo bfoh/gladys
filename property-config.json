@@ -20,7 +20,18 @@
       "bed": null,
       "summary": null,
       "guests": null,
-      "rateGHS": null,
+      "rates": [
+        {
+          "id": "no-ac",
+          "label": "Without A.C.",
+          "ghs": 200
+        },
+        {
+          "id": "ac",
+          "label": "With A.C.",
+          "ghs": 250
+        }
+      ],
       "still": "interior-standard",
       "concept": true
     },
@@ -30,19 +41,52 @@
       "bed": null,
       "summary": null,
       "guests": null,
-      "rateGHS": null,
+      "rates": [
+        {
+          "id": "breakfast",
+          "label": "With breakfast",
+          "ghs": 450
+        }
+      ],
       "still": "interior-executive",
       "concept": true
     },
     {
       "id": "family-twin",
-      "name": "Family Twin",
+      "name": "Twin/Family Room",
       "bed": null,
       "summary": null,
       "guests": null,
-      "rateGHS": null,
+      "rates": [
+        {
+          "id": "ac-breakfast",
+          "label": "With A.C. and breakfast",
+          "ghs": 400
+        }
+      ],
       "still": "interior-family-twin",
       "concept": true
+    },
+    {
+      "id": "deluxe",
+      "name": "Deluxe",
+      "bed": null,
+      "summary": null,
+      "guests": null,
+      "rates": [
+        {
+          "id": "no-ac-breakfast",
+          "label": "Without A.C., with breakfast",
+          "ghs": 300
+        },
+        {
+          "id": "ac-breakfast",
+          "label": "With A.C. and breakfast",
+          "ghs": 350
+        }
+      ],
+      "still": null,
+      "concept": false
     }
   ],
   "renderingsApproved": null,

@@ -41,12 +41,12 @@
   color: var(--gold);
 }
 
-/* A line of display type behind a mask. */
+/* A line of display type behind a mask, deep enough for the tails of p, g and y. Lines wait 140% down, clear of it. */
 .rise {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.12em;
-  margin-bottom: -0.12em;
+  padding-bottom: 0.3em;
+  margin-bottom: -0.3em;
 }
 
 .rise > span {
@@ -91,7 +91,7 @@
 }
 
 [data-reveal='armed'] .rise > span {
-  transform: translateY(110%);
+  transform: translateY(140%);
 }
 
 [data-reveal='armed'] .eyebrow {
@@ -170,7 +170,7 @@ html[data-seal='on'] .seal:not([data-js]) {
  * The logo draws itself (all CSS, from the first paint, so it needs no script to start).
  * Lead: a pen draws the G's curl, then runs on into the crossbar. Support: DE rises, then
  * GLADYS rises through its band as a wave. Decoration: MEMORIAL LODGE opens from the centre.
- * Each step starts before the last one settles, so it reads as one gesture; done by 2.35s.
+ * Each step starts before the last one settles, so it reads as one gesture; done by 1.65s.
  */
 .seal__logo {
   display: block;
@@ -197,12 +197,12 @@ html[data-seal='on'] .seal:not([data-js]) {
   stroke: #fff;
   stroke-width: 160;
   stroke-dasharray: 1 1;
-  animation: seal-pen 1.1s var(--ease-mask) 0.1s both;
+  animation: seal-pen 0.8s var(--ease-mask) 0.05s both;
 }
 
 .seal__pen--bar {
-  animation-duration: 0.55s;
-  animation-delay: 0.85s;
+  animation-duration: 0.4s;
+  animation-delay: 0.58s;
 }
 
 @keyframes seal-pen {
@@ -216,7 +216,7 @@ html[data-seal='on'] .seal:not([data-js]) {
 
 .seal__de {
   transform-box: fill-box;
-  animation: seal-up 0.7s var(--ease-expo) 1.05s both;
+  animation: seal-up 0.6s var(--ease-expo) 0.68s both;
 }
 
 @keyframes seal-up {
@@ -228,8 +228,8 @@ html[data-seal='on'] .seal:not([data-js]) {
 
 .seal__w {
   transform-box: fill-box;
-  animation: seal-rise 0.9s var(--ease-expo) both;
-  animation-delay: calc(1.15s + var(--d, 0ms));
+  animation: seal-rise 0.75s var(--ease-expo) both;
+  animation-delay: calc(0.74s + var(--d, 0ms));
 }
 
 @keyframes seal-rise {
@@ -242,7 +242,7 @@ html[data-seal='on'] .seal:not([data-js]) {
   fill: #fff;
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: seal-wipe 0.8s var(--ease-mask) 1.55s both;
+  animation: seal-wipe 0.6s var(--ease-mask) 1.02s both;
 }
 
 @keyframes seal-wipe {
@@ -552,13 +552,13 @@ html[data-seal='on']:not([data-arrival]) .descent__post > span {
 }
 
 html[data-arrival] .descent__letter > span {
-  animation: letter-rise 1.5s var(--ease-expo) both;
-  animation-delay: calc(0.12s + var(--d, 0ms));
+  animation: letter-rise 1.2s var(--ease-expo) both;
+  animation-delay: calc(0.04s + var(--d, 0ms));
 }
 
 html[data-arrival] .descent__pre > span,
 html[data-arrival] .descent__post > span {
-  animation: fade-in 1.2s ease 0.6s both;
+  animation: fade-in 0.8s ease 0.35s both;
 }
 
 .descent__rest {
@@ -770,59 +770,11 @@ html[data-arrival] .descent__post > span {
 }
 
 .angles[data-mode='cinema'] .ring {
-  --size: min(56vw, 820px);
   position: absolute;
   z-index: 2;
-  left: 50%;
-  bottom: -21vh;
+  inset: 0;
   display: block;
-  width: var(--size);
-  height: var(--size);
-  margin-left: calc(var(--size) / -2);
-  perspective: 1300px;
   pointer-events: none;
-}
-
-.ring__tilt {
-  width: 100%;
-  height: 100%;
-  transform: rotateX(73deg);
-  transform-style: preserve-3d;
-}
-
-.ring__dial {
-  width: 100%;
-  height: 100%;
-}
-
-.ring svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: var(--gold);
-  filter: drop-shadow(0 0 3px rgba(var(--scrim), 0.85));
-}
-
-.ring circle {
-  stroke-width: 2.6;
-}
-
-.ring__inner {
-  stroke-opacity: 0.6;
-  stroke-width: 1.6;
-  stroke-dasharray: 3 8;
-}
-
-.ring__tick {
-  stroke-width: 2.2;
-  stroke-opacity: 0.85;
-}
-
-.ring__tick--major {
-  stroke-width: 5;
-  stroke-opacity: 1;
 }
 
 .ring__readout {
@@ -891,10 +843,6 @@ html[data-arrival] .descent__post > span {
   right: var(--page-gutter);
   display: block;
   pointer-events: none;
-}
-
-.angles[data-phone-film] .ring__tilt {
-  display: none;
 }
 
 .angles[data-phone-film] .ring__readout {
@@ -1010,20 +958,13 @@ html[data-arrival] .descent__post > span {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
-  background: var(--rule);
+  background: var(--rule) center / cover no-repeat;
 }
 
 .strip__plate figcaption {
   margin-top: 10px;
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-.strip__plate figcaption span {
-  margin-right: 6px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  color: var(--gold);
 }
 
 /* Desktop: the plates line the inside of a cylinder that turns with the scroll. */
@@ -1033,7 +974,7 @@ html[data-arrival] .descent__post > span {
 
 .strip[data-mode='cinema'] .strip__viewport {
   position: relative;
-  height: calc(26vw * 9 / 16 + 48px);
+  height: calc(32vw * 9 / 16 + 48px);
   padding: 0;
   overflow: visible;
   perspective: 1400px;
@@ -1052,16 +993,16 @@ html[data-arrival] .descent__post > span {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transform: translateZ(70vw);
+  transform: translateZ(86vw);
 }
 
 .strip[data-mode='cinema'] .strip__plate {
   position: absolute;
   top: 0;
   left: 50%;
-  width: 26vw;
-  margin-left: -13vw;
-  transform: rotateY(calc(var(--i) * var(--step) * -1)) translateZ(-70vw);
+  width: 32vw;
+  margin-left: -16vw;
+  transform: rotateY(calc(var(--i) * var(--step) * -1)) translateZ(-86vw);
   backface-visibility: hidden;
 }
 
@@ -1113,8 +1054,8 @@ html[data-arrival] .descent__post > span {
 
 /*
  * Held (data-held, set once it is running, on screens tall enough): the section holds on
- * screen while the page scroll carries the views sideways: on phones the row (220vh), on
- * desktop the cylinder (280vh). Transforms are set by script. On phones the row is clipped
+ * screen while the page scroll carries the views sideways: on phones the row (130vh), on
+ * desktop the cylinder (130vh). Transforms are set by script. On phones the row is clipped
  * sideways only, so a swinging edge can rise past it.
  */
 .strip__progress {
@@ -1122,13 +1063,13 @@ html[data-arrival] .descent__post > span {
 }
 
 .strip[data-held] {
-  height: calc(100svh + var(--strip-run, 220vh));
+  height: calc(100svh + var(--strip-run, 130vh));
   padding: 0;
   overflow: clip;
 }
 
 .strip[data-mode='cinema'][data-held] {
-  --strip-run: 280vh;
+  --strip-run: 130vh;
 }
 
 .strip[data-held] .strip__stage {
@@ -1161,7 +1102,7 @@ html[data-arrival] .descent__post > span {
 }
 
 .strip[data-mode='cinema'][data-held] .strip__progress {
-  width: 26vw;
+  width: 32vw;
   margin-top: 28px;
 }
 
@@ -1169,7 +1110,7 @@ html[data-arrival] .descent__post > span {
   display: block;
   height: 100%;
   background: var(--gold);
-  transform: scaleX(0.125);
+  transform: scaleX(0.2);
   transform-origin: 0 50%;
 }
 
@@ -1444,8 +1385,8 @@ html[data-arrival] .descent__post > span {
   min-height: 36px;
   padding: 0 12px;
   border: 0;
-  background: rgba(var(--scrim), 0.74);
-  color: rgba(245, 239, 230, 0.84);
+  background: rgba(var(--scrim), 0.82);
+  color: rgba(245, 239, 230, 0.92);
   font-family: var(--font-body);
   font-size: 0.6875rem;
   font-weight: 700;
@@ -1524,26 +1465,41 @@ html[data-arrival] .descent__post > span {
 }
 
 .room__facts {
-  display: flex;
-  gap: 36px;
+  display: grid;
+  gap: 8px;
   margin: 22px 0 0;
   padding-top: 16px;
   border-top: 1px solid var(--gold);
 }
 
+/* One line per rate: what it includes on the left, the price on the right. */
+.room__facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+
 .room__facts dt {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(245, 239, 230, 0.7);
+  font-size: 0.9375rem;
+  color: rgba(245, 239, 230, 0.84);
 }
 
 .room__facts dd {
-  margin: 6px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2vw, 2rem);
-  line-height: 1.1;
+  margin: 0;
+  /* Prices are set in the text face: the display face's hairlines vanish at this size, and a 4 reads as a 1. */
+  font-size: 1.1875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.room__per {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: rgba(245, 239, 230, 0.7);
 }
 
 .room__cta {
@@ -1551,16 +1507,9 @@ html[data-arrival] .descent__post > span {
 }
 
 .btn--gold {
-  background: transparent;
+  background-color: transparent;
   border-color: var(--gold);
   color: var(--ivory);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .btn--gold:hover {
-    background: var(--gold);
-    color: var(--wine-deep);
-  }
 }
 
 /*
@@ -1623,7 +1572,6 @@ html[data-arrival] .descent__post > span {
   left: var(--page-gutter);
   z-index: 2;
 }
-
 
 /* The held stage is exactly the screen, however short (a phone on its side is about 340px tall). */
 .interior[data-mode='pass'] .chapter__stage {
@@ -1779,10 +1727,6 @@ html[data-arrival] .descent__post > span {
     padding-top: 10px;
   }
 
-  .interior[data-mode='pass'] .room__facts dd {
-    font-size: 1.25rem;
-  }
-
   .interior[data-mode='pass'] .room__cta {
     margin-top: 12px;
   }
@@ -1812,10 +1756,6 @@ html[data-arrival] .descent__post > span {
   .interior[data-mode='pass'] .room__facts {
     margin-top: 8px;
     padding-top: 8px;
-  }
-
-  .interior[data-mode='pass'] .room__facts dd {
-    font-size: 1.125rem;
   }
 
   .interior[data-mode='pass'] .room__cta {
@@ -1860,7 +1800,7 @@ html[data-arrival] .descent__post > span {
 
 /* 01 · Rail: the stops still to come stay readable against cloud. */
 .descent__stop {
-  opacity: 0.62;
+  opacity: 0.82;
   text-shadow:
     0 1px 2px rgba(0, 0, 0, 0.55),
     0 1px 14px rgba(var(--scrim), 0.8);
@@ -1885,7 +1825,7 @@ html[data-arrival] .descent__post > span {
 }
 
 .descent[data-mode='cinema'] .descent__rest .btn--primary {
-  background: var(--ivory);
+  background-color: var(--ivory);
   border-color: var(--ivory);
   color: var(--wine-deep);
 }
@@ -1978,11 +1918,6 @@ html[data-arrival] .descent__post > span {
     padding: 0 10px;
     font-size: 0.625rem;
   }
-}
-
-/* A room with no rate yet shows the one line, without a label over it. */
-.room__rate--open {
-  margin-top: 0;
 }
 
 /* 07 · The loop's pause control: a small round button, not a labelled box over the picture. */
@@ -2085,7 +2020,7 @@ html[data-arrival] .descent__post > span {
 
 /* 01 · The enquiry button is cream on every screen: wine on a dark wash disappears. */
 .descent__rest .btn--primary {
-  background: var(--ivory);
+  background-color: var(--ivory);
   border-color: var(--ivory);
   color: var(--wine-deep);
 }
@@ -2095,5 +2030,142 @@ html[data-arrival] .descent__post > span {
   top: auto;
   bottom: clamp(28px, 7vh, 80px);
   translate: none;
-  width: 196px;
+  width: 236px;
+}
+
+.interior__stop {
+  white-space: nowrap;
+}
+
+.room-slash {
+  margin: 0 0.06em;
+  font-family: var(--font-body);
+  font-size: 0.86em;
+  font-weight: 300;
+}
+
+/* ---------- Rooms and rates: the price list after the tour ---------- */
+
+.rates {
+  background: var(--wine-deep);
+  color: var(--ivory);
+  scroll-margin-top: var(--header-h-compact);
+}
+
+.rates__inner {
+  display: grid;
+  gap: clamp(32px, 5vw, 72px);
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter)); /* the text starts where every section's does */
+  margin: 0 auto;
+  padding: var(--section-space) var(--page-gutter);
+}
+
+.rates__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 4.6vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.rates__note {
+  margin-top: 18px;
+  color: rgba(245, 239, 230, 0.84);
+}
+
+.rates__room {
+  display: grid;
+  gap: 6px;
+  padding: 22px 0;
+  border-top: 1px solid rgba(185, 154, 102, 0.5);
+}
+
+.rates__room:last-child {
+  border-bottom: 1px solid rgba(185, 154, 102, 0.5);
+}
+
+.rates__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 2.2vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.rates__options {
+  display: grid;
+  gap: 6px;
+}
+
+.rates__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 clamp(16px, 2.4vw, 36px);
+}
+
+.rates__label {
+  line-height: 1.35;
+  color: rgba(245, 239, 230, 0.84);
+}
+
+.rates__price {
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.rates__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--ivory);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-decoration: none;
+  background: linear-gradient(var(--gold), var(--gold)) 50% calc(100% - 9px) / 100% 1px no-repeat;
+}
+
+.rates__aside {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  color: rgba(245, 239, 230, 0.72);
+}
+
+.rates__link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rates__link:hover {
+    animation: line-opens var(--duration-open) var(--ease-open) both;
+  }
+  .rates__option:hover .rates__label {
+    color: var(--ivory);
+  }
+}
+
+@media (max-width: 767px) {
+  .rates__link .arrow {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rates__inner {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  }
+
+  .rates__room {
+    grid-template-columns: minmax(0, 0.56fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 24px;
+  }
 }
