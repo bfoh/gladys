@@ -17,7 +17,7 @@ import {
   type EnquiryValues,
 } from '@/lib/enquiry';
 import { contact, isPreviewOnly, property, roomChoices } from '@/lib/property';
-import { SELECT_ROOM_EVENT } from '@/lib/scene';
+import { headerOffset, SELECT_ROOM_EVENT } from '@/lib/scene';
 import { Arrow } from './Arrow';
 
 /**
@@ -65,6 +65,24 @@ function dayAfter(iso: string | undefined): string | undefined {
   const next = new Date(time + 86_400_000).toISOString().slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(next) ? next : undefined;
 }
+
+/** Focus a panel and bring its top into view below the fixed header (the browser's own focus scroll hides it there). */
+function focusPanel(panel: HTMLElement | null): void {
+  if (!panel) return;
+  panel.focus({ preventScroll: true });
+  const { top, bottom } = panel.getBoundingClientRect();
+  const clear = headerOffset() + 24;
+  if (top < clear || bottom > window.innerHeight) window.scrollBy({ top: top - clear, behavior: 'instant' });
+}
+
+/** From the error list to its field: the field is focused, with its label and message in view. */
+function focusField(fieldId: string): void {
+  const input = document.getElementById(fieldId);
+  if (!input) return;
+  input.focus({ preventScroll: true });
+  (input.closest('.field') ?? input).scrollIntoView({ block: 'center', behavior: 'instant' });
+}
+
 const canSend = !isPreviewOnly && Boolean(contact.enquiryEndpoint);
 
 async function copyText(text: string, fallbackSource: HTMLElement | null): Promise<boolean> {
@@ -126,8 +144,8 @@ export function EnquiryForm() {
   useEffect(() => {
     const target = focusTarget.current;
     focusTarget.current = null;
-    if (target === 'errors') errorSummaryRef.current?.focus();
-    else if (target === 'result') resultRef.current?.focus();
+    if (target === 'errors') focusPanel(errorSummaryRef.current);
+    else if (target === 'result') focusPanel(resultRef.current);
     else if (target === 'form') firstFieldRef.current?.focus();
   }, [phase, errors]);
 
@@ -391,7 +409,13 @@ export function EnquiryForm() {
           <ul>
             {errorList.map((name) => (
               <li key={name}>
-                <a href={`#${id(name)}`}>
+                <a
+                  href={`#${id(name)}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    focusField(id(name));
+                  }}
+                >
                   {FIELD_LABEL[name]}: {errors[name]}
                 </a>
               </li>
@@ -557,7 +581,7 @@ export function EnquiryForm() {
             aria-describedby={describedBy('contact', id('contact-hint'))}
           />
           <p className="field__hint" id={id('contact-hint')}>
-            Include the country code with a phone number.
+            For a number outside Ghana, include the country code.
           </p>
           {fieldError('contact')}
         </div>

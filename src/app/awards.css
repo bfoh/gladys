@@ -483,3 +483,63 @@ html[data-motion='off']::view-transition-new(root) {
 html:is([data-seal='on'], [data-seal='opening']):has(.seal) {
   scrollbar-gutter: stable;
 }
+
+/* ---------- Last lines, and the parts a browser draws itself ---------- */
+
+/* No word left alone on a last line. */
+p,
+dd,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--wine);
+  color: var(--ivory);
+}
+
+/* On wine, wine would not show. */
+:is(.rates, .closing, .interior, .evening, .descent, .lost) ::selection {
+  background: var(--gold);
+  color: var(--wine-deep);
+}
+
+:root {
+  accent-color: var(--wine);
+}
+
+:is(input, textarea) {
+  caret-color: var(--wine);
+}
+
+/* 05 · Tablets: the caption keeps to the wash, clear of bright cloud. */
+@media (min-width: 768px) {
+  .angles .chapter__text {
+    max-width: 23ch;
+  }
+}
+
+/* The enquiry summary on phones: narrower labels, so a date stays on one line. */
+@media (max-width: 767px) {
+  .enquiry-result {
+    padding-inline: 16px;
+  }
+  .enquiry-result__list > div {
+    grid-template-columns: 5.2em minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+/* A date breaks before "(3 nights)", never inside itself. */
+.enquiry-result__list dd {
+  text-wrap: wrap;
+}
+.enquiry-result__list .muted {
+  white-space: nowrap;
+}
+
+/* Tabbing to a field keeps its label and hint in view, clear of the header. */
+.field :is(input, select, textarea) {
+  scroll-margin-block: 120px;
+}

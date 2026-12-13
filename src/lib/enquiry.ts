@@ -101,7 +101,7 @@ export function validateEnquiry(values: EnquiryValues, today: string = todayAtPr
 
   if (!values.contact.trim()) errors.contact = 'Enter an email address or phone number.';
   else if (!contactKind(values.contact))
-    errors.contact = 'Enter a valid email address, or a phone number with country code (for example +233 …).';
+    errors.contact = 'Enter a full email address or phone number.';
 
   if (values.message.length > LIMITS.maxMessage) errors.message = `Keep the message under ${LIMITS.maxMessage} characters.`;
 

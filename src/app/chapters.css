@@ -2055,7 +2055,7 @@ html[data-arrival] .descent__post > span {
 .rates__inner {
   display: grid;
   gap: clamp(32px, 5vw, 72px);
-  max-width: var(--content-max);
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter)); /* the text starts where every section's does */
   margin: 0 auto;
   padding: var(--section-space) var(--page-gutter);
 }
