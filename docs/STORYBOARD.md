@@ -11,7 +11,7 @@ All footage was generated with **MAGI-2 (Sand AI) on Higgsfield**, 1080p, silent
 
 ---
 
-> **Where the site stands now (2026-12-13).** The tables below are the plan and its first build, kept as history. Since then: the seal's drawing takes 1.65s; "Over the Wall" was removed (it repeated the opening; client agreed); desktop holds are 290, 250, 649, 210, 180 and 130vh (Descent, Evening, Step Inside, Every Angle, Above It All, the strip), and phones 165, 170, 389, 155, 155 and 130vh. A price list follows the walk. Every Angle is titled "Round to the front." and has no ring, only the degree readout. The strip has five views, the ones the films do not show. No chapter shows a number. `README.md` has the current table and `DESIGN.md` the motion rules.
+> **Where the site stands now (2026-12-13).** The tables below are the plan and its first build, kept as history. The page is now: the seal (1.65s), Descent (290vh), Evening (250vh), Step Inside (649vh), the price list, the drawn gate, the map, the enquiry and the closing. "Over the Wall", "Every Angle", "Above It All", the curved strip and the lamp clip were removed with the client's agreement: they showed the outside again after the rooms. Phones hold 165, 170 and 389vh. No chapter shows a number. `README.md` has the current table and `DESIGN.md` the motion rules.
 
 ## Chapters
 
@@ -116,15 +116,11 @@ Made by `scripts/prepare-web-media.sh`, which supersedes `scripts/process-footag
 - `m`: phones, 960 wide, 6fps. `hero-vertical` exists only as `m`, at 720 wide and 12fps.
 - `drone-ascent` is stored reversed, so frame 0001 is the high aerial.
 
-All sets together are about 48 MB for desktop and 17 MB for phones. The site loads frames only near the scroll position and keeps a bounded cache. `media-manifest.json` lists the size of every set.
-
-### Loop — `public/media/loops/`
-
-`lamp-macro.mp4`, a ping-pong loop for chapter 05, with its WebP poster.
+All sets together are about 35 MB for desktop and 10 MB for phones. The site loads frames only near the scroll position and keeps a bounded cache. `media-manifest.json` lists the size of every set.
 
 ### Stills — `public/media/stills/`
 
-`aerial-low`, `aerial-mid`, `aerial-high`, `aerial-side`, `aerial-rear`, `overhead`, `orbit-34`, `orbit-front`, `orbit-front-high`, `egg-lamps`, `veranda`, `lamp`, `gate-open`, `golden-hour`, `dusk`, `night`, and one per room. They are served as WebP at 640 and 1280 wide (the night still also at 1920). Full-size JPEG frames pulled from the clips are in `media-src/stills/`.
+`night`, `night-plan`, the lobby and one per room. The stills of the removed sections are only in `media-src/stills/`. They are served as WebP at 640 and 1280 wide (the night still also at 1920). Full-size JPEG frames pulled from the clips are in `media-src/stills/`.
 
 ---
 

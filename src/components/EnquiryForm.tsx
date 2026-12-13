@@ -16,7 +16,7 @@ import {
   type EnquirySummary,
   type EnquiryValues,
 } from '@/lib/enquiry';
-import { contact, isPreviewOnly, property, roomChoices } from '@/lib/property';
+import { contact, formatPhone, isPreviewOnly, property, roomChoices } from '@/lib/property';
 import { headerOffset, SELECT_ROOM_EVENT } from '@/lib/scene';
 import { Arrow } from './Arrow';
 
@@ -126,6 +126,13 @@ export function EnquiryForm() {
 
   // Date limits depend on "now", so they are set after mount to keep server and client HTML identical.
   useEffect(() => setToday(todayAtProperty()), []);
+
+  // The button says "Copied" for a moment, then offers to copy again.
+  useEffect(() => {
+    if (copyState !== 'copied') return;
+    const timer = window.setTimeout(() => setCopyState('idle'), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyState]);
 
   // "Enquire" on a room card or in the price list pre-selects that room (or rate) here.
   const [picked, setPicked] = useState(0);
@@ -281,8 +288,9 @@ export function EnquiryForm() {
       explanation = `${sendError} Your details are below — nothing has been lost.`;
     } else if (isPreviewOnly) {
       heading = 'Preview — no enquiry has been sent';
-      explanation =
-        'This site is not yet connected to the lodge, so your details have not gone anywhere. You can copy the summary to keep or share it yourself.';
+      explanation = contact.phone
+        ? 'This form does not reach the lodge yet, so your details have not gone anywhere. To ask about these dates, call the lodge. You can copy the summary to have it at hand.'
+        : 'This site is not yet connected to the lodge, so your details have not gone anywhere. You can copy the summary to keep or share it yourself.';
     } else {
       heading = 'Not sent yet';
       explanation = 'Check the summary, then choose how to send it. Nothing is sent until you send it in that app.';
@@ -362,12 +370,21 @@ export function EnquiryForm() {
               Open an email with this message
             </a>
           ) : null}
+          {!sent && !drafts && contact.phone ? (
+            <a className="btn btn--primary" href={`tel:${contact.phone}`}>
+              Call {formatPhone(contact.phone)}
+              <Arrow />
+            </a>
+          ) : null}
           <button
             type="button"
             className="btn btn--outline"
             onClick={async () => setCopyState((await copyText(text, summaryTextRef.current)) ? 'copied' : 'failed')}
           >
-            Copy summary
+            <span className="copy-label" data-copied={copyState === 'copied' ? '' : undefined}>
+              <span>Copy summary</span>
+              <span aria-hidden="true">Copied</span>
+            </span>
           </button>
           {!sent ? (
             <button
@@ -382,7 +399,7 @@ export function EnquiryForm() {
             </button>
           ) : null}
         </div>
-        <p className="enquiry-result__copy" role="status" aria-live="polite">
+        <p className={copyState === 'failed' ? 'enquiry-result__copy' : 'visually-hidden'} role="status" aria-live="polite">
           {copyState === 'copied' ? 'Summary copied.' : ''}
           {copyState === 'failed' ? 'Copying was blocked by the browser. Select the details above and copy them manually.' : ''}
         </p>

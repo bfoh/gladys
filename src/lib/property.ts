@@ -44,15 +44,22 @@ export type PropertyConfig = {
   timezone: string;
   mode: 'preview' | 'live';
   city: string | null;
+  region: string | null;
+  /** Street and landmark, in the owner's words. */
   address: string | null;
+  /** GhanaPost GPS address, from the plate on the lodge's wall. */
+  digitalAddress: string | null;
   coordinates: { latitude: number; longitude: number } | null;
-  phoneE164: string | null;
+  /** Numbers to call, the main one first. Remove one here and it goes from the whole site. */
+  phonesE164: string[];
   whatsAppE164: string | null;
   email: string | null;
   bookingUrl: string | null;
   enquiryEndpoint: string | null;
   canonicalOrigin: string | null;
+  /** The lodge's own Google Maps listing, and directions to it. */
   mapUrl: string | null;
+  directionsUrl: string | null;
   rooms: Room[];
   /** Who approved the AI aerial and evening views as a fair picture of the property, and when. */
   renderingsApproved: string | null;
@@ -85,13 +92,18 @@ function httpUrl(value: string | null): string | null {
 }
 
 /** Contact routes that are safe to render. Malformed values are treated as missing. */
+const phones = (property.phonesE164 ?? []).map((v) => v.trim()).filter((v) => E164.test(v));
+
 export const contact = {
-  phone: clean(property.phoneE164) && E164.test(property.phoneE164!.trim()) ? property.phoneE164!.trim() : null,
+  phones,
+  /** The number to show where there is room for one. */
+  phone: phones[0] ?? null,
   whatsApp:
     clean(property.whatsAppE164) && E164.test(property.whatsAppE164!.trim()) ? property.whatsAppE164!.trim() : null,
   email: clean(property.email) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(property.email!.trim()) ? property.email!.trim() : null,
   bookingUrl: httpUrl(property.bookingUrl),
   mapUrl: httpUrl(property.mapUrl),
+  directionsUrl: httpUrl(property.directionsUrl),
   /** Same-origin path ("/api/enquiry") or absolute https URL. */
   enquiryEndpoint: (() => {
     const v = clean(property.enquiryEndpoint);
@@ -100,8 +112,18 @@ export const contact = {
     return httpUrl(v);
   })(),
   city: clean(property.city),
+  region: clean(property.region),
   address: clean(property.address),
+  digitalAddress: clean(property.digitalAddress),
 };
+
+/** "+233205046301" as "+233 20 504 6301". Other countries' numbers are left as they are. */
+export function formatPhone(e164: string): string {
+  return e164.replace(/^\+233(\d{2})(\d{3})(\d{4})$/, '+233 $1 $2 $3');
+}
+
+/** "Mamponteng, Ghana", or the country alone until the town is known. */
+export const placeName = [contact.city, property.country].filter(Boolean).join(', ');
 
 export const canonicalOrigin: string | null = (() => {
   const v = httpUrl(property.canonicalOrigin);

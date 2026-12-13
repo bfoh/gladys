@@ -76,7 +76,7 @@
   transition-delay: var(--reveal-at, 0ms);
 }
 
-[data-reveal='in'] :is(.chapter__text, .gold__text, .strip__note, .descent__intro) {
+[data-reveal='in'] :is(.chapter__text, .descent__intro) {
   transition:
     opacity 900ms var(--ease-expo),
     transform 900ms var(--ease-expo);
@@ -98,7 +98,7 @@
   opacity: 0;
 }
 
-[data-reveal='armed'] :is(.chapter__text, .gold__text, .strip__note, .descent__intro) {
+[data-reveal='armed'] :is(.chapter__text, .descent__intro) {
   opacity: 0;
   transform: translateY(12px);
 }
@@ -380,6 +380,17 @@ html[data-seal='on'] .seal:not([data-js]) {
   max-height: none;
 }
 
+/* Covered: one more screen of hold, over which the next section slides up. Everything after it lies on top. */
+.chapter[data-mode='cinema'][data-covered] {
+  height: calc(200vh + var(--len));
+  margin-bottom: -100vh;
+}
+
+.chapter[data-mode='cinema'][data-covered] ~ section {
+  position: relative;
+  z-index: 1;
+}
+
 /* Phones: only the opening sticks. */
 .chapter[data-mode='pass'][data-pinned] {
   height: calc(100svh + var(--pass-len));
@@ -416,15 +427,6 @@ html[data-seal='on'] .seal:not([data-js]) {
 
 .chapter__scrim--top {
   background: linear-gradient(180deg, rgba(var(--scrim), 0.72) 0%, rgba(var(--scrim), 0.2) 34%, rgba(var(--scrim), 0) 52%);
-}
-
-.chapter__hairline {
-  position: absolute;
-  inset: 9%;
-  z-index: 2;
-  border: 1px solid var(--gold);
-  opacity: 0;
-  pointer-events: none;
 }
 
 .chapter__copy {
@@ -757,426 +759,13 @@ html[data-arrival] .descent__post > span {
   }
 }
 
-/* ---------- 05 · Every angle ---------- */
-
-.angles__copy {
-  top: calc(var(--header-h) + 5vh);
-  bottom: auto;
-}
-
-.ring,
-.plates {
-  display: none;
-}
-
-.angles[data-mode='cinema'] .ring {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  display: block;
-  pointer-events: none;
-}
-
-.ring__readout {
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  display: grid;
-  gap: 2px;
-  margin: -24px 0 0 18px;
-  white-space: nowrap;
-}
-
-.ring__deg {
-  font-family: var(--font-display);
-  font-size: clamp(1.75rem, 2.4vw, 2.5rem);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  color: var(--ivory);
-}
-
-.ring__label {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
-.angles[data-mode='cinema'] .plates {
-  position: absolute;
-  z-index: 3;
-  right: var(--page-gutter);
-  top: calc(var(--header-h-compact) + 4vh);
-  display: grid;
-  gap: 14px;
-  width: clamp(170px, 13.5vw, 240px);
-}
-
-.plate {
-  padding: 6px 6px 10px;
-  background: var(--ivory);
-  box-shadow: 0 18px 40px rgba(20, 8, 12, 0.35);
-}
-
-.plate img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
-.plate span {
-  display: block;
-  margin-top: 8px;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--wine);
-}
-
-/* Phones: the dial stays on desktop; its readout counts the orbit in the top corner. */
-.angles[data-phone-film] .ring {
-  position: absolute;
-  z-index: 2;
-  top: calc(var(--header-h) + 18px);
-  right: var(--page-gutter);
-  display: block;
-  pointer-events: none;
-}
-
-.angles[data-phone-film] .ring__readout {
-  position: static;
-  margin: 0;
-  justify-items: end;
-  text-shadow: 0 1px 12px rgba(var(--scrim), 0.7);
-}
-
-/* ---------- 06 · Above it all ---------- */
-
-.trace,
-.above__plan {
-  display: none;
-}
-
-.above[data-mode='cinema'] .trace {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.trace__line {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-}
-
-.trace__node {
-  fill: var(--wine-deep);
-  stroke: var(--gold);
-  stroke-width: 3;
-}
-
-.above[data-mode='cinema'] .above__plan {
-  position: absolute;
-  z-index: 2;
-  right: var(--page-gutter);
-  bottom: clamp(28px, 6vh, 72px);
-  display: grid;
-  gap: 6px;
-  max-width: 26ch;
-  padding: 16px 18px;
-  background: rgba(var(--scrim), 0.82);
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-
 /* ---------- Every view (curved strip) ---------- */
-
-.strip {
-  overflow: hidden;
-  padding: var(--section-space) 0;
-  background: var(--ivory);
-  color: var(--ink);
-}
-
-.strip__head {
-  display: grid;
-  gap: 16px;
-  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
-  margin: 0 auto;
-  padding: 0 var(--page-gutter);
-}
-
-.strip__title {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.75rem, 6vw, 6.5rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--wine);
-}
-
-.strip__note {
-  max-width: 48ch;
-  font-size: 0.9375rem;
-  color: var(--ink-soft);
-}
-
-.strip__hint {
-  display: none;
-}
-
-.strip__viewport {
-  margin-top: clamp(32px, 5vw, 72px);
-  padding: 0 var(--page-gutter) 14px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--page-gutter);
-  scrollbar-width: thin;
-}
-
-.strip__ring {
-  display: flex;
-  gap: 14px;
-  width: max-content;
-}
-
-.strip__plate {
-  width: min(78vw, 440px);
-  scroll-snap-align: start;
-}
-
-.strip__plate img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  background: var(--rule) center / cover no-repeat;
-}
-
-.strip__plate figcaption {
-  margin-top: 10px;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-/* Desktop: the plates line the inside of a cylinder that turns with the scroll. */
-.strip[data-mode='cinema'] .strip__hint {
-  display: inline;
-}
-
-.strip[data-mode='cinema'] .strip__viewport {
-  position: relative;
-  height: calc(32vw * 9 / 16 + 48px);
-  padding: 0;
-  overflow: visible;
-  perspective: 1400px;
-  scroll-snap-type: none;
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-}
-
-.strip[data-mode='cinema'] .strip__viewport[data-dragging] {
-  cursor: grabbing;
-}
-
-.strip[data-mode='cinema'] .strip__ring {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transform: translateZ(86vw);
-}
-
-.strip[data-mode='cinema'] .strip__plate {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 32vw;
-  margin-left: -16vw;
-  transform: rotateY(calc(var(--i) * var(--step) * -1)) translateZ(-86vw);
-  backface-visibility: hidden;
-}
-
-/*
- * Phones and touch tablets with motion: the same cylinder, turned by the visitor's own swipe.
- * The current plate snaps to the centre with its neighbours peeking either side. Away from
- * the centre each plate swings on its inner edge so its outer edge comes toward you, as on
- * the inside of a curve. The row arrives once, from the right, after the heading's wave.
- */
-.strip[data-mode='pass'] .strip__hint {
-  display: inline;
-}
-
-.strip[data-mode='pass'] .strip__viewport {
-  /* Room above for a plate's near edge as it swings; no stray vertical scrollbar. */
-  margin-top: 8px;
-  padding: 24px calc((100% - min(70vw, 400px)) / 2) 14px;
-  overflow-y: hidden;
-  scroll-padding-inline: 0;
-}
-
-.strip[data-mode='pass'] .strip__plate {
-  width: min(70vw, 400px);
-  scroll-snap-align: center;
-}
-
-.strip[data-mode='pass'] [data-reveal='armed'] .strip__viewport {
-  opacity: 0;
-  transform: translateX(32px);
-}
-
-.strip[data-mode='pass'] [data-reveal='in'] .strip__viewport {
-  transition:
-    opacity 900ms var(--ease-expo),
-    transform 900ms var(--ease-expo);
-  transition-delay: 220ms;
-}
-
-@supports (animation-timeline: view()) {
-  .strip[data-mode='pass'] .strip__plate {
-    view-timeline: --plate inline;
-  }
-
-  .strip[data-mode='pass'] .strip__plate figure {
-    animation: strip-curve linear both;
-    animation-timeline: --plate;
-  }
-}
-
-/*
- * Held (data-held, set once it is running, on screens tall enough): the section holds on
- * screen while the page scroll carries the views sideways: on phones the row (130vh), on
- * desktop the cylinder (130vh). Transforms are set by script. On phones the row is clipped
- * sideways only, so a swinging edge can rise past it.
- */
-.strip__progress {
-  display: none;
-}
-
-.strip[data-held] {
-  height: calc(100svh + var(--strip-run, 130vh));
-  padding: 0;
-  overflow: clip;
-}
-
-.strip[data-mode='cinema'][data-held] {
-  --strip-run: 130vh;
-}
-
-.strip[data-held] .strip__stage {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100svh;
-  padding-top: var(--header-h-compact);
-}
-
-.strip[data-mode='pass'][data-held] .strip__viewport {
-  position: relative;
-  overflow-x: clip;
-  overflow-y: visible;
-  scroll-snap-type: none;
-}
-
-.strip[data-mode='pass'][data-held] .strip__plate figure {
-  animation: none;
-}
-
-.strip[data-held] .strip__progress {
-  display: block;
-  width: min(70vw, 400px);
-  height: 1px;
-  margin: 18px auto 0;
-  background: var(--rule);
-}
-
-.strip[data-mode='cinema'][data-held] .strip__progress {
-  width: 32vw;
-  margin-top: 28px;
-}
-
-.strip[data-held] .strip__progress span {
-  display: block;
-  height: 100%;
-  background: var(--gold);
-  transform: scaleX(0.2);
-  transform-origin: 0 50%;
-}
 
 /*
  * 0% entering at the right edge, 50% centred, 100% leaving at the left. The pivot moves with
  * it (left edge, centre, right edge), so the edge nearest the centre stays put.
  */
-@keyframes strip-curve {
-  0% {
-    transform-origin: 0% 50%;
-    transform: perspective(800px) rotateY(-30deg);
-    opacity: 0.7;
-  }
-  50% {
-    transform-origin: 50% 50%;
-    transform: perspective(800px) rotateY(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform-origin: 100% 50%;
-    transform: perspective(800px) rotateY(30deg);
-    opacity: 0.7;
-  }
-}
 
-/* ---------- 07 · Crafted in gold ---------- */
-
-.gold {
-  padding: 0 var(--page-gutter) var(--section-space);
-  background: var(--ivory);
-}
-
-.gold__grid {
-  display: grid;
-  gap: clamp(28px, 4vw, 72px);
-  align-items: center;
-  max-width: var(--content-max);
-  margin: 0 auto;
-}
-
-.gold__film {
-  aspect-ratio: 16 / 9;
-}
-
-.gold__title {
-  margin-top: 14px;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(3rem, 7vw, 7.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.022em;
-  color: var(--wine);
-}
-
-.gold__text {
-  margin-top: clamp(18px, 2vw, 28px);
-  max-width: 30ch;
-  font-size: clamp(1.125rem, 1.4vw, 1.3125rem);
-  line-height: 1.5;
-}
-
-@media (min-width: 1024px) {
-  .gold__grid {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-}
 
 /* ---------- 02 · Evening ---------- */
 
@@ -1219,7 +808,8 @@ html[data-arrival] .descent__post > span {
   max-width: 34ch;
 }
 
-.evening__gate {
+.evening__gate,
+.evening__fall {
   display: none;
 }
 
@@ -1273,7 +863,7 @@ html[data-arrival] .descent__post > span {
     top: calc(var(--header-h-compact) + 5vh);
     bottom: 6vh;
     left: var(--page-gutter);
-    width: 58vw;
+    width: 64vw;
     height: auto;
   }
   .evening__a,
@@ -1282,7 +872,7 @@ html[data-arrival] .descent__post > span {
     position: absolute;
     z-index: 2;
     right: var(--page-gutter);
-    width: calc(100% - 58vw - 3 * var(--page-gutter));
+    width: calc(100% - 64vw - 2.5 * var(--page-gutter));
   }
   .evening__a,
   .evening[data-mode='cinema'] .evening__gate {
@@ -1291,12 +881,46 @@ html[data-arrival] .descent__post > span {
   .evening__b {
     bottom: 6vh;
   }
+  /* Day going down: a gold line from one phrase to the other, a small sun at its end. */
+  .evening[data-mode='cinema'] .evening__fall {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: calc(var(--header-h-compact) + 5vh + 2 * var(--evening-line) + 28px);
+    bottom: calc(6vh + 2 * var(--evening-line) + 34px);
+    left: calc(64vw + 1.5 * var(--page-gutter) + 5px);
+    width: 1px;
+  }
+  .evening__fall span {
+    position: absolute;
+    inset: 0;
+  }
+  .evening__fall-line {
+    background: var(--gold);
+    transform-origin: top;
+  }
+  .evening__fall-sun::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: -5px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
   .evening[data-mode='cinema'] .evening__gate {
     display: block;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 3.4vw, 3.75rem);
-    line-height: 1.05;
+    font-size: var(--evening-line);
+    line-height: 1;
     color: var(--wine);
+  }
+  .evening {
+    --evening-line: clamp(2.5rem, 4.1vw, 5.25rem);
+  }
+  .evening__line {
+    font-size: var(--evening-line);
   }
   .evening[data-mode='cinema'] .evening__a .evening__line {
     color: var(--wine);
@@ -1398,18 +1022,12 @@ html[data-arrival] .descent__post > span {
 
 .interior__stop::after {
   content: '';
-  width: 14px;
   height: 1px;
   background: var(--gold);
-  transition: width 300ms var(--ease-out);
 }
 
 .interior__stop[aria-current] {
   color: var(--ivory);
-}
-
-.interior__stop[aria-current]::after {
-  width: 34px;
 }
 
 .interior__skip {
@@ -1779,16 +1397,6 @@ html[data-arrival] .descent__post > span {
   .chapter__copy {
     bottom: 28px;
   }
-  .angles__copy {
-    top: auto;
-    bottom: 28px;
-  }
-}
-
-@media (max-width: 767px) {
-  .angles .chapter__scrim--top {
-    background: linear-gradient(0deg, rgba(var(--scrim), 0.74) 0%, rgba(var(--scrim), 0) 52%);
-  }
 }
 
 /* ---------- Polish pass, 2026-12-06 (from the design review) ---------- */
@@ -1920,28 +1528,6 @@ html[data-arrival] .descent__post > span {
   }
 }
 
-/* 07 · The loop's pause control: a small round button, not a labelled box over the picture. */
-.gold .film__control {
-  width: 36px;
-  height: 36px;
-  min-height: 0;
-  padding: 0;
-  justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  color: var(--ivory);
-}
-
-.gold .film__control span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 /* ---------- Polish pass, round two ---------- */
 
 /* 01 · Desktop: a deeper, shorter wash, so the sky on the right keeps its blue. */
@@ -1986,23 +1572,6 @@ html[data-arrival] .descent__post > span {
     padding: 0 var(--page-gutter);
     border-top: 0;
     background: none;
-  }
-}
-
-/* 07 · The pause button reads against the grey post. */
-.gold .film__control {
-  border: 1px solid rgba(245, 239, 230, 0.85);
-}
-
-/* 07 · Phones: a taller crop, so the lamp reads as a close-up. */
-@media (max-width: 767px) {
-  .gold__film {
-    aspect-ratio: 4 / 3;
-  }
-
-  /* Keep the lamp in the middle of the crop. */
-  .gold__film :is(.film__poster, .film__video) {
-    object-position: 50% 42%;
   }
 }
 
@@ -2126,7 +1695,13 @@ html[data-arrival] .descent__post > span {
   font-size: 0.9375rem;
   font-weight: 650;
   text-decoration: none;
-  background: linear-gradient(var(--gold), var(--gold)) 50% calc(100% - 9px) / 100% 1px no-repeat;
+  --rest: color-mix(in srgb, var(--gold) 60%, transparent);
+  background:
+    linear-gradient(var(--gold), var(--gold)) 50% calc(100% - 9px) / 0% 2px no-repeat,
+    linear-gradient(var(--rest), var(--rest)) 50% calc(100% - 9px) / 100% 1px no-repeat;
+  transition:
+    background-size var(--open-t, var(--duration-ui)) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
 }
 
 .rates__aside {
@@ -2145,7 +1720,7 @@ html[data-arrival] .descent__post > span {
 
 @media (hover: hover) and (pointer: fine) {
   .rates__link:hover {
-    animation: line-opens var(--duration-open) var(--ease-open) both;
+    background-size: 100% 2px, 100% 1px;
   }
   .rates__option:hover .rates__label {
     color: var(--ivory);

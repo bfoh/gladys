@@ -1,0 +1,242 @@
+/*
+ * 05 · Find us: the real streets around the lodge, drawn in the site's colours (scripts/build-map.mjs).
+ * The pin is the exact centre of the drawing, so the sheet, its names and the lamp all hang from one
+ * point: --pin-x / --pin-y, with --sheet the drawing's width (it is twice as wide as it is high).
+ */
+.find {
+  --pin-x: 74%;
+  --pin-y: 52%;
+  --sheet: 240vw;
+  position: relative;
+  overflow: clip;
+  background: var(--ivory);
+  color: var(--ink);
+}
+
+.find__inner {
+  position: relative;
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 120px) var(--page-gutter) 36px;
+  pointer-events: none; /* the map is under the empty half */
+}
+
+.find__copy {
+  pointer-events: auto;
+}
+
+.find__title {
+  font-size: clamp(2.5rem, 4.6vw, 5rem);
+  color: var(--wine);
+}
+
+.find address {
+  font-style: normal;
+}
+
+.find__address {
+  margin-top: clamp(20px, 2.4vw, 32px);
+  font-size: clamp(1.125rem, 1.4vw, 1.3125rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.find__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin-top: 10px;
+}
+
+.find__code strong {
+  margin-left: 4px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.find__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 28px;
+  margin-top: 20px;
+}
+
+.find__phones {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.find__phones li {
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.find__phones a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  font-size: 1.125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--wine);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .find__phones a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+}
+
+.find__map {
+  position: relative;
+  height: min(100vw, 560px);
+  overflow: hidden;
+}
+
+.find__sheet {
+  position: absolute;
+  top: var(--pin-y);
+  left: var(--pin-x);
+  width: var(--sheet);
+  aspect-ratio: 2;
+  translate: -50% -50%;
+}
+
+.find__sheet img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.find__name {
+  position: absolute;
+  translate: -50% -50%;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--wine);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 5px var(--ivory);
+}
+
+.find__name--town {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 500;
+}
+
+.find__pin {
+  position: absolute;
+  top: var(--pin-y);
+  left: var(--pin-x);
+}
+
+/* The lamp's foot (0, 0 in its own box) stands on the pin. */
+.find__pin svg {
+  display: block;
+  position: absolute;
+  top: -115px;
+  left: -75px;
+}
+
+.find__here {
+  position: absolute;
+  bottom: 60px;
+  left: 0;
+  translate: -50% 0;
+  padding: 3px 9px;
+  background: var(--wine);
+  color: var(--ivory);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.find__credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 6px 12px;
+  background: rgba(245, 239, 230, 0.86);
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.find__credit a {
+  color: inherit;
+}
+
+/* On phones the words come first, then the map. */
+@media (max-width: 1023px) {
+  .find {
+    display: flex;
+    flex-direction: column;
+  }
+  .find__map {
+    order: 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .find {
+    --pin-x: 69%;
+    --pin-y: 53%;
+    --sheet: max(140vw, 2000px);
+    display: grid;
+    align-items: center;
+    min-height: min(100svh, 900px);
+  }
+  .find[id] {
+    scroll-margin-top: 0;
+  }
+  .find__map {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+  /* The words stand on plain paper; the streets fade in beside them. */
+  .find__map::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, var(--ivory) 30%, rgba(245, 239, 230, 0) 46%);
+  }
+  .find__pin {
+    z-index: 1;
+  }
+  .find__inner {
+    padding-top: calc(var(--header-h-compact) + 32px);
+    padding-bottom: 48px;
+  }
+  .find__copy {
+    max-width: min(31vw, 440px);
+  }
+  /* The town's name would sit in the fade beside the words, which already say it. */
+  .find__name--town {
+    display: none;
+  }
+}
+
+/* It opens: the streets spread out from the lamp. */
+.find[data-reveal='armed'] .find__sheet {
+  clip-path: circle(0% at 50% 50%);
+}
+
+.find[data-reveal='in'] .find__sheet {
+  clip-path: circle(75% at 50% 50%);
+  transition: clip-path 1600ms cubic-bezier(0.22, 0.7, 0.2, 1) 120ms;
+}
+
+.find[data-reveal='in'] .find__glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lamp-breathes 4.6s ease-in-out infinite;
+}

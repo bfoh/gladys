@@ -5,7 +5,6 @@
 #   public/media/seq/<id>/m/####.webp   upright-phone scroll frames: cropped to what an upright
 #                                       screen shows, sized for it, and two to three times as many
 #                                       frames as before, so the film moves with the finger
-#   public/media/loops/lamp-macro.mp4   ping-pong loop for chapter 05
 #   public/media/stills/<name>-<w>.webp stills for plates, posters and backgrounds
 #
 # Usage: scripts/prepare-web-media.sh [clip-id ...]   (no ids = everything)
@@ -21,7 +20,7 @@ ff() { ffmpeg -hide_banner -loglevel error -y "$@"; }
 # see scripts/prepare-interior.mjs.
 # hero-descent (Kling, 2026-12-06) replaced drone-ascent and hero-vertical as the hero: one clip
 # that starts on the high aerial view and ends on the lodge's photograph.
-landscape=(hero-descent drone-orbit aerial-orbit top-down gate-opens day-to-night)
+landscape=(hero-descent gate-opens day-to-night)
 want=("$@")
 selected() { [ ${#want[@]} -eq 0 ] && return 0; local x; for x in "${want[@]}"; do [ "$x" = "$1" ] && return 0; done; return 1; }
 
@@ -40,9 +39,6 @@ frames() { # id vf width fps quality outdir
 #   id  crop  size  fps  quality
 phone_sets=(
   "hero-descent 810:1080:441:0 540:720 12 62"
-  "drone-orbit 810:1080 540:720 12.5 62"
-  "aerial-orbit 810:1080 540:720 8 60"
-  "top-down 810:1080 540:720 10 60"
   "day-to-night 1440:1080 608:456 15 62"
 )
 phone() { # id crop size fps quality
@@ -63,14 +59,6 @@ for spec in "${phone_sets[@]}"; do
   set -- $spec
   selected "$1" && phone "$@"
 done
-
-if selected lamp-macro; then
-  mkdir -p "$root/public/media/loops"
-  ff -i "$src/lamp-macro.mp4" -filter_complex "[0]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,scale=1280:-2,format=yuv420p" \
-     -c:v libx264 -preset slow -crf 23 -movflags +faststart -an "$root/public/media/loops/lamp-macro.mp4"
-  ff -i "$src/lamp-macro.mp4" -frames:v 1 -vf "scale=1280:-2" -c:v libwebp -quality 78 "$root/public/media/loops/lamp-macro.webp"
-  echo "lamp-macro loop: $(du -h "$root/public/media/loops/lamp-macro.mp4" | cut -f1)"
-fi
 
 if selected stills; then
   mkdir -p "$root/public/media/stills"

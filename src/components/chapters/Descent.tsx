@@ -2,7 +2,7 @@
 
 import { EASE, wave } from '@/lib/gsap';
 import { HERO_POSTER } from '@/lib/hero';
-import { property } from '@/lib/property';
+import { placeName, property } from '@/lib/property';
 import { Arrow } from '../Arrow';
 import { Line, ScrollFilm, type BuildContext, type FilmSegment, type Timeline } from '../ScrollFilm';
 
@@ -155,7 +155,10 @@ export function Descent() {
             ))}
           </span>
           <span className="descent__post">
-            <span>Memorial Lodge · {property.country}</span>
+            <span>
+              Memorial Lodge<i className="descent__dot"> · </i>
+              <span className="descent__place">{placeName}</span>
+            </span>
           </span>
         </span>
       </h1>

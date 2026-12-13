@@ -1,21 +1,18 @@
-import { AboveItAll } from '@/components/chapters/AboveItAll';
-import { AngleStrip } from '@/components/chapters/AngleStrip';
-import { CraftedInGold } from '@/components/chapters/CraftedInGold';
 import { Descent } from '@/components/chapters/Descent';
 import { Evening } from '@/components/chapters/Evening';
-import { EveryAngle } from '@/components/chapters/EveryAngle';
 import { Interior } from '@/components/chapters/Interior';
+import { TheGate } from '@/components/chapters/TheGate';
 import { Closing } from '@/components/Closing';
 import { GateJump } from '@/components/GateJump';
 import { Header } from '@/components/Header';
 import { PlanYourStay } from '@/components/PlanYourStay';
 import { Rates } from '@/components/Rates';
-import { RibbonLayer } from '@/components/RibbonLayer';
+import { FindUs } from '@/components/FindUs';
 import { Seal } from '@/components/Seal';
 import { HERO_POSTER } from '@/lib/hero';
 import { canonicalOrigin, contact, property, rooms } from '@/lib/property';
 
-/** Lodging structured data, limited to confirmed fields. No geo, ratings or offers. */
+/** Lodging structured data, limited to confirmed fields. No ratings or offers. */
 function structuredData() {
   const data: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -25,8 +22,11 @@ function structuredData() {
       '@type': 'PostalAddress',
       addressCountry: 'GH',
       ...(contact.city ? { addressLocality: contact.city } : {}),
+      ...(contact.region ? { addressRegion: contact.region } : {}),
       ...(contact.address ? { streetAddress: contact.address } : {}),
     },
+    ...(property.coordinates ? { geo: { '@type': 'GeoCoordinates', ...property.coordinates } } : {}),
+    ...(contact.mapUrl ? { hasMap: contact.mapUrl } : {}),
   };
   const prices = rooms.flatMap((room) => room.rates.map((rate) => rate.ghs));
   if (prices.length) data.priceRange = `GHS ${Math.min(...prices)}-${Math.max(...prices)} per night`;
@@ -69,15 +69,12 @@ export default function HomePage() {
         <Evening />
         <Interior />
         <Rates />
-        <EveryAngle />
-        <AboveItAll />
-        <AngleStrip />
-        <CraftedInGold />
+        <TheGate />
+        <FindUs />
         <PlanYourStay />
       </main>
       <Closing />
       <GateJump />
-      <RibbonLayer />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
     </>
   );

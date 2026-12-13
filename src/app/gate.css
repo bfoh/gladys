@@ -1,0 +1,368 @@
+/*
+ * 04 · The gate: a drawing in paper tones by day and wine by lamplight. Every colour in the figure is
+ * one of the custom properties below, so one attribute (data-lit) turns the hour.
+ */
+.maquette {
+  --ground: var(--ivory);
+  --text: var(--wine);
+  --body: var(--ink);
+  --quiet: var(--ink-soft);
+  --hair: var(--rule-strong);
+  --line: #6d3a47;
+  --faint: rgba(90, 32, 48, 0.3);
+  --light: #fffdf9;
+  --top: #fdfaf5;
+  --front: #efe5d8;
+  --side: #d9cabb;
+  --yard: #ebdfd0;
+  --paving: #e2d2c0;
+  --dusk: 1000ms;
+  position: relative;
+  overflow: clip;
+  background: var(--ground);
+  color: var(--body);
+  transition: background-color var(--dusk) ease;
+}
+
+.maquette[data-lit] {
+  --ground: var(--wine-deep);
+  --text: var(--ivory);
+  --body: rgba(245, 239, 230, 0.9);
+  --quiet: rgba(245, 239, 230, 0.76);
+  --hair: rgba(185, 154, 102, 0.5);
+  --line: #a37c62;
+  --faint: rgba(214, 176, 128, 0.24);
+  --light: rgba(246, 208, 150, 0.5);
+  --top: #75474a;
+  --front: #552c38;
+  --side: #40202b;
+  --yard: #472430;
+  --paving: #5c323b;
+  --focus: var(--ivory);
+}
+
+.maquette__grid {
+  display: grid;
+  gap: 28px 0;
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 120px) var(--page-gutter) clamp(56px, 7vw, 104px);
+}
+
+.maquette :is(.maquette__title, .maquette__text, .maquette__parts button, .maquette__credit, .maquette__btn) {
+  transition-property: color, border-color, background-size, transform, opacity;
+}
+
+.maquette__title {
+  color: var(--text);
+  transition: color var(--dusk) ease;
+}
+
+.maquette__text {
+  max-width: 34ch;
+  margin-top: clamp(22px, 2.4vw, 34px);
+  font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
+  line-height: 1.55;
+}
+
+/* ---------- The drawing ---------- */
+
+.maquette__stage {
+  position: relative;
+  margin-inline: calc(var(--page-gutter) * -1);
+  overflow: clip;
+}
+
+/* Close-ups fade out towards the words instead of ending on a cut. */
+.maquette__stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  background: var(--ground);
+  -webkit-mask: linear-gradient(to top, #000, transparent);
+  mask: linear-gradient(to top, #000, transparent);
+  transition: background-color var(--dusk) ease;
+  pointer-events: none;
+}
+
+.maquette__stage::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 44px;
+  background: var(--ground);
+  -webkit-mask: linear-gradient(to bottom, #000, transparent);
+  mask: linear-gradient(to bottom, #000, transparent);
+  transition: background-color var(--dusk) ease;
+  pointer-events: none;
+}
+
+.maquette:not([data-part]) .maquette__stage::after { visibility: hidden; }
+.maquette[data-part] .maquette__stage { cursor: zoom-out; }
+
+.maquette__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.maquette__camera {
+  transform-origin: 0 0;
+  transition: transform 900ms var(--ease-open);
+}
+
+.maquette__art :is(path, rect, circle, ellipse) {
+  vector-effect: non-scaling-stroke;
+}
+
+.maquette__art :is([class^='f-'], [class^='l-'], .shade, .spill *) {
+  transition:
+    fill var(--dusk) ease,
+    stroke var(--dusk) ease,
+    opacity var(--dusk) ease;
+}
+
+.maquette :is(.f-top, .f-front, .f-side, .f-yard, .f-kerb, .f-paving, .f-cut) {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.maquette .f-top { fill: var(--top); }
+.maquette .f-front { fill: var(--front); }
+.maquette .f-side { fill: var(--side); }
+.maquette .f-yard { fill: var(--yard); }
+.maquette .f-kerb { fill: var(--top); }
+.maquette .f-paving { fill: var(--paving); }
+.maquette .f-cut { fill: var(--ground); }
+.maquette .f-none { fill: none; }
+.maquette .f-inset { stroke: var(--faint); }
+
+.maquette :is(.l-faint, .l-light, .l-joint) {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+
+.maquette .l-light { stroke: var(--light); }
+
+.maquette .shade {
+  fill: var(--wine);
+  opacity: 0.1;
+}
+
+.maquette .pool,
+.maquette .spill,
+.maquette .glow {
+  opacity: 0;
+  transition: opacity 700ms ease;
+  pointer-events: none;
+}
+
+.maquette .f-spill { fill: rgba(250, 196, 110, 0.6); }
+.maquette .f-fall { fill: url(#gate-fall); }
+
+.maquette[data-lit] .shade { opacity: 0; }
+.maquette[data-lit] :is(.pool, .spill, .glow) { opacity: 1; }
+.maquette[data-lit] .glow--right { transition-delay: 160ms; }
+
+/* Iron stays iron, whatever the hour. */
+.maquette :is(.iron, .iron-top) { fill: #221a1d; stroke: #120c0e; stroke-width: 0.75; }
+.maquette .iron-top { fill: #54464a; }
+.maquette .iron-slat { fill: #30272a; stroke: #120c0e; stroke-width: 0.75; }
+.maquette .iron-sunk { fill: #171012; stroke: #0d0809; stroke-width: 0.75; }
+.maquette .iron-edge { fill: none; stroke: #5d4f52; stroke-width: 1; }
+.maquette .iron-edge--fine { stroke: #3d3134; }
+.maquette .iron-light { fill: none; stroke: #6b5c5f; stroke-width: 0.75; }
+.maquette .iron-dark { fill: none; stroke: #0c0708; stroke-width: 0.75; }
+.maquette .iron-scroll { fill: none; stroke: #4a3d40; stroke-width: 1.5; stroke-linecap: round; }
+.maquette .hinge { fill: #3a2f32; stroke: #120c0e; stroke-width: 0.75; }
+.maquette .mesh { fill: #3a2f32; }
+.maquette .mesh-hole { fill: #100a0c; }
+.maquette .quilt-a { fill: #2e2528; }
+.maquette .quilt-b { fill: #433639; }
+.maquette .quilt-c { fill: #181113; }
+.maquette .quilt-line { stroke: #0f090b; stroke-width: 0.75; }
+.maquette .gilt { fill: #cfa14c; stroke: #7d5720; stroke-width: 0.6; stroke-linejoin: round; }
+.maquette .gilt-line { fill: none; stroke: #f6dc9d; stroke-width: 0.9; stroke-linecap: round; }
+.maquette .leaf__shade { fill: #0a0506; pointer-events: none; }
+
+.maquette .lamp-foot { fill: #2b2023; stroke: #120c0e; stroke-width: 0.75; }
+.maquette .glass-back { fill: #8a5a2c; opacity: 0.45; }
+.maquette .glass { fill: rgba(206, 137, 52, 0.4); stroke: #8a5524; stroke-width: 1; }
+.maquette .bulb-cap { fill: #b98d45; stroke: #6f4d1c; stroke-width: 0.6; }
+.maquette .l-thread { fill: none; stroke: #6f4d1c; stroke-width: 0.6; }
+.maquette .bulb { fill: #eec06c; stroke: #a5732d; stroke-width: 0.75; }
+.maquette .filament { fill: none; stroke: #8f5c1e; stroke-width: 0.6; stroke-linejoin: round; }
+.maquette .glint { fill: none; stroke: #fff3dc; stroke-width: 1.6; stroke-linecap: round; opacity: 0.85; }
+.maquette .glint--small { stroke-width: 1; opacity: 0.5; }
+.maquette :is(.glass-back, .glass, .bulb) { transition: fill 500ms ease, opacity 500ms ease; }
+.maquette .lamp--right :is(.glass-back, .glass, .bulb) { transition-delay: 160ms; }
+.maquette[data-lit] .glass-back { fill: #f2a845; opacity: 0.95; }
+.maquette[data-lit] .glass { fill: rgba(255, 190, 92, 0.34); }
+.maquette[data-lit] .bulb { fill: #fff2c9; }
+
+/* The sweep of the leaf, marked on the paving as a plan marks it. */
+.maquette .swing-arc { fill: none; stroke: var(--gold); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.maquette .swing-foot { fill: none; stroke: var(--gold); stroke-width: 1.25; }
+
+.maquette g.near { transition: opacity 500ms ease; }
+.maquette:is([data-part='ornament'], [data-part='spears']) .near { opacity: 0; pointer-events: none; }
+
+.maquette .leaf { cursor: grab; touch-action: pan-y; }
+.maquette .leaf:active { cursor: grabbing; }
+.maquette .lamp-hit { fill: transparent; cursor: pointer; }
+.maquette[data-part] :is(.leaf, .lamp-hit) { cursor: inherit; }
+
+/* ---------- Looking closer ---------- */
+
+.maquette__parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+  /* Four rows and one open note: opening a row moves nothing below. */
+  min-height: 270px;
+}
+
+.maquette__parts li { border-bottom: 1px solid var(--hair); }
+
+.maquette__parts button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.maquette__part-name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.maquette__part-note {
+  grid-column: 1;
+  display: grid;
+  max-width: 36ch;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--quiet);
+  transition: opacity 280ms ease;
+}
+
+.maquette__parts button[aria-pressed='false'] .maquette__part-note { display: none; }
+
+.maquette__part-sign {
+  grid-column: 2;
+  grid-row: 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.maquette__part-sign path {
+  transform-origin: 50% 50%;
+  transition: transform var(--open-t, var(--duration-ui)) var(--ease-out);
+}
+
+.maquette__parts button[aria-pressed='true'] .maquette__part-sign path:last-child { transform: scaleY(0); }
+
+.maquette__parts button:active .maquette__part-name { opacity: 0.7; }
+
+@starting-style {
+  .maquette__part-note { opacity: 0; }
+}
+
+.maquette__switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.maquette__btn {
+  border-color: var(--hair);
+  background-color: transparent;
+  color: var(--text);
+}
+
+.maquette__credit {
+  margin-top: 18px;
+  font-size: 0.875rem;
+  color: var(--quiet);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .maquette__parts button:hover { --open-t: var(--duration-open); }
+  .maquette__parts button[aria-pressed='false']:hover .maquette__part-sign { color: var(--gold); }
+  .maquette__parts button[aria-pressed='false']:hover .maquette__part-sign path { transform: scale(1.25); }
+}
+
+@media (max-width: 479px) {
+  .maquette__btn { flex: 1 1 0; padding-inline: 10px; }
+}
+
+@media (min-width: 1024px) {
+  /* Its own top padding clears the header, so the whole scene fits one screen. */
+  .maquette[id] {
+    scroll-margin-top: 0;
+  }
+  .maquette__title {
+    font-size: min(clamp(3rem, 8.6vw, 9.375rem), 14svh);
+  }
+  .maquette__grid {
+    grid-template-columns: minmax(0, 0.54fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: clamp(20px, 3.4vh, 36px) clamp(24px, 3vw, 56px);
+    align-items: start;
+    min-height: min(100svh, 980px);
+    padding-top: calc(var(--header-h-compact) + clamp(28px, 4.4vh, 64px));
+    padding-bottom: clamp(28px, 4.4vh, 72px);
+  }
+  .maquette__stage {
+    position: absolute;
+    inset: 0 0 0 38%;
+    display: grid;
+    align-items: center;
+    margin: 0;
+    padding: var(--header-h-compact) clamp(8px, 2vw, 40px) 0 0;
+  }
+  .maquette__stage::before { content: none; }
+  .maquette__stage::after {
+    inset: 0 auto 0 0;
+    width: 90px;
+    height: auto;
+    -webkit-mask: linear-gradient(to right, #000, transparent);
+    mask: linear-gradient(to right, #000, transparent);
+  }
+  .maquette__art {
+    max-height: calc(100svh - var(--header-h-compact) - 24px);
+  }
+  .maquette__head,
+  .maquette__panel { position: relative; z-index: 1; grid-column: 1; }
+}
+
+/* Short laptop screens: closer rows, so the switches stay on the screen with the drawing. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .maquette__text {
+    margin-top: 16px;
+  }
+  .maquette__parts {
+    min-height: 218px;
+  }
+  .maquette__parts button {
+    min-height: 42px;
+    padding-block: 4px;
+  }
+}

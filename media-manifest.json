@@ -155,25 +155,6 @@
   ],
   "sequences": [
     {
-      "id": "aerial-orbit",
-      "set": "d",
-      "path": "/media/seq/aerial-orbit/d/{0001..0120}.webp",
-      "count": 120,
-      "width": 1280,
-      "fps": 12,
-      "bytes": 11635348
-    },
-    {
-      "id": "aerial-orbit",
-      "set": "m",
-      "path": "/media/seq/aerial-orbit/m/{0001..0080}.webp",
-      "count": 80,
-      "width": 540,
-      "fps": 8,
-      "bytes": 2333772,
-      "note": "3:4 crop for upright phones"
-    },
-    {
       "id": "day-to-night",
       "set": "d",
       "path": "/media/seq/day-to-night/d/{0001..0120}.webp",
@@ -191,25 +172,6 @@
       "fps": 15,
       "bytes": 2056548,
       "note": "4:3 crop for the phone window"
-    },
-    {
-      "id": "drone-orbit",
-      "set": "d",
-      "path": "/media/seq/drone-orbit/d/{0001..0121}.webp",
-      "count": 121,
-      "width": 1280,
-      "fps": 12,
-      "bytes": 6430662
-    },
-    {
-      "id": "drone-orbit",
-      "set": "m",
-      "path": "/media/seq/drone-orbit/m/{0001..0126}.webp",
-      "count": 126,
-      "width": 540,
-      "fps": 12.5,
-      "bytes": 2749238,
-      "note": "3:4 crop for upright phones"
     },
     {
       "id": "gate-opens",
@@ -259,128 +221,9 @@
       "fps": null,
       "bytes": 4317470,
       "note": "4:3 crop that pans per beat; every 3rd rendered frame"
-    },
-    {
-      "id": "over-the-wall",
-      "set": "d",
-      "path": "/media/seq/over-the-wall/d/{0001..0073}.webp",
-      "count": 73,
-      "width": 1280,
-      "fps": 12,
-      "bytes": 3493176
-    },
-    {
-      "id": "over-the-wall",
-      "set": "m",
-      "path": "/media/seq/over-the-wall/m/{0001..0097}.webp",
-      "count": 97,
-      "width": 540,
-      "fps": 16,
-      "bytes": 1889958,
-      "note": "3:4 crop for upright phones"
-    },
-    {
-      "id": "top-down",
-      "set": "d",
-      "path": "/media/seq/top-down/d/{0001..0073}.webp",
-      "count": 73,
-      "width": 1280,
-      "fps": 12,
-      "bytes": 5346010
-    },
-    {
-      "id": "top-down",
-      "set": "m",
-      "path": "/media/seq/top-down/m/{0001..0060}.webp",
-      "count": 60,
-      "width": 540,
-      "fps": 10,
-      "bytes": 1410872,
-      "note": "3:4 crop for upright phones"
-    }
-  ],
-  "loops": [
-    {
-      "id": "lamp-macro",
-      "src": "/media/loops/lamp-macro.mp4",
-      "poster": "/media/loops/lamp-macro.webp",
-      "bytes": 706313,
-      "note": "ping-pong (forward then reversed), H.264, no audio"
     }
   ],
   "stills": [
-    {
-      "src": "/media/stills/aerial-high-1280.webp",
-      "bytes": 128716
-    },
-    {
-      "src": "/media/stills/aerial-high-640.webp",
-      "bytes": 45340
-    },
-    {
-      "src": "/media/stills/aerial-low-1280.webp",
-      "bytes": 58438
-    },
-    {
-      "src": "/media/stills/aerial-low-640.webp",
-      "bytes": 23002
-    },
-    {
-      "src": "/media/stills/aerial-mid-1280.webp",
-      "bytes": 92286
-    },
-    {
-      "src": "/media/stills/aerial-mid-640.webp",
-      "bytes": 33540
-    },
-    {
-      "src": "/media/stills/aerial-rear-1280.webp",
-      "bytes": 96712
-    },
-    {
-      "src": "/media/stills/aerial-rear-640.webp",
-      "bytes": 37438
-    },
-    {
-      "src": "/media/stills/aerial-side-1280.webp",
-      "bytes": 89532
-    },
-    {
-      "src": "/media/stills/aerial-side-640.webp",
-      "bytes": 34968
-    },
-    {
-      "src": "/media/stills/dusk-1280.webp",
-      "bytes": 38462
-    },
-    {
-      "src": "/media/stills/dusk-640.webp",
-      "bytes": 14716
-    },
-    {
-      "src": "/media/stills/egg-lamps-1280.webp",
-      "bytes": 47488
-    },
-    {
-      "src": "/media/stills/egg-lamps-640.webp",
-      "bytes": 19894
-    },
-    {
-      "src": "/media/stills/gate-open-1280.webp",
-      "bytes": 42418
-    },
-    {
-      "src": "/media/stills/gate-open-640.webp",
-      "bytes": 16690
-    },
-    {
-      "src": "/media/stills/golden-hour-1280.webp",
-      "bytes": 44086
-    },
-    {
-      "src": "/media/stills/golden-hour-640.webp",
-      "bytes": 17514
-    },
     {
       "src": "/media/stills/interior-executive-1280.webp",
       "bytes": 76186
@@ -414,14 +257,6 @@
       "bytes": 11798
     },
     {
-      "src": "/media/stills/lamp-1280.webp",
-      "bytes": 30374
-    },
-    {
-      "src": "/media/stills/lamp-640.webp",
-      "bytes": 12636
-    },
-    {
       "src": "/media/stills/night-1280.webp",
       "bytes": 28094
     },
@@ -447,46 +282,6 @@
       "src": "/media/stills/night-plan-640.webp",
       "bytes": 14846,
       "note": "client photo relit to blue hour (Gemini 3 Pro image via Kling, 20 credits); enquiry section background"
-    },
-    {
-      "src": "/media/stills/orbit-34-1280.webp",
-      "bytes": 65260
-    },
-    {
-      "src": "/media/stills/orbit-34-640.webp",
-      "bytes": 25130
-    },
-    {
-      "src": "/media/stills/orbit-front-1280.webp",
-      "bytes": 55778
-    },
-    {
-      "src": "/media/stills/orbit-front-640.webp",
-      "bytes": 22870
-    },
-    {
-      "src": "/media/stills/orbit-front-high-1280.webp",
-      "bytes": 51606
-    },
-    {
-      "src": "/media/stills/orbit-front-high-640.webp",
-      "bytes": 21358
-    },
-    {
-      "src": "/media/stills/overhead-1280.webp",
-      "bytes": 66480
-    },
-    {
-      "src": "/media/stills/overhead-640.webp",
-      "bytes": 25220
-    },
-    {
-      "src": "/media/stills/veranda-1280.webp",
-      "bytes": 58404
-    },
-    {
-      "src": "/media/stills/veranda-640.webp",
-      "bytes": 23006
     }
   ],
   "social": {

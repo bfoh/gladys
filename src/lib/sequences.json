@@ -1,15 +1,7 @@
 {
-  "aerial-orbit": {
-    "d": 120,
-    "m": 80
-  },
   "day-to-night": {
     "d": 120,
     "m": 150
-  },
-  "drone-orbit": {
-    "d": 121,
-    "m": 126
   },
   "gate-opens": {
     "d": 62
@@ -21,9 +13,5 @@
   "interior": {
     "d": 469,
     "m": 315
-  },
-  "top-down": {
-    "d": 73,
-    "m": 60
   }
 }

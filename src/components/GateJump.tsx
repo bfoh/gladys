@@ -3,8 +3,9 @@
 import { useEffect, useRef } from 'react';
 import { loadGsap } from '@/lib/gsap';
 
-const CLOSE_MS = 460;
-const OPEN_MS = 760;
+// Both durations are also in awards.css.
+const CLOSE_MS = 380;
+const OPEN_MS = 600;
 /** A nearer target than this (in screens) is an ordinary scroll. */
 const FAR = 1.5;
 /** Never hold the gate shut longer than this waiting for the next picture. */
@@ -29,6 +30,15 @@ function arrive(target: HTMLElement, hash: string): void {
   target.focus({ preventScroll: true });
 }
 
+/** Go there at once. The films follow the scroll with a short glide; finish it now. */
+async function land(target: HTMLElement, hash: string): Promise<void> {
+  window.scrollTo({ top: landing(target), behavior: 'instant' });
+  arrive(target, hash);
+  const { ScrollTrigger } = await loadGsap();
+  ScrollTrigger.update();
+  ScrollTrigger.getAll().forEach((trigger) => trigger.getTween()?.progress(1));
+}
+
 async function pictureReady(target: HTMLElement): Promise<void> {
   const img = target.querySelector('img');
   if (!img || img.complete) return;
@@ -39,8 +49,8 @@ async function pictureReady(target: HTMLElement): Promise<void> {
 /**
  * In-page links to distant sections. Scrolling there would rush through every film on the way, so
  * the gate closes, the page moves behind it, and it opens on the section: the same two leaves as
- * the opening seal. Near targets scroll. Motion off and modified
- * clicks keep the browser's behaviour.
+ * the opening seal. Near targets scroll. From the keyboard the page is simply there: no gate and no
+ * scroll to wait for. Motion off and modified clicks keep the browser's behaviour.
  */
 export function GateJump() {
   const ref = useRef<HTMLDivElement>(null);
@@ -58,12 +68,7 @@ export function GateJump() {
       await wait(CLOSE_MS);
       if (dead) return;
       try {
-        window.scrollTo({ top: landing(target), behavior: 'instant' });
-        arrive(target, hash);
-        // The films follow the scroll with a short glide: finish it behind the gate.
-        const { ScrollTrigger } = await loadGsap();
-        ScrollTrigger.update();
-        ScrollTrigger.getAll().forEach((trigger) => trigger.getTween()?.progress(1));
+        await land(target, hash);
         await Promise.all([pictureReady(target), wait(160)]);
       } finally {
         gate.dataset.state = 'opening';
@@ -84,6 +89,11 @@ export function GateJump() {
         return;
       }
       event.preventDefault();
+      // A click made by the Enter key has no click count.
+      if (event.detail === 0) {
+        void land(target, hash);
+        return;
+      }
       if (Math.abs(landing(target) - window.scrollY) < window.innerHeight * FAR) {
         // Smooth only here, never for the whole page: a Tab press should arrive at once.
         window.scrollTo({ top: landing(target), behavior: 'smooth' });

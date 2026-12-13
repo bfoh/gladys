@@ -1,6 +1,6 @@
 /*
  * The gate, the hovering camera, the lamps, and type that holds over film. See DESIGN.md.
- * Loaded last, after polish.css.
+ * Loaded after chapters.css.
  */
 
 /* ---------- The gate between distant sections (GateJump) ---------- */
@@ -24,7 +24,7 @@
   bottom: 0;
   width: 50.1%;
   background: var(--wine-deep);
-  transition: transform 460ms var(--ease-open);
+  transition: transform 380ms var(--ease-open); /* CLOSE_MS in GateJump */
 }
 
 .gate__leaf--l {
@@ -43,7 +43,7 @@
 }
 
 .gate[data-state='opening'] .gate__leaf {
-  transition-duration: 760ms;
+  transition-duration: 600ms; /* OPEN_MS */
 }
 
 .gate__g {
@@ -59,20 +59,19 @@
 
 .gate[data-state='closed'] .gate__g {
   opacity: 1;
-  transition: opacity 220ms ease 240ms;
+  transition: opacity 160ms ease 180ms;
 }
 
 /* ---------- Jumps land exactly on a held chapter ---------- */
 
 .chapter[id],
-.strip[id],
 .rates[id] {
   scroll-margin-top: 0;
 }
 
-/* A jump to the prices leaves air between the header and their heading. */
+/* A jump to the prices: the list meets the header, with no strip of the last room between them. */
 .rates[id] {
-  scroll-margin-top: 72px;
+  scroll-margin-top: var(--header-h-compact);
 }
 
 @media (max-width: 1023px) {
@@ -89,11 +88,11 @@
  * transform properties leave `transform` to the timelines.
  */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  html[data-motion='on'] :is(.descent, .angles) :is(.chapter__poster, .chapter__layer canvas) {
+  html[data-motion='on'] :is(.descent) :is(.chapter__poster, .chapter__layer canvas) {
     scale: 1.03;
   }
 
-  html[data-motion='on'] :is(.descent, .angles)[data-near] :is(.chapter__poster, .chapter__layer canvas) {
+  html[data-motion='on'] :is(.descent)[data-near] :is(.chapter__poster, .chapter__layer canvas) {
     animation: camera-hovers 16s ease-in-out infinite;
   }
 }
@@ -166,7 +165,7 @@
 
 /* ---------- Display type: a sturdier cut, so hairlines and full stops survive film and small screens ---------- */
 
-:is(.display, .chapter__title, .interior__title, .interior__way-to, .descent__tagline, .evening__line, .evening__gate, .room__name, .rates__title, .rates__name, .strip__title, .gold__title) {
+:is(.display, .chapter__title, .interior__title, .interior__way-to, .descent__tagline, .evening__line, .evening__gate, .room__name, .rates__title, .rates__name) {
   font-variation-settings: 'opsz' 28;
 }
 
@@ -176,6 +175,20 @@
 }
 
 /* ---------- 01 · Labels over the roof ---------- */
+
+/* Phones: the place takes its own line, under "Memorial Lodge". */
+@media (max-width: 599px) {
+  .descent__post {
+    text-align: center;
+  }
+  .descent__dot {
+    display: none;
+  }
+  .descent__place {
+    display: block;
+    margin-top: 4px;
+  }
+}
 
 .descent__post {
   font-size: clamp(0.75rem, 1.05vw, 1rem);
@@ -233,13 +246,7 @@
 
 /* ---------- Small labels: gold on wine, wine on ivory ---------- */
 
-.strip .eyebrow,
-.gold .eyebrow {
-  color: var(--wine);
-}
-
-.chapter__title,
-.gold__title {
+.chapter__title {
   margin-top: 0;
 }
 
@@ -265,11 +272,16 @@
   width: 34px;
   transform: scaleX(0.42);
   transform-origin: 100% 50%;
-  transition: transform var(--duration-open) var(--ease-open);
+  transition: transform var(--open-t, var(--duration-ui)) var(--ease-out);
+}
+
+.interior__stop {
+  transition:
+    color var(--duration-ui) ease,
+    transform var(--duration-press) var(--ease-out);
 }
 
 .interior__stop[aria-current]::after {
-  width: 34px;
   transform: none;
 }
 
@@ -288,17 +300,8 @@
 
 /* ---------- The strip: its heading starts on the page's left edge, its plates are larger ---------- */
 
-.strip__head {
-  width: 100%;
-}
-
 #details {
   scroll-margin-top: 18vh;
-}
-
-.strip__viewport:focus-visible {
-  outline: 2px solid var(--wine);
-  outline-offset: 6px;
 }
 
 /* ---------- 404 ---------- */
@@ -390,7 +393,7 @@
   height: 2px;
   background: var(--gold);
   transform: scaleX(0);
-  transition: transform var(--duration-open) var(--ease-open);
+  transition: transform var(--open-t, var(--duration-ui)) var(--ease-out);
   pointer-events: none;
 }
 
@@ -417,11 +420,15 @@
     margin-inline: -16px;
     padding-inline: 16px;
     background: linear-gradient(rgba(185, 154, 102, 0.2), rgba(185, 154, 102, 0.2)) 50% 50% / 0% 100% no-repeat;
-    transition: background-size var(--duration-open) var(--ease-open);
+    transition: background-size var(--open-t, var(--duration-ui)) var(--ease-out);
   }
 
   .rates__option:is(:hover, :focus-within) {
     background-size: 100% 100%;
+  }
+  /* Tabbing down the prices: the highlight is simply there. */
+  .rates__option:has(:focus-visible) {
+    transition: none;
   }
 }
 
@@ -441,12 +448,6 @@
   .closing__action a:hover .arrow {
     color: inherit;
   }
-
-  .gold .film__control:hover {
-    background: var(--gold);
-    color: var(--wine-deep);
-    border-color: var(--gold);
-  }
 }
 
 /* ---------- Between pages (the 404 and home): the next page opens from the centre, over the last ---------- */
@@ -462,7 +463,7 @@
 }
 
 ::view-transition-new(root) {
-  animation: page-opens 760ms var(--ease-open) both;
+  animation: page-opens 600ms var(--ease-open) both;
   mix-blend-mode: normal;
 }
 
@@ -511,13 +512,6 @@ figcaption {
 
 :is(input, textarea) {
   caret-color: var(--wine);
-}
-
-/* 05 · Tablets: the caption keeps to the wash, clear of bright cloud. */
-@media (min-width: 768px) {
-  .angles .chapter__text {
-    max-width: 23ch;
-  }
 }
 
 /* The enquiry summary on phones: narrower labels, so a date stays on one line. */
