@@ -34,6 +34,9 @@ function build(tl: Timeline, { copyIn, fromTo, q }: BuildContext) {
   tl.to(q('.evening__a .evening__line'), { color: '#f5efe6', duration: 0.16 }, 0.5);
   fromTo(q('.evening__bg--wine'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.48);
   fromTo(q('.evening__bg--deep'), { opacity: 0 }, { opacity: 1, duration: 0.18 }, 0.68);
+  // Beside the picture the day goes down, from the first frame to the moment the second phrase lands.
+  fromTo(q('.evening__fall-line'), { scaleY: 0.06 }, { scaleY: 1, duration: 0.82, ease: 'none' }, 0);
+  fromTo(q('.evening__fall-sun'), { yPercent: -94 }, { yPercent: 0, duration: 0.82, ease: 'none' }, 0);
   copyIn('.evening__b', 0.8);
   lamps({ fromTo, q }, 0.84);
 }
@@ -92,7 +95,7 @@ export function Evening() {
     >
       <div className="evening__gate" aria-hidden="true">
         <p>
-          <Line>Through the gate.</Line>
+          <Line>{'Through the\u00a0gate.'}</Line>
         </p>
       </div>
       <h2 id="evening-title" className="visually-hidden">
@@ -100,12 +103,16 @@ export function Evening() {
       </h2>
       <div className="evening__a" aria-hidden="true">
         <p className="evening__line">
-          <Line>From first light</Line>
+          <Line>{'From first\u00a0light'}</Line>
         </p>
+      </div>
+      <div className="evening__fall" aria-hidden="true">
+        <span className="evening__fall-line" />
+        <span className="evening__fall-sun" />
       </div>
       <div className="evening__b">
         <p className="evening__line" aria-hidden="true">
-          <Line>to the last lamp.</Line>
+          <Line>{'to the last\u00a0lamp.'}</Line>
         </p>
       </div>
     </ScrollFilm>

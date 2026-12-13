@@ -81,6 +81,8 @@ type Props = {
   land?: number;
   /** Extra scroll while the stage is pinned on desktop, in vh. */
   length: number;
+  /** Desktop: the last frame stays put while the next section slides up over it (.chapter[data-covered] in chapters.css). */
+  covered?: boolean;
   /** Extra scroll while pinned on phones. 0: the film plays as the chapter passes. */
   passLength?: number;
   segments: readonly FilmSegment[];
@@ -147,6 +149,7 @@ export function ScrollFilm({
   labelledBy,
   land = 0,
   length,
+  covered = false,
   passLength = 0,
   segments,
   poster,
@@ -290,7 +293,8 @@ export function ScrollFilm({
           scrollTrigger: {
             trigger: root,
             start: pinned ? 'top top' : phoneFilm ? 'clamp(top bottom)' : 'top bottom',
-            end: pinned || phoneFilm ? 'bottom bottom' : 'bottom top',
+            // Covered: the film is over one screen before the stage lets go.
+            end: mode === 'cinema' && covered ? () => `bottom ${2 * window.innerHeight}px` : pinned || phoneFilm ? 'bottom bottom' : 'bottom top',
             // A little catch-up on phones smooths the copy and masks the 6fps frame steps.
             scrub: mode === 'cinema' ? 0.6 : phoneFilm ? 0.3 : true,
             invalidateOnRefresh: true,
@@ -353,7 +357,7 @@ export function ScrollFilm({
       cleanups.forEach((fn) => fn());
       requestScrollRefresh();
     };
-  }, [mode, phone, portrait, segments, build, buildPass, warm, passLength]);
+  }, [mode, phone, portrait, segments, build, buildPass, warm, passLength, covered]);
 
   const style = { '--len': `${length}vh`, '--pass-len': `${passLength}vh` } as CSSProperties;
 
@@ -364,6 +368,7 @@ export function ScrollFilm({
       className={`chapter ${className}`}
       data-mode={mode ?? 'still'}
       data-land={land}
+      data-covered={covered ? '' : undefined}
       data-pinned={passLength > 0 ? '' : undefined}
       aria-labelledby={labelledBy}
       style={style}

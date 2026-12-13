@@ -22,7 +22,13 @@ After the last score, four more of its findings were fixed and not re-scored: cl
 faint labels on the hero's rail, a cream strip beside the 404, and late pictures in the strip on phones. Then the
 "Over the Wall" chapter was removed with the client's agreement, also not re-scored.
 
-## Measured on the final build
+**Later on 2026-12-13.** Three more exterior sections and the lamp clip were cut, the drawn gate was added, and a fresh
+critic scored that version **6.9** (Design 7.2, Usability 6.6, Creativity 7.4, Content 5.8). That critic had seen no
+earlier score, and was harsher on what was missing: no contact details, no location, a form that does not send, nothing on
+the name. After that score, and not re-scored: the address, map, directions and phone numbers were added, the date
+fields no longer overlap on Android phones, the corridor caption leaves at the door, and the evening column is filled.
+
+## Measured on the build scored 7.3
 
 Lab browsers on a Mac, production build. No real phone was used.
 
@@ -41,8 +47,8 @@ Not tested: a real iPhone or Android phone, Firefox, screen readers, Lighthouse.
 
 ## What holds the score down now
 
-1. **The enquiry does not send**, and the page has no phone, address or town. Every critic ranked this at or near the top. Needs the owner.
-2. **The exterior comes back after the rooms** (now four sections, was five). The order is the client's choice (2026-12-06).
-3. **The pictures:** AI exteriors from one photograph and 3D rooms. White specks remain in the top-down clip. Real photos or drone footage would lift Design most.
+1. **The enquiry does not send.** Phone numbers are on the page; the form still needs a WhatsApp number or an email address from the owner.
+2. **The walk inside is long** (about 43% of the page before the map was added) and the Standard room, the plainest rendering, comes first.
+3. **The pictures:** AI exteriors from one photograph and 3D rooms. Real photos or drone footage would lift Design most.
 4. **Nothing on the name "Memorial"** or who Gladys was. Not invented; needs the owner.
 5. **No share image or canonical link** until the web address is set (`canonicalOrigin`). The image is ready: `public/media/og.jpg`.

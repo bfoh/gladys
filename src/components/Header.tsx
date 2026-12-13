@@ -1,15 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { property } from '@/lib/property';
+import { contact, formatPhone, placeName, property } from '@/lib/property';
 import { Arrow } from './Arrow';
 import { MotionToggle } from './MotionToggle';
 
 // The desktop bar leaves #plan to the "Enquire about a stay" button beside it.
 const NAV_LINKS = [
   { href: '#rooms', label: 'Rooms' },
-  { href: '#lodge', label: 'The lodge' },
-  { href: '#details', label: 'Details' },
+  { href: '#rates', label: 'Rates' },
+  { href: '#find', label: 'Find us' },
 ] as const;
 
 const MENU_LINKS = [...NAV_LINKS, { href: '#plan', label: 'Plan your stay' }] as const;
@@ -17,11 +17,8 @@ const MENU_LINKS = [...NAV_LINKS, { href: '#plan', label: 'Plan your stay' }] as
 /** Which header link each part of the page belongs to. */
 const PLACES: Record<string, string> = {
   rooms: '#rooms',
-  rates: '#rooms',
-  lodge: '#lodge',
-  above: '#lodge',
-  views: '#lodge',
-  details: '#details',
+  rates: '#rates',
+  find: '#find',
   plan: '#plan',
 };
 
@@ -197,8 +194,13 @@ export function Header() {
         <div className="site-menu__foot">
           <MotionToggle />
           <p>
-            {property.name}, {property.country}
+            {property.name}, {placeName}
           </p>
+          {contact.phone ? (
+            <p>
+              <a href={`tel:${contact.phone}`}>Call {formatPhone(contact.phone)}</a>
+            </p>
+          ) : null}
         </div>
         </div>
       </div>

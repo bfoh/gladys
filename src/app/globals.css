@@ -30,7 +30,7 @@
   --duration-ui: 180ms;
   --duration-press: 160ms;
   /* Things that open from their centre: fills, underlines, the gate. */
-  --duration-open: 460ms;
+  --duration-open: 280ms; /* a hover opening; it closes again in --duration-ui */
   --ease-open: cubic-bezier(0.76, 0, 0.24, 1);
   /* Mobile menu: opening is a sheet, closing gets out of the way faster. */
   --duration-sheet-in: 320ms;
@@ -213,7 +213,7 @@ section:focus {
 
 .arrow svg {
   grid-area: 1 / 1;
-  transition: translate var(--duration-open) var(--ease-open);
+  transition: translate var(--open-t, var(--duration-ui)) var(--ease-out);
 }
 
 .arrow svg + svg {
@@ -243,17 +243,27 @@ section:focus {
   background-size: 0% 100%;
   background-origin: border-box;
   transition:
-    background-size var(--duration-open) var(--ease-open),
-    color var(--duration-ui) var(--ease-out) 60ms,
-    border-color var(--duration-open) var(--ease-out),
+    background-size var(--open-t, var(--duration-ui)) var(--ease-out),
+    color var(--duration-ui) var(--ease-out),
+    border-color var(--open-t, var(--duration-ui)) var(--ease-out),
     transform var(--duration-press) var(--ease-out);
 }
 
-/* Press feedback: the button gives a little under the finger. :active is a real press on touch too. */
+/* Press feedback: the control gives a little under the finger. :active is a real press on touch too. */
 .btn:active:not([disabled]),
-.film__control:active,
+.text-link:active,
+.rates__link:active,
+.interior__stop:active,
+.interior__skip:active,
+.motion-toggle:active,
 .menu-toggle:active {
   transform: scale(0.97);
+}
+
+.interior__skip,
+.motion-toggle,
+.menu-toggle {
+  transition: transform var(--duration-press) var(--ease-out);
 }
 
 .btn--primary {
@@ -290,21 +300,22 @@ section:focus {
   font-size: 0.9375rem;
   font-weight: 650;
   text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) 50% calc(100% - 9px) / 100% 1px no-repeat;
+  /* A quiet line at rest; on hover a full one opens over it from the centre. */
+  --rest: color-mix(in srgb, currentColor 55%, transparent);
+  background:
+    linear-gradient(currentColor, currentColor) 50% calc(100% - 9px) / 0% 2px no-repeat,
+    linear-gradient(var(--rest), var(--rest)) 50% calc(100% - 9px) / 100% 1px no-repeat;
   cursor: pointer;
-}
-
-/* A text link's line closes and opens again from its centre. */
-@keyframes line-opens {
-  from {
-    background-size: 0% 2px;
-  }
-  to {
-    background-size: 100% 2px;
-  }
+  transition:
+    background-size var(--open-t, var(--duration-ui)) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
+  /* Opening takes a little longer than closing. */
+  :is(.btn, .text-link, .rates__option, .site-nav a, .closing__foot a, .brand, .lost__brand, .interior__stop):hover {
+    --open-t: var(--duration-open);
+  }
   .btn:not([disabled]):hover {
     background-size: 100% 100%;
     border-color: var(--gold);
@@ -317,7 +328,7 @@ section:focus {
     translate: 0 0;
   }
   .text-link:hover {
-    animation: line-opens var(--duration-open) var(--ease-open) both;
+    background-size: 100% 2px, 100% 1px;
   }
   .motion-toggle:hover .motion-toggle__track {
     background: color-mix(in srgb, var(--gold) 38%, transparent);
@@ -568,6 +579,14 @@ section:focus {
   text-decoration: none;
 }
 
+.site-menu nav a {
+  transition: opacity var(--duration-press) var(--ease-out);
+}
+
+.site-menu nav a:active {
+  opacity: 0.6;
+}
+
 .site-menu__foot {
   display: flex;
   flex-direction: column;
@@ -634,7 +653,7 @@ section:focus {
     text-decoration: none;
     background: linear-gradient(var(--wine), var(--wine)) 50% calc(100% - 8px) / 0% 2px no-repeat;
     transition:
-      background-size var(--duration-open) var(--ease-open),
+      background-size var(--open-t, var(--duration-ui)) var(--ease-out),
       color var(--duration-ui) var(--ease-out);
   }
 }
@@ -653,6 +672,11 @@ section:focus {
   background-size: 100% 2px;
 }
 
+/* Tabbing along the bar: no drawing-in to wait for. */
+.site-nav a:focus-visible {
+  transition: none;
+}
+
 .site-menu nav a[aria-current]::after {
   content: '';
   width: 28px;
@@ -668,79 +692,6 @@ section:focus {
   }
 }
 
-/* ---------- Film (poster-first video) ---------- */
-
-.film {
-  position: relative;
-  overflow: hidden;
-  background: var(--wine-deep);
-}
-
-.film__poster,
-.film__video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.film__video {
-  opacity: 0;
-  transition: opacity 700ms var(--ease-out);
-}
-
-.film__video.is-shown {
-  opacity: 1;
-}
-
-.film__control {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid rgba(245, 239, 230, 0.55);
-  background: rgba(38, 35, 34, 0.72);
-  color: var(--ivory);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  --focus: var(--ivory);
-  transition: background-color var(--duration-ui) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .film__control:hover {
-    background: var(--wine-deep);
-  }
-}
-
-/* ---------- Ribbon slots ---------- */
-
-[data-ribbon-slot] {
-  pointer-events: none;
-}
-
-.ribbon-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.ribbon-fallback {
-  width: clamp(72px, 9vw, 132px);
-}
-
-[data-ribbon-live] > .ribbon-fallback {
-  display: none;
-}
 /* ---------- Plan your stay ---------- */
 
 .plan {
@@ -794,6 +745,17 @@ section:focus {
   max-width: 24ch;
 }
 
+.plan__call {
+  margin-top: 14px;
+}
+
+.plan__call a {
+  font-weight: 650;
+  color: var(--wine);
+  white-space: nowrap;
+  text-underline-offset: 5px;
+}
+
 @media (min-width: 1024px) {
   .plan__grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -840,8 +802,16 @@ section:focus {
   gap: 20px;
 }
 
+/* Android's date field needs about 150px for the date and its calendar button. */
+@media (max-width: 479px) {
+  .enquiry__row:has([type='date']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a date field's own width must not push it out of the card */
   gap: 6px;
   min-width: 0;
 }
@@ -953,6 +923,15 @@ section:focus {
     color var(--duration-ui) var(--ease-out);
 }
 
+/* The sign gives, not the box: its border is shared with the number beside it. */
+.stepper__btn svg {
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.stepper__btn:not([aria-disabled='true']):active svg {
+  transform: scale(0.8);
+}
+
 .stepper__btn:first-child {
   border-right: 0;
 }
@@ -1018,10 +997,10 @@ section:focus {
   }
 }
 
-.field input:hover,
-.field select:hover,
-.field textarea:hover {
-  border-color: var(--wine);
+@media (hover: hover) and (pointer: fine) {
+  .field :is(input, select, textarea):not([aria-invalid='true']):hover {
+    border-color: var(--wine);
+  }
 }
 
 .field input:focus-visible,
@@ -1051,6 +1030,16 @@ section:focus {
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--error);
+  transition:
+    opacity var(--duration-ui) var(--ease-out),
+    transform var(--duration-ui) var(--ease-out);
+}
+
+@starting-style {
+  .field__error {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 .field__error::before {
@@ -1194,8 +1183,26 @@ section:focus {
   margin-top: 24px;
 }
 
+/* "Copied" answers on the button itself; both labels share one cell, so the width never changes. */
+.copy-label {
+  display: grid;
+  justify-items: center;
+}
+
+.copy-label > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity 200ms ease,
+    filter 200ms ease;
+}
+
+.copy-label:not([data-copied]) > span:last-child,
+.copy-label[data-copied] > span:first-child {
+  opacity: 0;
+  filter: blur(2px);
+}
+
 .enquiry-result__copy {
-  min-height: 1.5em;
   margin-top: 10px;
   font-size: 0.9375rem;
   font-weight: 600;
@@ -1268,6 +1275,19 @@ section:focus {
   text-underline-offset: 5px;
 }
 
+.closing__phones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+.closing__phones a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
 .closing__foot {
   display: grid;
   gap: 16px;
@@ -1291,7 +1311,7 @@ section:focus {
   font-weight: 600;
   text-decoration: none;
   background: linear-gradient(var(--gold), var(--gold)) 50% calc(100% - 9px) / 0% 1px no-repeat;
-  transition: background-size var(--duration-open) var(--ease-open);
+  transition: background-size var(--open-t, var(--duration-ui)) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1385,10 +1405,9 @@ html[data-motion='off'] .field[data-picked] select {
 
 @media print {
   .seal,
-  .site-header,
-  .film__control,
-  .motion-toggle,
-  .skip-link {
+.site-header,
+.motion-toggle,
+.skip-link {
     display: none !important;
   }
   body {

@@ -1,4 +1,4 @@
-import { contact, hasContactDetails, isPreviewOnly, property } from '@/lib/property';
+import { contact, formatPhone, hasContactDetails, isPreviewOnly, property } from '@/lib/property';
 import { Arrow } from './Arrow';
 import { MotionToggle } from './MotionToggle';
 
@@ -33,20 +33,16 @@ export function Closing() {
           <address className="closing__contact">
             {contact.address || contact.city ? (
               <p>
-                {[contact.address, contact.city, property.country].filter(Boolean).join(', ')}
-                {contact.mapUrl ? (
-                  <>
-                    {' '}
-                    <a href={contact.mapUrl} rel="noopener noreferrer">
-                      Open map
-                    </a>
-                  </>
-                ) : null}
+                {[contact.address, contact.city, contact.region, property.country].filter(Boolean).join(', ')}
               </p>
             ) : null}
-            {contact.phone ? (
-              <p>
-                <a href={`tel:${contact.phone}`}>{contact.phone}</a>
+            {contact.phones.length ? (
+              <p className="closing__phones">
+                {contact.phones.map((phone) => (
+                  <a key={phone} href={`tel:${phone}`}>
+                    {formatPhone(phone)}
+                  </a>
+                ))}
               </p>
             ) : null}
             {contact.email ? (
@@ -64,10 +60,13 @@ export function Closing() {
                 <a href="#rooms">Rooms</a>
               </li>
               <li>
-                <a href="#lodge">The lodge</a>
+                <a href="#rates">Rates</a>
               </li>
               <li>
-                <a href="#details">Details</a>
+                <a href="#gate">The gate</a>
+              </li>
+              <li>
+                <a href="#find">Find us</a>
               </li>
               <li>
                 <a href="#plan">Plan your stay</a>
@@ -80,7 +79,7 @@ export function Closing() {
           <MotionToggle className="motion-toggle--on-dark" />
           <p className="closing__legal">
             © {year} {property.name}, {property.country}.
-            {isPreviewOnly ? ' Preview site: contact details are not yet published.' : ''}
+            {isPreviewOnly ? ' Preview site: the enquiry form does not send yet.' : ''}
           </p>
           <p className="closing__legal">
             Aerial and evening views are digital renderings made from a photograph of the lodge. The walk through

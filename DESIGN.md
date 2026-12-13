@@ -7,7 +7,7 @@ The short version of how this site is meant to look and move. Business facts liv
 
 - **Idea:** the visit starts before you arrive. The page is one arrival, from the sky to the gate, through the door and into your room.
 - **Metaphor:** a gate, and the lamps lit on either side of it.
-- **Signature:** the walk inside (the arch opens and you walk the corridor into each priced room).
+- **Signature:** the walk inside (the arch opens and you walk the corridor into each priced room), then the gate itself, drawn, to open and light by hand.
 - **Motion verb: it opens.** Things part from their centre line, like two leaves of a gate.
 - **Emotion:** expected. Someone left the lamp on for you.
 - **Screenshot:** blue dusk, lamps lit, "From first light / to the last lamp."
@@ -18,11 +18,25 @@ The short version of how this site is meant to look and move. Business facts liv
 |---|---|
 | Preloader, and jumps between distant sections | two full-height leaves close, then part (`Seal`, `GateJump`) |
 | Buttons | a gold fill opens from the centre line; the arrow leaves and a new one arrives |
-| Nav, text links | the underline opens from its centre; the current section keeps its line |
+| Nav, text links | the underline opens from its centre, over a quieter resting line; the current section keeps its line |
 | Pictures | clip from a smaller frame, a slit or the arch |
+| The drawn gate | the leaf swings on its hinge, with weight; lighting the lamps turns the whole section to night |
 | Utility (stepper, legal) | colour change only |
 
+Timing, for anything answering a hand: 280ms to open and 180ms to close, `--ease-out`, as interruptible
+transitions (never keyframes). Presses give to 97% in 160ms. The gate closes in 380ms and opens in 600ms.
+From the keyboard nothing is waited for: a jump lands at once, with no gate.
+
 Eases: `expo.out` arrivals, `power4.inOut` masks, `power2.out` small UI. Reduced motion: none of the movement, all of the states.
+
+One exception: the price list does not open. It slides up over the last room, so the tour ends on a picture and not
+on an empty screen.
+
+## The drawing
+
+One model in `src/lib/gate/model.ts`, one camera, four tones per solid. Every line ends on another line or an edge.
+It shows only what the property photograph shows: two capped posts, amber egg lamps, a dark leaf with gold scrollwork
+and gilded points. Do not add parts the photograph does not have, and keep "not to scale" beside it.
 
 ## At rest
 

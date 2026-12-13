@@ -31,7 +31,6 @@ const SEGMENTS: readonly FilmSegment[] = [
 const ARCH = { side: 35, radius: 15 };
 const archClip = (side: number, radius: number) => `inset(0% ${side}% 0% ${side}% round ${radius}vw ${radius}vw 0vw 0vw)`;
 const OPEN = archClip(0, 0);
-const SLIT = 'inset(0% 50% 0% 50% round 0vw 0vw 0vw 0vw)';
 /** Upright phones and tablets: the layout with the picture in a window and the words beneath (matches chapters.css). */
 const PHONE_QUERY = '(orientation: portrait)';
 /** Phones: how far past the turn to a room's door its card comes up (a share of the film). */
@@ -111,9 +110,8 @@ function cards(tl: Timeline, { fromTo, q, gsap }: BuildContext, at: (s: number) 
     const span = roomSpan(room.id);
     const way = q(`[data-way="${room.id}"]`);
     if (!before || !span || !way.length) return;
-    // Over the picture, "To the ..." is done once the camera is through that room's door.
-    const door = interior.blooms.find((b) => b > span.enter && b < span.rest) ?? span.rest - 0.02;
-    const next = phone ? span.enter + PHONE_LEAD : door;
+    // Over the picture, "To the ..." is done as the camera turns in at that room's door.
+    const next = span.enter + (phone ? PHONE_LEAD : 0.02);
     fromTo(way, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.02 * unit, ease: EASE.ui }, at(phone ? before.leave + 0.004 : outOf(rooms.indexOf(visited[i - 1]))));
     tl.fromTo(
       way,
@@ -143,7 +141,7 @@ function markStop(q: BuildContext['q']) {
  * Desktop. The chapter arrives on deep wine with the picture held inside the lobby's arch;
  * once pinned the arch opens to the full screen and the walk begins. The film hurries along
  * the corridor and rests in each room, where that room's card rises in. After the last room
- * the picture closes to a slit, on the colour the enquiry section opens with.
+ * the picture stays where it is and the price list slides up over it.
  */
 function build(tl: Timeline, ctx: BuildContext) {
   const { fromTo, q } = ctx;
@@ -165,8 +163,8 @@ function build(tl: Timeline, ctx: BuildContext) {
   fromTo(q('.interior__tag'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, opening.at + opening.length);
   fromTo(q('.interior__index'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, beat('corridor')[0] - 0.02);
   cards(tl, ctx, (s) => s);
-  tl.to(q('.interior__index, .interior__tag'), { autoAlpha: 0, duration: 0.01 }, EXIT - 0.004);
-  tl.fromTo(media, { clipPath: OPEN }, { clipPath: SLIT, duration: 0.999 - EXIT, ease: EASE.mask, immediateRender: false }, EXIT);
+  // The tag stays: the picture is in view until the price list has covered it.
+  tl.to(q('.interior__index'), { autoAlpha: 0, duration: 0.01 }, EXIT - 0.004);
 
   // The light layer (WebGL, when it is running) and the index follow the same scroll.
   const mark = markStop(q);
@@ -257,6 +255,7 @@ export function Interior() {
       className="interior"
       labelledBy="rooms-title"
       length={interior.vh}
+      covered
       passLength={Math.round(interior.vh * 0.6)}
       segments={SEGMENTS}
       build={build}

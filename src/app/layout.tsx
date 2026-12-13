@@ -3,11 +3,12 @@ import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { bootScript } from '@/lib/boot';
 import { MotionProvider } from '@/lib/motion';
-import { canonicalOrigin, isPreviewOnly, property } from '@/lib/property';
+import { canonicalOrigin, isPreviewOnly, placeName, property } from '@/lib/property';
 import './globals.css';
 import './chapters.css';
-import './polish.css';
 import './awards.css';
+import './gate.css';
+import './find.css';
 
 // Self-hosted, latin subset, variable. Licences: src/fonts/OFL-*.txt
 const display = localFont({
@@ -27,8 +28,8 @@ const body = localFont({
   fallback: ['system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
 });
 
-const title = `${property.name}, ${property.country}`;
-const description = `${property.name} is a lodge in ${property.country}. Fly in over the roof, see the rooms and send an enquiry about your stay.`;
+const title = `${property.name}, ${placeName}`;
+const description = `${property.name} is a lodge in ${placeName}. Fly in over the roof, see the rooms and send an enquiry about your stay.`;
 
 /**
  * Where the share image's absolute address comes from. No guessed domain: the confirmed one, else

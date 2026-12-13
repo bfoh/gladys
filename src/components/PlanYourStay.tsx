@@ -1,3 +1,4 @@
+import { contact, formatPhone } from '@/lib/property';
 import { EnquiryForm } from './EnquiryForm';
 
 export function PlanYourStay() {
@@ -21,6 +22,12 @@ export function PlanYourStay() {
             Your stay begins here.
           </h2>
           <p className="lede">Tell us your preferred dates, guest numbers and, if you like, a room.</p>
+          {contact.phone ? (
+            <p className="plan__call">
+              Or call{' '}
+              <a href={`tel:${contact.phone}`}>{formatPhone(contact.phone)}</a>
+            </p>
+          ) : null}
         </div>
 
         <div className="plan__form">

@@ -40,14 +40,12 @@ Dependencies are pinned to exact versions in `package.json` and `package-lock.js
 | 02 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 250vh |
 | 03 | Step inside: the walk through the rooms | `chapters/Interior.tsx` | 649vh; one film with a scroll curve |
 | 03b | Rooms and rates (price list) | `Rates.tsx` | — |
-| 05 | Every Angle | `chapters/EveryAngle.tsx` | 210vh |
-| 06 | Above It All | `chapters/AboveItAll.tsx` | 180vh |
-| 06b | Every view (curved strip) | `chapters/AngleStrip.tsx` | 130vh, turns with the scroll |
-| 07 | Crafted in Gold | `chapters/CraftedInGold.tsx` | not pinned; lamp loop |
-| 08 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
-| 09 | Closing | `Closing.tsx` | — |
+| 04 | Crafted in gold (the gate, drawn) | `chapters/TheGate.tsx` + `src/lib/gate/` | — |
+| 05 | Find us (drawn map, directions, phone numbers) | `FindUs.tsx` | — |
+| 06 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
+| 07 | Closing | `Closing.tsx` | — |
 
-The numbers are for these documents only; the page shows none. There is no 04: "Over the Wall" was removed on 2026-12-13 with the client's agreement, because it repeated the opening. Its source clip is still `media-src/film/over-the-wall.mp4`. Instead the header marks the section you are in. `GateJump.tsx` handles in-page links: near ones scroll, distant ones close two wine leaves, move the page behind them and open on the section. An unknown address gets `not-found.tsx`. The look and the motion rules are in `DESIGN.md`.
+The numbers are for these documents only; the page shows none. Five earlier sections were removed on 2026-12-13 with the client's agreement: "Over the Wall", "Every Angle", "Above It All" and the curved strip showed the outside again after the rooms, and "Crafted in Gold" was a lamp clip, replaced by the drawn gate. Their source clips are still in `media-src/film/`. The header marks the section you are in. `GateJump.tsx` handles in-page links: near ones scroll, distant ones close two wine leaves, move the page behind them and open on the section. An unknown address gets `not-found.tsx`. The look and the motion rules are in `DESIGN.md`.
 
 ## How the chapters behave
 
@@ -56,7 +54,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | Mode | When | What happens |
 | --- | --- | --- |
 | `still` | Motion off (system setting or the on-page switch), data saver or 2G, before hydration, or no JavaScript | Posters and copy in normal flow. Nothing pins, scrubs or loads frames. |
-| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 165vh, 02 170vh, 03 389vh, 05 and 06 155vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The strip holds and turns with the scroll; the walk through the rooms holds for 389vh in a 4:3 window with each room's card beneath it. |
+| `pass` | Phones and touch tablets with motion on | Each chapter holds on screen (hero 165vh, 02 170vh, 03 389vh) and runs its own scrubbed phone timeline (`buildPass`): the frame opens as it arrives, the picture settles from a push-in, the copy rises, and the lighter phone frames play. Upright phones get the vertical hero clip. The walk through the rooms holds for 389vh in a 4:3 window with each room's card beneath it. |
 | `cinema` | Desktop with a fine pointer and motion on | Each stage sticks with CSS `position: sticky`. One scrubbed GSAP timeline per chapter drives both the frames and the chapter's choreography, so scrolling back plays it backwards. |
 
 **The frame player.** `src/lib/framePlayer.ts` draws WebP frames onto a canvas.
@@ -95,12 +93,14 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - It lives in a plain module because a server layout cannot import strings from a `'use client'` file. An earlier version imported them from one, so the script never reached the HTML. That is now fixed.
 
 **3D.**
-- The curved strip after chapter 06 is a CSS 3D cylinder of five plates. On desktop it holds on screen for 130vh and the scroll turns it from the second view to the fourth, so all five are seen, with a gold line filling under it. It can also be dragged: free for two plates either way, then friction, and it eases back on release. The arrow keys turn it one view at a time. Each plate shows a tiny blurred preview until its picture loads. On phones it holds on screen for 130vh while the scroll carries the row sideways and settles on the next view; each plate swings away as it leaves the centre, and a gold line fills as you go. Screens under 620px tall are not held: desktop drifts as it passes, phones get a swipe row with the same swing (CSS scroll-driven animation, Chrome 115+ and Safari 26+).
-- The only WebGL is the gold ribbon beside the enquiry form (`RibbonLayer.tsx`, `src/lib/ribbonScene.ts`). It is desktop-only, and the static gold G replaces it everywhere else.
+- **The map** (`FindUs.tsx`, `src/app/find.css`) is `public/media/map.svg`, drawn by `node scripts/build-map.mjs` from OpenStreetMap around the `coordinates` in `property-config.json`. No Google code runs on the page: "Get directions" and "View on Google Maps" open the lodge's own Google listing. The OpenStreetMap credit must stay.
+- The only WebGL is the light layer over the walk inside (`src/lib/interiorFx.ts`), desktop only.
+- **The gate** (`chapters/TheGate.tsx`, `src/lib/gate/`) is an isometric SVG drawing, not a picture. `model.ts` holds the measurements and the camera, `art.ts` draws the parts from them, `gate.css` colours them for day and night. The proportions are judged from the property photograph, and the page says "not to scale". The gate swings on its hinge (drag it, or use the button), the lamps light the whole section, and four buttons move in on a part. It opens and lights itself once, when it reaches the middle of the screen. With motion off it stands open in daylight and every control still works, without movement.
+- **The price list covers the last room** on desktop: `ScrollFilm`'s `covered` prop holds the last frame for one more screen while the next section slides up over it.
 
 **Motion vocabulary.** Three eases are used throughout: `expo.out` for arrivals, `power4.inOut` for masks and wipes, and `power2.out` for UI. Headlines rise through line masks, and chapter seams are clip-path insets and slits rather than fades. Hidden states are only ever set by script, so the server HTML is complete.
 
-**Choreography.** Groups arrive as a wave, not a metronome: `wave()` in `src/lib/gsap.ts` gives start offsets whose gaps shrink by a quarter each time. It sets the seal and hero letters, and each chapter's copy (`copyIn` in `ScrollFilm.tsx`): the eyebrow fades in place, the display lines rise, the text follows. The hero's name rises as the seal opens; its tagline, intro and buttons land with the scroll, at the end of the descent. Exits go together, never in reverse order. **One section at a time:** every scroll animation finishes before the next section's begins. Phone chapters end their timeline when their hold ends (`bottom bottom`), the strip turns only while it is held, and the gold film's reveal ends as chapter 06 starts. Interface motion uses the CSS tokens in `globals.css` (`--ease-out`, `--duration-ui`, `--duration-press`, `--duration-sheet-in/out`): buttons press to 0.97, the header compacts with transforms only, the phone menu is a sheet that slides down (a fade with motion off), and the form's summary and result views fade up as they appear. Hover effects apply only to a mouse or trackpad.
+**Choreography.** Groups arrive as a wave, not a metronome: `wave()` in `src/lib/gsap.ts` gives start offsets whose gaps shrink by a quarter each time. It sets the seal and hero letters, and each chapter's copy (`copyIn` in `ScrollFilm.tsx`): the eyebrow fades in place, the display lines rise, the text follows. The hero's name rises as the seal opens; its tagline, intro and buttons land with the scroll, at the end of the descent. Exits go together, never in reverse order. **One section at a time:** every scroll animation finishes before the next section's begins. Phone chapters end their timeline when their hold ends (`bottom bottom`). Interface motion uses the CSS tokens in `globals.css` (`--ease-out`, `--duration-ui`, `--duration-press`, `--duration-sheet-in/out`): buttons press to 0.97, the header compacts with transforms only, the phone menu is a sheet that slides down (a fade with motion off), and the form's summary and result views fade up as they appear. Hover effects apply only to a mouse or trackpad.
 
 ## Where things are
 
@@ -109,18 +109,18 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | `property-config.json` | **The single source of business data**, rooms and rates included. Edit this, nothing else. |
 | `src/app/page.tsx`, `layout.tsx` | Page assembly, metadata, structured data, fonts, hero preload links |
 | `src/app/globals.css` | Tokens, header, form, plan and closing styles; extends `implementation/brand-tokens.css` |
-| `src/app/awards.css` | Loaded last: the gate between sections, the hovering camera, the lamps, type over film, hovers, the 404 |
-| `src/app/chapters.css` | Seal, chapters, wall trace, strip, evening, rooms, and the phone and still layouts |
+| `src/app/gate.css` | Loaded last: the drawn gate, its day and night palettes |
+| `src/app/awards.css` | The gate between sections, the hovering camera, the lamps, type over film, hovers, the 404 |
+| `src/app/chapters.css` | Seal, chapters, evening, rooms, and the phone and still layouts |
 | `src/components/ScrollFilm.tsx` | One chapter: poster, frame layers, sticky stage, scrubbed timeline, mode handling |
 | `src/components/chapters/` | The chapters, each a set of film segments plus a `build()` choreography |
 | `src/components/Seal.tsx` | The preloader exit |
-| `src/components/LoopFilm.tsx` | Poster-first looping clip with Pause/Play (chapter 05) |
 | `src/components/EnquiryForm.tsx`, `src/lib/enquiry.ts` | Form, validation, summary, WhatsApp/email links |
 | `src/lib/framePlayer.ts` | Canvas frame player, lazy wake/sleep |
 | `src/lib/scene.ts` | Scene mode, hero-progress bus, seal hand-off, room-select event |
 | `src/lib/sequences.ts`, `sequences.json` | Frame counts per clip and set (written by `scripts/count-frames.mjs`) |
 | `src/lib/boot.ts`, `src/lib/motion.tsx` | Pre-paint boot script; motion preference (system setting plus the on-page toggle) |
-| `scripts/prepare-web-media.sh` | Builds frames, loop and stills from the source clips |
+| `scripts/prepare-web-media.sh` | Builds frames and stills from the source clips |
 | `scripts/launch-check.mjs` | Publish-readiness check |
 | `media-src/` | Source clips and full-size stills (not served) |
 | `media-manifest.json` | Provenance and sizes of every generated asset |
@@ -244,7 +244,7 @@ Other config effects:
 - Exterior clips start from the client's one photograph (`reference/property-original.jpeg`) or from a frame of another clip.
 - The walk through the rooms is not AI video: it is a 3D scene built in Blender from the lodge's own photos of the corridor and rooms, and rendered. It is labelled "3D rendering" on the page.
 
-The page says so in the Above It All chapter, over the curved strip and in the footer.
+The page says so in the footer, and on the rooms themselves.
 
 The media pipeline:
 
@@ -252,7 +252,6 @@ The media pipeline:
 2. `scripts/prepare-web-media.sh [clip …]` writes what the site serves (needs ffmpeg with libwebp and libx264):
    - `public/media/seq/<clip>/d/` — desktop frames, 1280 wide at 12fps.
    - `public/media/seq/<clip>/m/` — upright-phone frames: cropped to what an upright screen shows (3:4, or 4:3 for windowed films), sized for it (540×720, 608×456, 560×420), and two to three times as many frames as a 6fps set. Tablets and phones on their side play the `d` sets.
-   - `public/media/loops/` — the lamp loop and its poster.
    - `public/media/stills/` — 640, 1280 and, where needed, 1920 WebP stills.
 3. `node scripts/count-frames.mjs` updates `src/lib/sequences.json`.
 
@@ -268,7 +267,7 @@ The media pipeline:
   - Fonts and scripts.
 - **Sequence frames:**
   - Load only near the scroll position.
-  - Scrolling the whole page fetches at most about 48 MB of frames on desktop or 17 MB on a phone.
+  - Scrolling the whole page fetches at most about 35 MB of frames on desktop or 10 MB on a phone.
   - `media-manifest.json` has the size of every set.
 - **Still mode:** no frames load.
 
