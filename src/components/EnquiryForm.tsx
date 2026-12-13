@@ -293,7 +293,10 @@ export function EnquiryForm() {
         : 'This site is not yet connected to the lodge, so your details have not gone anywhere. You can copy the summary to keep or share it yourself.';
     } else {
       heading = 'Not sent yet';
-      explanation = 'Check the summary, then choose how to send it. Nothing is sent until you send it in that app.';
+      explanation =
+        contact.whatsApp && !contact.email
+          ? 'Check the summary, then open WhatsApp. The message is written for you; press send there and it goes to the lodge.'
+          : 'Check the summary, then choose how to send it. Nothing is sent until you send it in that app.';
     }
 
     return (
@@ -361,7 +364,7 @@ export function EnquiryForm() {
           ) : null}
           {!sent && drafts && contact.whatsApp ? (
             <a className="btn btn--primary" href={whatsAppHref(contact.whatsApp, text)} target="_blank" rel="noopener noreferrer">
-              Open WhatsApp with this message
+              Open in WhatsApp
               <Arrow />
             </a>
           ) : null}
@@ -405,7 +408,13 @@ export function EnquiryForm() {
         </p>
         {!sent && drafts ? (
           <p className="enquiry-result__note">
-            WhatsApp and email links open a prepared draft on your device. This page cannot tell whether you sent it.
+            This page cannot tell whether you sent it.
+            {contact.phone ? (
+              <>
+                {' '}
+                No WhatsApp? Call <a href={`tel:${contact.phone}`}>{formatPhone(contact.phone)}</a>.
+              </>
+            ) : null}
           </p>
         ) : null}
       </div>

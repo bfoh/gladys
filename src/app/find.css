@@ -73,6 +73,9 @@
 }
 
 .find__phones li {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
   border-bottom: 1px solid var(--rule-strong);
 }
 
@@ -85,6 +88,13 @@
   font-variant-numeric: tabular-nums;
   color: var(--wine);
   text-decoration: none;
+}
+
+.find__phones .find__chat {
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
 }
 
 @media (hover: hover) and (pointer: fine) {

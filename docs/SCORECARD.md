@@ -47,7 +47,7 @@ Not tested: a real iPhone or Android phone, Firefox, screen readers, Lighthouse.
 
 ## What holds the score down now
 
-1. **The enquiry does not send.** Phone numbers are on the page; the form still needs a WhatsApp number or an email address from the owner.
+1. **No approved privacy wording** beside the form. The form itself now opens a written WhatsApp message to the lodge (added after the score).
 2. **The walk inside is long** (about 43% of the page before the map was added) and the Standard room, the plainest rendering, comes first.
 3. **The pictures:** AI exteriors from one photograph and 3D rooms. Real photos or drone footage would lift Design most.
 4. **Nothing on the name "Memorial"** or who Gladys was. Not invented; needs the owner.
