@@ -7,6 +7,7 @@ import { canonicalOrigin, isPreviewOnly, property } from '@/lib/property';
 import './globals.css';
 import './chapters.css';
 import './polish.css';
+import './awards.css';
 
 // Self-hosted, latin subset, variable. Licences: src/fonts/OFL-*.txt
 const display = localFont({
@@ -26,39 +27,42 @@ const body = localFont({
   fallback: ['system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
 });
 
-const title = `${property.name} — ${property.country}`;
+const title = `${property.name}, ${property.country}`;
 const description = `${property.name} is a lodge in ${property.country}. Fly in over the roof, see the rooms and send an enquiry about your stay.`;
+
+/**
+ * Where the share image's absolute address comes from. No guessed domain: the confirmed one, else
+ * the address the host reports for this deployment, else there is no share image.
+ */
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const origin = canonicalOrigin ?? (host ? `https://${host}` : null);
+const image = {
+  url: '/media/og.jpg',
+  width: 1200,
+  height: 630,
+  alt: `The ${property.name} logo beside the lodge at night, its gate lamps lit.`,
+};
 
 export const metadata: Metadata = {
   title,
   description,
-  // No guessed domain: canonical and absolute social image URLs appear only once canonicalOrigin is configured.
-  ...(canonicalOrigin
-    ? {
-        metadataBase: new URL(canonicalOrigin),
-        alternates: { canonical: '/' },
-        openGraph: {
-          type: 'website',
-          title,
-          description,
-          url: '/',
-          siteName: property.name,
-          locale: 'en_GH',
-          images: [
-            {
-              url: '/media/hero-desktop.jpg',
-              width: 1920,
-              height: 1080,
-              alt: `${property.name} seen from outside its gate, beneath a wide sky.`,
-            },
-          ],
-        },
-        twitter: { card: 'summary_large_image', title, description, images: ['/media/hero-desktop.jpg'] },
-      }
-    : {
-        openGraph: { type: 'website', title, description, siteName: property.name, locale: 'en_GH' },
-        twitter: { card: 'summary', title, description },
-      }),
+  ...(origin ? { metadataBase: new URL(origin) } : {}),
+  // The canonical address appears only once canonicalOrigin is configured.
+  ...(canonicalOrigin ? { alternates: { canonical: '/' } } : {}),
+  openGraph: {
+    type: 'website',
+    title,
+    description,
+    siteName: property.name,
+    locale: 'en_GH',
+    ...(origin ? { url: '/', images: [image] } : {}),
+  },
+  twitter: {
+    card: origin ? 'summary_large_image' : 'summary',
+    title,
+    description,
+    ...(origin ? { images: [image.url] } : {}),
+  },
   // A preview build must not be indexed.
   robots: isPreviewOnly || !canonicalOrigin ? { index: false, follow: false } : { index: true, follow: true },
   formatDetection: { telephone: false },

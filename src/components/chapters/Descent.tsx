@@ -1,8 +1,8 @@
 'use client';
 
 import { EASE, wave } from '@/lib/gsap';
+import { HERO_POSTER } from '@/lib/hero';
 import { property } from '@/lib/property';
-import { frameSrc } from '@/lib/sequences';
 import { Arrow } from '../Arrow';
 import { Line, ScrollFilm, type BuildContext, type FilmSegment, type Timeline } from '../ScrollFilm';
 
@@ -20,12 +20,6 @@ const SEGMENTS: readonly FilmSegment[] = [
     focus: { x: 0.5, y: 0.6 },
   },
 ];
-
-/** The opening frame of each version doubles as the poster, so the canvas takes over without a jump. */
-export const HERO_POSTER = {
-  landscape: frameSrc('hero-descent', 'd'),
-  portrait: frameSrc('hero-descent', 'm'),
-} as const;
 
 const NAME = 'GLADYS'.split('');
 /** Arrival delays per letter, in ms: the gaps shrink (80, 60, 45…) so the name rises as a wave. */
@@ -65,8 +59,8 @@ function rail({ fromTo, q }: BuildContext, tl: Timeline, from: number, to: numbe
   fromTo(q('.descent__rail-fill'), { scaleY: 0 }, { scaleY: 1, duration: to - from }, from);
   stops.forEach((stop, i) => {
     const reach = from + i * step;
-    fromTo(stop, { opacity: 0.62 }, { opacity: 1, duration: 0.03 }, Math.max(from - 0.03, reach - 0.015));
-    if (i < stops.length - 1) tl.to(stop, { opacity: 0.62, duration: 0.03 }, reach + step - 0.015);
+    fromTo(stop, { opacity: 0.82 }, { opacity: 1, duration: 0.03 }, Math.max(from - 0.03, reach - 0.015));
+    if (i < stops.length - 1) tl.to(stop, { opacity: 0.82, duration: 0.03 }, reach + step - 0.015);
   });
   tl.to(q('.descent__rail'), { opacity: 0, x: 12, duration: 0.05, ease: EASE.ui }, to + 0.005);
 }
@@ -81,14 +75,14 @@ function landing({ fromTo, q }: BuildContext, at: number) {
   const starts = wave(lines.length + 2, 0.035).map((s) => at + 0.02 + s);
   fromTo(q('.descent__rule'), { scaleX: 0 }, { scaleX: 1, duration: 0.08, ease: EASE.mask }, at);
   lines.forEach((line, i) =>
-    fromTo(line, { yPercent: 110 }, { yPercent: 0, duration: 0.16, ease: EASE.arrive }, starts[i]),
+    fromTo(line, { yPercent: 140 }, { yPercent: 0, duration: 0.16, ease: EASE.arrive }, starts[i]),
   );
   fromTo(q('.descent__intro'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.1, ease: EASE.ui }, starts[lines.length]);
   fromTo(q('.descent__actions'), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.1, ease: EASE.ui }, starts[lines.length + 1]);
 }
 
 /**
- * 01 · Descent, desktop (fractions of the chapter, 340vh pinned):
+ * 01 · Descent, desktop (fractions of the chapter, 290vh pinned):
  *   0.00–0.30  the name lifts away over the camera; the rail arrives and starts to fill
  *   0.30–0.56  the top scrim clears as the roof rises
  *   0.04–0.60  rail fills: from the sky → over the roof → at the gate; it leaves at 0.61
@@ -107,7 +101,7 @@ function build(tl: Timeline, ctx: BuildContext) {
 }
 
 /**
- * Phones (170vh held from the top of the page, so the whole timeline is the hold). The same
+ * Phones (165vh held from the top of the page, so the whole timeline is the hold). The same
  * story in a tall frame, the upright clip played backwards so the camera comes down from the
  * sky to the gate. The picture pushes in slowly as it sinks (which also hides the steps
  * between phone frames), and the invitation lands at the foot with its scrim.
@@ -132,8 +126,8 @@ export function Descent() {
     <ScrollFilm
       className="descent"
       labelledBy="descent-title"
-      length={340}
-      passLength={170}
+      length={290}
+      passLength={165}
       segments={SEGMENTS}
       warm={12}
       build={build}
@@ -177,7 +171,7 @@ export function Descent() {
           ))}
         </ol>
       </div>
-      <div className="descent__rest">
+      <div className="descent__rest" data-focus-at="0.94">
         <span className="descent__rule" aria-hidden="true" />
         <p className="descent__tagline">
           <Line>A gracious arrival.</Line>

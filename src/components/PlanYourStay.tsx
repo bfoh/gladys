@@ -1,4 +1,3 @@
-import { isPreviewOnly } from '@/lib/property';
 import { EnquiryForm } from './EnquiryForm';
 
 export function PlanYourStay() {
@@ -16,21 +15,12 @@ export function PlanYourStay() {
           decoding="async"
         />
       </div>
-      <p className="plan__over" aria-hidden="true">
-        <span className="eyebrow">08 · Your stay</span>
-      </p>
       <div className="plan__grid">
         <div className="plan__intro">
           <h2 id="plan-title" className="display plan__title">
             Your stay begins here.
           </h2>
           <p className="lede">Tell us your preferred dates, guest numbers and, if you like, a room.</p>
-          {/* Wide screens only, where it replaces the copy under the submit button (same wording as EnquiryForm). */}
-          <p className="plan__note">
-            {isPreviewOnly
-              ? 'Preview site: reviewing your enquiry does not send it. Dates are a request, not live availability.'
-              : 'Dates are a request, not live availability. Nothing is booked or charged here.'}
-          </p>
         </div>
 
         <div className="plan__form">

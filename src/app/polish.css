@@ -1,77 +1,19 @@
 /*
- * Polish pass, 2026-12-06: overrides for chapters 04-06 (the approach, the lodge, above it all),
+ * Polish pass, 2026-12-06: overrides for chapters 05-06 (the lodge, above it all),
  * loaded after chapters.css. Kept in its own file so it can be reviewed or dropped as one piece.
  */
 
-/* ---------- 04 · The approach ---------- */
-
 /*
- * The scrim only darkens where the copy sits. Desktop: the lower-left corner (about the bottom
- * half of the left 55%), clear everywhere else, so the grey walls stay grey.
+ * Desktop: the gold frame the orbit opens from sits centred under the fixed header, with 40px of
+ * plum above and below. The timeline sets the picture's clip to the same box (FRAME_MARGIN in EveryAngle.tsx).
  */
-.otw .chapter__scrim--left {
-  background: linear-gradient(
-    0deg,
-    rgba(var(--scrim), 0.86) 0%,
-    rgba(var(--scrim), 0.62) 24%,
-    rgba(var(--scrim), 0.34) 40%,
-    rgba(var(--scrim), 0) 52%
-  );
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 30%, transparent 56%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 30%, transparent 56%);
-}
-
-/* Phones: nothing above 55% of the height, about 80% at the foot, so the headline holds over the rails. */
-@media (max-width: 767px) {
-  .otw .chapter__scrim--left {
-    background: linear-gradient(
-      0deg,
-      rgba(var(--scrim), 0.8) 0%,
-      rgba(var(--scrim), 0.7) 18%,
-      rgba(var(--scrim), 0.48) 32%,
-      rgba(var(--scrim), 0) 45%
-    );
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
-
-/*
- * Desktop: the gold frame 04 closes into and 05 opens from sits centred under the fixed header,
- * with 40px of plum above and below. The picture's clip is set to the same box by the timelines
- * (FRAME_MARGIN in OverTheWall.tsx and EveryAngle.tsx).
- */
-:is(.otw, .angles)[data-mode='cinema'] .chapter__hairline {
+.angles[data-mode='cinema'] .chapter__hairline {
   inset: calc(var(--header-h-compact) + 40px) 9% 40px 9%;
 }
 
 /* ---------- 05 · The lodge ---------- */
 
-/*
- * Desktop: a smaller dial, seated low on the forecourt. The ring box now covers the stage, so
- * the readout can sit in the bottom-right corner; the dial itself is placed by .ring__tilt and
- * the vanishing point stays on the dial's centre.
- */
-.angles[data-mode='cinema'] .ring {
-  --size: min(34vw, 490px);
-  --seat: clamp(70px, 10.5vh, 104px);
-  inset: 0;
-  width: auto;
-  height: auto;
-  margin: 0;
-  perspective-origin: 50% calc(100% - var(--seat));
-}
-
-.angles[data-mode='cinema'] .ring__tilt {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--seat) - var(--size) / 2);
-  width: var(--size);
-  height: var(--size);
-  margin-left: calc(var(--size) / -2);
-  transform: rotateX(78deg);
-}
-
+/* Desktop: the turn's readout, in the bottom-right corner. */
 .angles[data-mode='cinema'] .ring__readout {
   left: auto;
   top: auto;
@@ -172,22 +114,6 @@
 }
 
 /* ---------- Round two (from the second review) ---------- */
-
-/* 04 · Desktop: the wash reaches the headline at mid-height, still only on the left. */
-.otw .chapter__scrim--left {
-  background: linear-gradient(0deg, rgba(var(--scrim), 0.88) 0%, rgba(var(--scrim), 0.72) 30%, rgba(var(--scrim), 0.44) 48%, rgba(var(--scrim), 0) 64%);
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 60%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 34%, transparent 60%);
-}
-
-/* 04 · Phones: the wash starts above the chapter label, not at the body copy. */
-@media (max-width: 767px) {
-  .otw .chapter__scrim--left {
-    background: linear-gradient(0deg, rgba(var(--scrim), 0.88) 0%, rgba(var(--scrim), 0.78) 30%, rgba(var(--scrim), 0.5) 50%, rgba(var(--scrim), 0) 68%);
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
 
 /* 05 · Wide screens: the same wine wash as its neighbours, down the left behind the copy, not a grey pool. */
 @media (min-width: 768px) {

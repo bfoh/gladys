@@ -13,24 +13,21 @@ const PLATES = [
   { name: 'orbit-34', caption: 'Three-quarter', at: 0.76 },
 ] as const;
 
-const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
-
-/** Plum margin above and below the framed picture on desktop, in px. Keep in step with polish.css and OverTheWall. */
+/** Plum margin above and below the framed picture on desktop, in px. Keep in step with polish.css. */
 const FRAME_MARGIN = 40;
 
-/** Desktop: the gold frame 04 closed into, centred under the fixed header. The chapter opens from it. */
+/** Desktop: the gold frame the chapter opens from, centred under the fixed header, on the same wine as the price list before it. */
 function framed(root: HTMLElement): string {
   const header = parseFloat(getComputedStyle(root).getPropertyValue('--header-h-compact')) || 66;
   return `inset(${header + FRAME_MARGIN}px 9% ${FRAME_MARGIN}px 9%)`;
 }
 
-/** 05 · Every angle. The camera rises to roof height and arcs round to the front; a gold dial turns with it. */
+/** 05 · Every angle. The camera rises to roof height and arcs round to the front; a gold readout counts the turn. */
 function build(tl: Timeline, { copyIn, fromTo, gsap, q, root }: BuildContext) {
   fromTo(q('.chapter__media'), { clipPath: () => framed(root) }, { clipPath: 'inset(0px 0% 0px 0%)', duration: 0.12, ease: EASE.mask }, 0);
   fromTo(q('.chapter__hairline'), { opacity: 1, scale: 1 }, { opacity: 0, scale: 1.16, duration: 0.12, ease: EASE.mask }, 0);
   copyIn('.angles__copy', 0.08);
   fromTo(q('.ring'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.12, ease: EASE.arrive }, 0.06);
-  fromTo(q('.ring__dial'), { rotation: 0 }, { rotation: -90, duration: 1 }, 0);
 
   const readout = q('.ring__deg')[0];
   const turn = { deg: 0 };
@@ -45,7 +42,7 @@ function build(tl: Timeline, { copyIn, fromTo, gsap, q, root }: BuildContext) {
 }
 
 /**
- * Phones: the stage arrives inside 04's gold frame and opens to full bleed as the frame
+ * Phones: the stage arrives inside a gold frame and opens to full bleed as the frame
  * lifts away. While it holds, the copy rises and a gold readout counts the orbit round.
  */
 function buildPass(tl: Timeline, ctx: BuildContext) {
@@ -67,8 +64,9 @@ export function EveryAngle() {
       id="lodge"
       className="angles"
       labelledBy="angles-title"
-      length={300}
-      passLength={160}
+      land={0.2}
+      length={210}
+      passLength={155}
       segments={SEGMENTS}
       build={build}
       buildPass={buildPass}
@@ -80,34 +78,14 @@ export function EveryAngle() {
       <div className="chapter__scrim chapter__scrim--top" aria-hidden="true" />
       <div className="chapter__hairline" aria-hidden="true" />
       <div className="chapter__copy angles__copy">
-        <p className="eyebrow">05 · The lodge</p>
         <h2 id="angles-title" className="chapter__title">
-          <Line>Seen from</Line>
-          <Line>every side.</Line>
+          <Line>Round to</Line>
+          <Line>the front.</Line>
         </h2>
-        <p className="chapter__text">Rise to the roofline and circle from the gate to the full front of the house.</p>
+        <p className="chapter__text">Up over the gate, then square on to the house.</p>
       </div>
 
       <div className="ring" aria-hidden="true">
-        <div className="ring__tilt">
-          <div className="ring__dial">
-            <svg viewBox="0 0 400 400">
-              <circle cx="200" cy="200" r="196" />
-              <circle cx="200" cy="200" r="172" className="ring__inner" />
-              {TICKS.map((deg) => (
-                <line
-                  key={deg}
-                  x1="200"
-                  y1="4"
-                  x2="200"
-                  y2={deg % 30 === 0 ? 30 : 16}
-                  transform={`rotate(${deg} 200 200)`}
-                  className={deg % 90 === 0 ? 'ring__tick ring__tick--major' : 'ring__tick'}
-                />
-              ))}
-            </svg>
-          </div>
-        </div>
         <p className="ring__readout">
           <span className="ring__deg">000°</span>
           <span className="ring__label">Orbit</span>

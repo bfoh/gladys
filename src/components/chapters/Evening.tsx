@@ -8,22 +8,34 @@ const SEGMENTS: readonly FilmSegment[] = [
   { clip: 'day-to-night', from: 0.26, to: 0.96, fade: 0, focus: { x: 0.5, y: 0.62 } },
 ];
 
+/** The gate lamps on the last frame of the film, in its own 1280x720 coordinates. */
+const LAMPS = [
+  [523, 467],
+  [785, 485],
+] as const;
+
+/** Once night has fallen the lamps' glow is laid over the picture, where it breathes (CSS) while the page rests. */
+function lamps({ fromTo, q }: Pick<BuildContext, 'fromTo' | 'q'>, at: number) {
+  fromTo(q('.evening__lamps'), { opacity: 0 }, { opacity: 1, duration: 0.1 }, at);
+}
+
 /**
  * 02 · First light to last lamp. The gate swings open; the gap between its leaves widens
  * into a window onto the house, which goes from day through golden hour to blue dusk
  * while the page darkens from ivory to wine to deep wine and the lamps come on.
  */
 function build(tl: Timeline, { copyIn, fromTo, q }: BuildContext) {
-  copyIn('.evening__gate', 0.03);
-  tl.to(q('.evening__gate'), { opacity: 0, duration: 0.06 }, 0.24);
+  // "Through the gate." is there from the first frame: the chapter arrives as a finished page.
+  tl.to(q('.evening__gate'), { opacity: 0, duration: 0.05 }, 0.22);
   fromTo(q('[data-film-layer="1"]'), { clipPath: 'inset(0% 52% 0% 48%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.14, ease: EASE.mask }, 0.24);
-  copyIn('.evening__a', 0.36);
+  copyIn('.evening__a', 0.28);
   // "From first light" stays for the whole chapter, so the sentence is complete when "to the
   // last lamp." lands. It turns ivory as the page behind it darkens to wine.
   tl.to(q('.evening__a .evening__line'), { color: '#f5efe6', duration: 0.16 }, 0.5);
   fromTo(q('.evening__bg--wine'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.48);
   fromTo(q('.evening__bg--deep'), { opacity: 0 }, { opacity: 1, duration: 0.18 }, 0.68);
   copyIn('.evening__b', 0.8);
+  lamps({ fromTo, q }, 0.84);
 }
 
 /**
@@ -37,6 +49,7 @@ function buildPass(_tl: Timeline, { copyIn, fromTo, q, pin }: BuildContext) {
   copyIn('.evening__a', 0.16, 0.6);
   fromTo(q('.evening__bg--deep'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.44);
   copyIn('.evening__b', 0.58, 0.6);
+  lamps({ fromTo, q }, 0.88);
 }
 
 export function Evening() {
@@ -45,8 +58,9 @@ export function Evening() {
       id="evening"
       className="evening"
       labelledBy="evening-title"
-      length={330}
-      passLength={220}
+      land={0.02}
+      length={250}
+      passLength={170}
       segments={SEGMENTS}
       build={build}
       buildPass={buildPass}
@@ -56,13 +70,27 @@ export function Evening() {
           <span className="evening__bg--deep" />
         </div>
       }
+      onPicture={
+        <svg className="evening__lamps" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="lamp-glow">
+              <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.95" />
+              <stop offset="0.18" stopColor="#ffb44a" stopOpacity="0.5" />
+              <stop offset="0.5" stopColor="#ff9a2a" stopOpacity="0.14" />
+              <stop offset="1" stopColor="#ff9a2a" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {LAMPS.map(([x, y]) => (
+            <circle key={x} cx={x} cy={y} r="120" fill="url(#lamp-glow)" />
+          ))}
+        </svg>
+      }
       poster={{
         ...still('night'),
         alt: 'The lodge at night: warm light in the veranda, the amber lamps lit on the gateposts and a deep blue sky.',
       }}
     >
       <div className="evening__gate" aria-hidden="true">
-        <p className="eyebrow">02 · Evening</p>
         <p>
           <Line>Through the gate.</Line>
         </p>
@@ -71,7 +99,6 @@ export function Evening() {
         From first light to the last lamp
       </h2>
       <div className="evening__a" aria-hidden="true">
-        <p className="eyebrow">02 · Evening</p>
         <p className="evening__line">
           <Line>From first light</Line>
         </p>

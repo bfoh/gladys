@@ -5,6 +5,15 @@ import raw from '@config';
  * in the codebase should hard-code a phone number, address, price or claim.
  * Unknown values stay null and the matching UI stays hidden.
  */
+export type RoomRate = {
+  /** Unique within the room; used by the enquiry form. */
+  id: string;
+  /** What sets this rate apart, in the lodge's words ("With A.C."). Null when the room has one plain rate. */
+  label: string | null;
+  /** Nightly rate in Ghana cedis, tax included. */
+  ghs: number;
+};
+
 export type Room = {
   id: string;
   name: string;
@@ -14,10 +23,14 @@ export type Room = {
   summary: string | null;
   /** Maximum guests, once the lodge confirms it. */
   guests: number | null;
-  /** Nightly rate in Ghana cedis, once the lodge confirms it. Null shows "Rate on request". */
-  rateGHS: number | null;
-  /** Picture under /media/stills (<still>-640.webp and -1280.webp), shown where the film does not play. */
-  still: string;
+  /** Nightly rates, as the lodge gave them. Empty shows "Rate on request". */
+  rates: RoomRate[];
+  /**
+   * Picture under /media/stills (<still>-640.webp and -1280.webp), shown where the film does not
+   * play. Null: no picture of this room yet, so it is left out of the tour and appears only in the
+   * price list and the enquiry form.
+   */
+  still: string | null;
   /**
    * True until the owner has approved the room's 3D rendering as a fair picture of it. Blocks
    * launch (scripts/launch-check.mjs). The picture is labelled "3D rendering" either way.
@@ -99,7 +112,33 @@ export const canonicalOrigin: string | null = (() => {
 export const isPreviewOnly =
   property.mode !== 'live' || (!contact.whatsApp && !contact.email && !contact.enquiryEndpoint);
 
-export const rooms: Room[] = (property.rooms ?? []).filter((r) => r && r.id && r.name);
+/** Every room, in the order the film visits them. Rates that are not a positive number are dropped. */
+export const rooms: Room[] = (property.rooms ?? [])
+  .filter((r) => r && r.id && r.name)
+  .map((r) => ({ ...r, rates: (r.rates ?? []).filter((rate) => formatRate(rate.ghs) !== null) }));
+
+/** The rooms that have a picture: the ones the tour shows. */
+export const tourRooms = rooms.filter((r): r is Room & { still: string } => Boolean(r.still));
+
+const lowestRate = (room: Room) => Math.min(...room.rates.map((rate) => rate.ghs));
+/** For the price list and the form: lowest rate first, rooms without a rate last. */
+export const roomsByRate: Room[] = [...rooms]
+  .sort((a, b) => (lowestRate(a) === lowestRate(b) ? 0 : lowestRate(a) - lowestRate(b)))
+  .map((r) => ({ ...r, rates: [...r.rates].sort((a, b) => a.ghs - b.ghs) }));
+
+export type RoomChoice = { value: string; label: string; rate: string | null };
+/** The enquiry form's value for one rate of a room. The room's id alone means the room at any rate. */
+export const choiceValue = (room: Room, rate: RoomRate) => (room.rates.length > 1 ? `${room.id}:${rate.id}` : room.id);
+/** What the enquiry form offers: each room, and each of its rates where it has several. */
+export const roomChoices: RoomChoice[] = roomsByRate.flatMap((room) => {
+  const each = room.rates.map((rate) => ({
+    value: choiceValue(room, rate),
+    label: rate.label ? `${room.name}, ${rate.label.charAt(0).toLowerCase()}${rate.label.slice(1)}` : room.name,
+    rate: formatRate(rate.ghs),
+  }));
+  if (each.length === 1) return each;
+  return [{ value: room.id, label: each.length ? `${room.name}, either option` : room.name, rate: null }, ...each];
+});
 
 /** "GH₵ 1,200" when a rate is configured, otherwise null. */
 export function formatRate(rate: number | null): string | null {

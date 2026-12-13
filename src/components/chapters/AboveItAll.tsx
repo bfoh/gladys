@@ -72,21 +72,22 @@ function buildPass(_tl: Timeline, ctx: BuildContext) {
   }
 }
 
-const WALL_A = 'M302 716 L124 212 L246 180';
-const WALL_B = 'M848 2 L1262 548 L935 716';
+// Measured on the last frame of top-down (the tops of the wall's piers), 2026-12-13.
+const WALL_A = 'M289 720 L122 211 L243 178';
+const WALL_B = 'M881 0 L1264 559 L922 720';
 const NODES = [
-  [124, 212],
-  [246, 180],
-  [1262, 548],
+  [122, 211],
+  [1264, 559],
 ] as const;
 
 export function AboveItAll() {
   return (
     <ScrollFilm
+      id="above"
       className="above"
       labelledBy="above-title"
-      length={250}
-      passLength={160}
+      length={180}
+      passLength={155}
       segments={SEGMENTS}
       build={build}
       buildPass={buildPass}
@@ -104,16 +105,15 @@ export function AboveItAll() {
         ))}
       </svg>
       <div className="chapter__copy above__copy">
-        <p className="eyebrow">06 · Above it all</p>
         <h2 id="above-title" className="chapter__title">
-          <Line>The whole compound,</Line>
+          <Line>The whole compound</Line>
           <Line>within its walls.</Line>
         </h2>
-        <p className="chapter__text">A broad hipped roof, a paved forecourt and a boundary wall the whole way round.</p>
+        <p className="chapter__text">As a drone would see it. These aerial views are renderings, made from a photograph of the lodge.</p>
       </div>
       <p className="above__plan" aria-hidden="true">
         <span className="eyebrow">Plan view</span>
-        <span className="above__plan-note">The compound wall, traced from above.</span>
+        <span className="above__plan-note">The wall, traced over the rendering.</span>
       </p>
     </ScrollFilm>
   );

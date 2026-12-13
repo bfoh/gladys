@@ -1,23 +1,27 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { watchNear } from '@/lib/framePlayer';
 import { loadGsap } from '@/lib/gsap';
 import { requestScrollRefresh, useSceneMode } from '@/lib/scene';
 import { useReveal } from '@/lib/useReveal';
 import { Line } from '../ScrollFilm';
 
+/** The views the films above do not show. `preview` is the picture at 24px wide, shown until it loads. */
 const VIEWS = [
-  { name: 'aerial-high', caption: 'Over the palms', alt: 'The lodge and its compound from high above, palms and rooftops around it.' },
-  { name: 'orbit-34', caption: 'Three-quarter', alt: 'The lodge from a three-quarter angle at roof height.' },
-  { name: 'aerial-side', caption: 'Side elevation', alt: 'The side of the lodge from the air, with the boundary wall below.' },
-  { name: 'overhead', caption: 'Straight down', alt: 'The hipped roof seen from directly above.' },
-  { name: 'aerial-rear', caption: 'From behind', alt: 'The back of the lodge and the compound from the air.' },
-  { name: 'orbit-front-high', caption: 'Over the gate', alt: 'The front of the lodge from above the gate.' },
-  { name: 'veranda', caption: 'Veranda', alt: 'The columned upper veranda behind the gateposts.' },
-  { name: 'egg-lamps', caption: 'Gate lamps', alt: 'The two amber egg lamps on the gateposts.' },
+  { name: 'veranda', caption: 'Veranda', alt: 'The columned upper veranda behind the gateposts.',
+    preview: '/9j/4AAQSkZJRgABAgAASABIAAD//gAQTGF2YzYxLjE5LjEwMAD/2wBDAAgSEhUSFRgYGBgYGB0bHR4eHh0dHR0eHh4gICAmJiYgICAeHiAgJCQmJikqKScnJicqKi0tLTY2MzM/P0FNTV3/xABoAAEBAQEAAAAAAAAAAAAAAAAEBQcGAQEBAAAAAAAAAAAAAAAAAAABAhAAAgADBQYHAQAAAAAAAAAAAQIAIRExAwQTEkEyYSIFI2KxgvDxUxRREQEBAQEAAAAAAAAAAAAAAAAAAREx/8AAEQgADQAYAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8Asv1S9DEZS1W2pko+YCepl2GYBIHdoDbbAv0ZgxVUTttpkJnmM2O2OZbFk3xGXd8obYZmhmZ8BKK5R2Nbw2LW8NF16vENnAzi7mN/T79MZYzGiFToqV3ZWny4Q/ufa0O2jH//2Q==' },
+  { name: 'aerial-side', caption: 'Side elevation', alt: 'The side of the lodge from the air, with the boundary wall below.',
+    preview: '/9j/4AAQSkZJRgABAgAASABIAAD//gAQTGF2YzYxLjE5LjEwMAD/2wBDAAgSEhUSFRgYGBgYGB0bHR4eHh0dHR0eHh4gICAmJiYgICAeHiAgJCQmJikqKScnJicqKi0tLTY2MzM/P0FNTV3/xABkAAADAQEAAAAAAAAAAAAAAAAHBgUCBAEBAQEAAAAAAAAAAAAAAAAAAQMEEAACAQMBCAMBAAAAAAAAAAABAgMhABFRQWExIgShEhORsXIyEQEBAQAAAAAAAAAAAAAAAAARAAH/wAARCAANABgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCXCesdKHxqGHkcHh9W1qZVTnbJxXQnNwWBUK2TUDdsF7SZmcIdoPYXEcbQ5ml3SSS+uQ1/k7xkjtQWj++TSzHHGB0sg48jmv5Nj/wXQfFkt//Z' },
+  { name: 'egg-lamps', caption: 'Gate lamps', alt: 'The two amber egg lamps on the gateposts.',
+    preview: '/9j/4AAQSkZJRgABAgAASABIAAD//gAQTGF2YzYxLjE5LjEwMAD/2wBDAAgSEhUSFRgYGBgYGB0bHR4eHh0dHR0eHh4gICAmJiYgICAeHiAgJCQmJikqKScnJicqKi0tLTY2MzM/P0FNTV3/xABiAAEBAQEAAAAAAAAAAAAAAAAGBQIHAQEBAAAAAAAAAAAAAAAAAAACARAAAgEEAQMFAQAAAAAAAAAAAQIRMQMhABMSBXFTgfAiBEERAQEBAQEAAAAAAAAAAAAAAAABETEh/8AAEQgADQAYAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8ARN3S2IPE+YK4Ar77NPcrV1gWUpXK5kzjGy/0XX5GXAAJFNJ85N8r0p9QRMVrXVtlHsdht30uIxUhzB/mRIOzOv5Gk7Vy5EBis1jxupueo2r1H//Z' },
+  { name: 'aerial-rear', caption: 'From behind', alt: 'The back of the lodge and the compound from the air.',
+    preview: '/9j/4AAQSkZJRgABAgAASABIAAD//gAQTGF2YzYxLjE5LjEwMAD/2wBDAAgSEhUSFRgYGBgYGB0bHR4eHh0dHR0eHh4gICAmJiYgICAeHiAgJCQmJikqKScnJicqKi0tLTY2MzM/P0FNTV3/xABiAAADAQAAAAAAAAAAAAAAAAADBQQGAQEBAAAAAAAAAAAAAAAAAAADBBAAAQMDBAEFAQAAAAAAAAAAAQIAEVEDEmExIRMEYiOxoSJSEQEBAQEAAAAAAAAAAAAAAAARAAIB/8AAEQgADQAYAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8AoQu90JkRKawTxzAZQbikiSJGu+h0avy1nG2KR8Bg7V7T9ObL3lboz2dFUIuZEgwTUTFXl8/WXpPF903c/wBRbXxrju4uq3/AahAt/9k=' },
+  { name: 'aerial-high', caption: 'Over the palms', alt: 'The lodge and its compound from high above, palms and rooftops around it.',
+    preview: '/9j/4AAQSkZJRgABAgAASABIAAD//gAQTGF2YzYxLjE5LjEwMAD/2wBDAAgSEhUSFRgYGBgYGB0bHR4eHh0dHR0eHh4gICAmJiYgICAeHiAgJCQmJikqKScnJicqKi0tLTY2MzM/P0FNTV3/xABiAAEBAQEAAAAAAAAAAAAAAAADBAcGAQEBAAAAAAAAAAAAAAAAAAACAxAAAQQCAQUBAQEAAAAAAAAAASEDAhEAMRJBYRORcRQEIhEAAwEBAQAAAAAAAAAAAAAAACERUQEx/8AAEQgADQAYAwEiAAIRAAMRAP/aAAwDAQACEQMRAD8AOJedjEQmY1EXZ6ECkA6Yxi/AR4vEmN7uiDW8q/niJsNnVCWkJqHJT9xPFGwFKXv4mSiK3l8I3XneDg/1XArFQUKZwfk7T9ZtDjEPzTvYbmukopmV+OHf3hGsP//Z' },
 ] as const;
 
-/** Degrees between neighbouring plates on the curved strip (26vw plates on a 70vw radius). */
+/** Degrees between neighbouring plates on the curved strip (32vw plates on an 86vw radius). */
 const STEP = 23;
 
 /** Phones tall enough to hold the heading and the row on one screen. */
@@ -56,6 +60,40 @@ export function AngleStrip() {
     return () => tall.removeEventListener('change', update);
   }, [mode]);
 
+  // All the pictures load as the section nears, so none turns into view as an empty plate.
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    return watchNear(
+      root,
+      () =>
+        root.querySelectorAll('img').forEach((img) => {
+          img.fetchPriority = 'high'; // ahead of the film frames still coming in on a slow connection
+          img.loading = 'eager';
+        }),
+      () => {},
+      '300% 0px',
+    );
+  }, []);
+
+  // Arrow keys turn the strip one view at a time: through the page scroll while it is held,
+  // by scrolling the row itself otherwise.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    const root = ref.current;
+    if (!step || !root) return;
+    event.preventDefault();
+    if (held) {
+      const run = root.offsetHeight - window.innerHeight;
+      const top = root.getBoundingClientRect().top + window.scrollY;
+      const gaps = mode === 'cinema' ? VIEWS.length - 3 : VIEWS.length - 1;
+      const at = Math.round(((window.scrollY - top) / run) * gaps) + step;
+      window.scrollTo({ top: top + (Math.min(gaps, Math.max(0, at)) / gaps) * run, behavior: 'smooth' });
+    } else {
+      event.currentTarget.scrollBy({ left: step * event.currentTarget.clientWidth * 0.8, behavior: 'smooth' });
+    }
+  };
+
   // Desktop: the cylinder.
   useEffect(() => {
     const root = ref.current;
@@ -68,7 +106,7 @@ export function AngleStrip() {
       const viewport = root.querySelector<HTMLElement>('.strip__viewport');
       if (!ring || !viewport) return;
       const plates = Array.from(root.querySelectorAll<HTMLElement>('.strip__plate'));
-      const radius = () => window.innerWidth * 0.7;
+      const radius = () => window.innerWidth * 0.86;
       const turn = { scroll: 0, drag: 0 };
       // Plates turned far round the cylinder would pass behind the camera: fade them out by 75°.
       const apply = () => {
@@ -95,7 +133,7 @@ export function AngleStrip() {
             ease: 'none',
             onUpdate: () => {
               apply();
-              if (bar) gsap.set(bar, { scaleX: 0.125 + 0.875 * ((turn.scroll - from) / (to - from)) });
+              if (bar) gsap.set(bar, { scaleX: 1 / VIEWS.length + (1 - 1 / VIEWS.length) * ((turn.scroll - from) / (to - from)) });
             },
             // Either way it has stopped turning by the time the next section moves.
             scrollTrigger: held
@@ -273,17 +311,16 @@ export function AngleStrip() {
     <section ref={ref} id="views" className="strip" data-mode={mode ?? 'still'} aria-labelledby="strip-title">
       <div className="strip__stage" ref={stageRef}>
         <div className="strip__head">
-          <p className="eyebrow">Every view</p>
           <h2 id="strip-title" className="strip__title">
-            <Line>Eight ways</Line>
+            <Line>Five more ways</Line>
             <Line>to look at it.</Line>
           </h2>
           <p className="strip__note">
-            Aerial views are digital renderings made from a photograph of the lodge.
+            Renderings of the sides, the veranda and the gate lamps, from the same photograph.
             {hint ? <span className="strip__hint"> {hint}</span> : null}
           </p>
         </div>
-        <div className="strip__viewport">
+        <div className="strip__viewport" role="group" aria-label="Views of the lodge" tabIndex={0} onKeyDown={onKeyDown}>
           <ul className="strip__ring">
             {VIEWS.map((v, i) => (
               <li className="strip__plate" key={v.name} style={{ ['--i' as string]: i, ['--step' as string]: `${STEP}deg` }}>
@@ -291,17 +328,16 @@ export function AngleStrip() {
                   <img
                     src={`/media/stills/${v.name}-640.webp`}
                     srcSet={`/media/stills/${v.name}-640.webp 640w, /media/stills/${v.name}-1280.webp 1280w`}
-                    sizes="(min-width: 1024px) 26vw, 78vw"
+                    sizes="(min-width: 1024px) 32vw, 78vw"
                     width={640}
                     height={360}
                     alt={v.alt}
-                    loading={i < 3 ? 'eager' : 'lazy'}
+                    loading="lazy"
                     decoding="async"
                     draggable={false}
+                    style={{ backgroundImage: `url(data:image/jpeg;base64,${v.preview})` }}
                   />
-                  <figcaption>
-                    <span>{String(i + 1).padStart(2, '0')}</span> {v.caption}
-                  </figcaption>
+                  <figcaption>{v.caption}</figcaption>
                 </figure>
               </li>
             ))}

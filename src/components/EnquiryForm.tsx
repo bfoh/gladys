@@ -16,7 +16,7 @@ import {
   type EnquirySummary,
   type EnquiryValues,
 } from '@/lib/enquiry';
-import { contact, isPreviewOnly, property, rooms } from '@/lib/property';
+import { contact, isPreviewOnly, property, roomChoices } from '@/lib/property';
 import { SELECT_ROOM_EVENT } from '@/lib/scene';
 import { Arrow } from './Arrow';
 
@@ -109,12 +109,12 @@ export function EnquiryForm() {
   // Date limits depend on "now", so they are set after mount to keep server and client HTML identical.
   useEffect(() => setToday(todayAtProperty()), []);
 
-  // "Enquire about this room" in the rooms chapter pre-selects the room here.
+  // "Enquire" on a room card or in the price list pre-selects that room (or rate) here.
   const [picked, setPicked] = useState(0);
   useEffect(() => {
     const onPick = (event: Event) => {
       const id = (event as CustomEvent<string>).detail;
-      if (!rooms.some((r) => r.id === id)) return;
+      if (!roomChoices.some((c) => c.value === id)) return;
       setValues((v) => ({ ...v, room: id }));
       setPhase((p) => (p.kind === 'review' ? { kind: 'editing' } : p));
       setPicked((n) => n + 1);
@@ -448,7 +448,7 @@ export function EnquiryForm() {
       </fieldset>
 
       <fieldset className="enquiry__group">
-        <legend>{rooms.length > 0 ? 'Guests and room' : 'Guests'}</legend>
+        <legend>{roomChoices.length > 0 ? 'Guests and room' : 'Guests'}</legend>
         <div className="enquiry__row">
           <div className="field">
             <label htmlFor={id('adults')}>Adults</label>
@@ -497,7 +497,7 @@ export function EnquiryForm() {
             {fieldError('children')}
           </div>
         </div>
-        {rooms.length > 0 ? (
+        {roomChoices.length > 0 ? (
           <div className="field" data-picked={picked > 0 ? picked % 2 : undefined}>
             <label htmlFor={id('room')}>
               Room <span className="field__optional">optional</span>
@@ -511,9 +511,9 @@ export function EnquiryForm() {
               aria-describedby={describedBy('room')}
             >
               <option value="">No preference</option>
-              {rooms.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {r.bed ? `${r.name} · ${r.bed.toLowerCase()}` : r.name}
+              {roomChoices.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.rate ? `${c.label} · ${c.rate}` : c.label}
                 </option>
               ))}
             </select>

@@ -11,6 +11,8 @@ All footage was generated with **MAGI-2 (Sand AI) on Higgsfield**, 1080p, silent
 
 ---
 
+> **Where the site stands now (2026-12-13).** The tables below are the plan and its first build, kept as history. Since then: the seal's drawing takes 1.65s; "Over the Wall" was removed (it repeated the opening; client agreed); desktop holds are 290, 250, 649, 210, 180 and 130vh (Descent, Evening, Step Inside, Every Angle, Above It All, the strip), and phones 165, 170, 389, 155, 155 and 130vh. A price list follows the walk. Every Angle is titled "Round to the front." and has no ring, only the degree readout. The strip has five views, the ones the films do not show. No chapter shows a number. `README.md` has the current table and `DESIGN.md` the motion rules.
+
 ## Chapters
 
 Scroll lengths are the extra scroll while a chapter is pinned on desktop. Total ≈ 1,620vh.
@@ -32,11 +34,12 @@ Scroll lengths are the extra scroll while a chapter is pinned on desktop. Total 
 
 | Room | Bed | Guests | Rate per night | Picture |
 |---|---|---|---|---|
-| Standard | to confirm | to confirm | **Rate on request** | the walk's first stop; still `interior-standard` |
-| Executive | to confirm | to confirm | **Rate on request** | second stop; still `interior-executive` |
-| Family Twin | to confirm | to confirm | **Rate on request** | last stop; still `interior-family-twin` |
+| Standard | to confirm | to confirm | GH₵ 250 with A.C., 200 without | the walk's first stop; still `interior-standard` |
+| Executive | to confirm | to confirm | GH₵ 450 with breakfast | second stop; still `interior-executive` |
+| Twin/Family Room | to confirm | to confirm | GH₵ 400 with A.C. and breakfast | last stop; still `interior-family-twin` |
+| Deluxe | to confirm | to confirm | GH₵ 350 with A.C., 300 without, both with breakfast | no picture; price list and form only |
 
-The line-up comes from the lodge's own photos (2026-12-06). Bed descriptions, guest numbers and rates are not confirmed, so the site shows none of them: a room with `bed: null` has no bed line, `rateGHS: null` shows "Rate on request" and `guests: null` shows no "Sleeps" row.
+The first three come from the lodge's own photos (2026-12-06); Deluxe and all rates came from the owner (2026-12-13; per night, tax included). Bed descriptions and guest numbers are not confirmed, so the site shows neither.
 
 ### Seams
 

@@ -82,7 +82,7 @@ export function headerOffset(): number {
   return Number.isFinite(v) ? v : 64;
 }
 
-/** Fired by "Enquire about this room"; detail is the room id. */
+/** Fired by the rooms' enquire links; detail is a value from `roomChoices` (a room, or one of its rates). */
 export const SELECT_ROOM_EVENT = 'dg:select-room';
 
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);

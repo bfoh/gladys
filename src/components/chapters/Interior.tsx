@@ -5,12 +5,12 @@ import { watchNear } from '@/lib/framePlayer';
 import { EASE } from '@/lib/gsap';
 import { beat, getInteriorFx, interior, onInteriorFx, piecewise, roomSpan, setInteriorFx } from '@/lib/interior';
 import type { InteriorFx } from '@/lib/interiorFx';
-import { formatRate, rooms } from '@/lib/property';
+import { tourRooms as rooms } from '@/lib/property';
 import { clamp01, SELECT_ROOM_EVENT, useSceneMode } from '@/lib/scene';
 import { Arrow } from '../Arrow';
+import { RoomName } from '../RoomName';
+import { RoomRates } from '../RoomRates';
 import { Line, ScrollFilm, still, type BuildContext, type FilmSegment, type Timeline } from '../ScrollFilm';
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 const MAPS = { d: piecewise(interior.sets.d.knots), m: piecewise(interior.sets.m.knots) };
 const SEGMENTS: readonly FilmSegment[] = [
@@ -60,11 +60,22 @@ function cardUp(s: number): number {
   return up;
 }
 
+/** The share of the way from one room's rest to the next room's approach at which the camera is out of the door. */
+const OUT_OF_DOOR = 0.36;
+
+/** Where the film has left a room: past its doorway, not merely turning to go. */
+function outOf(index: number): number {
+  const span = roomSpan(rooms[index].id);
+  const next = rooms.slice(index + 1).map((room) => roomSpan(room.id)).find(Boolean);
+  if (!span) return 0;
+  return next ? span.leave + OUT_OF_DOOR * (next.enter - span.leave) : span.leave;
+}
+
 /** Which stop of the tour the film is at. */
 function stopAt(s: number): string {
-  for (const room of rooms) {
+  for (const [i, room] of rooms.entries()) {
     const span = roomSpan(room.id);
-    if (span && s >= span.enter && s < span.leave) return room.id;
+    if (span && s >= span.enter && s < outOf(i)) return room.id;
   }
   return 'corridor';
 }
@@ -100,8 +111,10 @@ function cards(tl: Timeline, { fromTo, q, gsap }: BuildContext, at: (s: number) 
     const span = roomSpan(room.id);
     const way = q(`[data-way="${room.id}"]`);
     if (!before || !span || !way.length) return;
-    const next = phone ? span.enter + PHONE_LEAD : span.rest - 0.02;
-    fromTo(way, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.02 * unit, ease: EASE.ui }, at(before.leave + 0.004));
+    // Over the picture, "To the ..." is done once the camera is through that room's door.
+    const door = interior.blooms.find((b) => b > span.enter && b < span.rest) ?? span.rest - 0.02;
+    const next = phone ? span.enter + PHONE_LEAD : door;
+    fromTo(way, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.02 * unit, ease: EASE.ui }, at(phone ? before.leave + 0.004 : outOf(rooms.indexOf(visited[i - 1]))));
     tl.fromTo(
       way,
       { autoAlpha: 1, y: 0 },
@@ -145,9 +158,10 @@ function build(tl: Timeline, ctx: BuildContext) {
   tl.to(arch, { k: 0, duration: opening.length, ease: EASE.mask }, opening.at);
   // "03 · Rooms / Step inside." stays through the lobby and the corridor, on a wash of wine once
   // the arch has opened, and makes way for the first room's card.
-  const firstCard = Math.min(...rooms.map((room) => roomSpan(room.id)?.rest ?? 1));
+  // It goes before the camera crosses the first doorway, so it never sits over a room.
+  const firstDoor = Math.min(...interior.blooms);
   fromTo(q('.interior__scrim'), { autoAlpha: 0 }, { autoAlpha: 1, duration: opening.length }, opening.at);
-  tl.to(q('.interior__intro, .interior__scrim'), { autoAlpha: 0, duration: 0.02, ease: EASE.ui }, firstCard - 0.045);
+  tl.to(q('.interior__intro, .interior__scrim'), { autoAlpha: 0, duration: 0.02, ease: EASE.ui }, firstDoor - 0.04);
   fromTo(q('.interior__tag'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, opening.at + opening.length);
   fromTo(q('.interior__index'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, beat('corridor')[0] - 0.02);
   cards(tl, ctx, (s) => s);
@@ -256,7 +270,6 @@ export function Interior() {
       <div className="chapter__scrim chapter__scrim--left interior__scrim" aria-hidden="true" />
       <span className="room__tag interior__tag">3D rendering</span>
       <div className="interior__intro">
-        <p className="eyebrow">03 · Rooms</p>
         <h2 id="rooms-title" className="interior__title">
           <Line>Step inside.</Line>
         </h2>
@@ -280,7 +293,7 @@ export function Interior() {
             ) : null;
           })}
         </ol>
-        <a className="interior__skip" href="#plan">
+        <a className="interior__skip" href="#rates">
           Skip the tour
         </a>
       </nav>
@@ -290,12 +303,11 @@ export function Interior() {
         .map((room) => (
           <p className="interior__way" data-way={room.id} key={room.id} aria-hidden="true">
             <span className="eyebrow">Along the corridor</span>
-            <span className="interior__way-to">To the {room.name}</span>
+            <span className="interior__way-to">To the <RoomName name={room.name} /></span>
           </p>
         ))}
       <ol className="interior__rooms">
-        {rooms.map((room, i) => {
-          const rate = formatRate(room.rateGHS);
+        {rooms.map((room) => {
           return (
             <li className="stay" key={room.id} data-room={room.id} aria-labelledby={`room-${room.id}`}>
               <div className="stay__media">
@@ -305,33 +317,19 @@ export function Interior() {
                   sizes="(min-width: 1024px) 52vw, 100vw"
                   width={1280}
                   height={720}
-                  alt={`${room.name} room, 3D rendering.`}
+                  alt={`${/room$/i.test(room.name) ? room.name : `${room.name} room`}, 3D rendering.`}
                   loading="lazy"
                   decoding="async"
                 />
                 <span className="room__tag">3D rendering</span>
               </div>
               <div className="stay__body">
-                <p className="room__num" aria-hidden="true">
-                  {pad(i + 1)} / {pad(rooms.length)}
-                </p>
                 <h3 className="room__name" id={`room-${room.id}`}>
-                  {room.name}
+                  <RoomName name={room.name} />
                 </h3>
                 {room.bed ? <p className="room__bed">{room.bed}</p> : null}
                 {room.summary ? <p className="room__summary">{room.summary}</p> : null}
-                <dl className="room__facts">
-                  <div>
-                    <dt className={rate ? undefined : 'visually-hidden'}>Per night</dt>
-                    <dd className={rate ? 'room__rate' : 'room__rate room__rate--open'}>{rate ?? 'Rate on request'}</dd>
-                  </div>
-                  {room.guests ? (
-                    <div>
-                      <dt>Sleeps</dt>
-                      <dd>Up to {room.guests}</dd>
-                    </div>
-                  ) : null}
-                </dl>
+                <RoomRates room={room} />
                 <a
                   className="btn btn--gold room__cta"
                   href="#plan"

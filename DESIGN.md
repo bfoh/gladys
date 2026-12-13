@@ -1,0 +1,37 @@
+# Design system: De Gladys Memorial Lodge
+
+The short version of how this site is meant to look and move. Business facts live in
+`property-config.json`; the scroll story is in `docs/STORYBOARD.md`; client rules are in `docs/BRIEF.md`.
+
+## Concept card
+
+- **Idea:** the visit starts before you arrive. The page is one arrival, from the sky to the gate, through the door and into your room.
+- **Metaphor:** a gate, and the lamps lit on either side of it.
+- **Signature:** the walk inside (the arch opens and you walk the corridor into each priced room).
+- **Motion verb: it opens.** Things part from their centre line, like two leaves of a gate.
+- **Emotion:** expected. Someone left the lamp on for you.
+- **Screenshot:** blue dusk, lamps lit, "From first light / to the last lamp."
+
+## The verb, role by role
+
+| Role | What opens |
+|---|---|
+| Preloader, and jumps between distant sections | two full-height leaves close, then part (`Seal`, `GateJump`) |
+| Buttons | a gold fill opens from the centre line; the arrow leaves and a new one arrives |
+| Nav, text links | the underline opens from its centre; the current section keeps its line |
+| Pictures | clip from a smaller frame, a slit or the arch |
+| Utility (stepper, legal) | colour change only |
+
+Eases: `expo.out` arrivals, `power4.inOut` masks, `power2.out` small UI. Reduced motion: none of the movement, all of the states.
+
+## At rest
+
+The camera hovers (a drift of under 1%) over the outdoor films, and the gate lamps breathe at night.
+Both stop off screen and with motion off.
+
+## Colour and type
+
+- Wine `#5a2030`, deep wine `#32131c`, gold `#b99a66`, ivory `#f5efe6`, ink `#262322`.
+- Gold is never small text on ivory (2.3:1). Small text on ivory is wine or ink.
+- Bodoni Moda for display, with a sturdier optical size over film so hairlines and punctuation survive. Manrope for everything else, including all prices.
+- No numbered label above every heading: the header marks the current section instead.

@@ -17,7 +17,7 @@ import { onHeroProgress } from '@/lib/scene';
 /** Per-letter delays in ms; the gaps shrink (70, 52, 39…) so the name rises as a wave. */
 const LETTER_WAVE = wave(LOGO_GLADYS.length, 70).map((s) => `${Math.round(s)}ms`);
 /** The logo (CSS, from first paint) is complete after this long; the gate never opens before. */
-const INTRO_MS = 2350;
+const INTRO_MS = 1650;
 /** Never hold the page longer than this waiting for the opening frames. */
 const MAX_WAIT_MS = 4600;
 
@@ -77,10 +77,10 @@ export function Seal() {
         const q = gsap.utils.selector(root);
         const tl = gsap
           .timeline({ onComplete: finish })
-          .to(q('.seal__mark'), { opacity: 0, y: -24, duration: 0.5, ease: EASE.ui }, 0)
-          .add(announce, 0.3)
-          .to(q('.seal__half--l'), { xPercent: -101, duration: 1.05, ease: EASE.mask }, 0.25)
-          .to(q('.seal__half--r'), { xPercent: 101, duration: 1.05, ease: EASE.mask }, 0.25)
+          .to(q('.seal__mark'), { opacity: 0, y: -24, duration: 0.35, ease: EASE.ui }, 0)
+          .add(announce, 0.2)
+          .to(q('.seal__half--l'), { xPercent: -101, duration: 0.85, ease: EASE.mask }, 0.15)
+          .to(q('.seal__half--r'), { xPercent: 101, duration: 0.85, ease: EASE.mask }, 0.15)
           .set(root, { display: 'none' });
         if (fast) tl.timeScale(1.8);
       } catch {
