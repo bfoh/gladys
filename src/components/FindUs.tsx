@@ -102,6 +102,11 @@ export function FindUs() {
                 {contact.phones.map((phone) => (
                   <li key={phone}>
                     <a href={`tel:${phone}`}>{formatPhone(phone)}</a>
+                    {phone === contact.whatsApp ? (
+                      <a className="find__chat" href={`https://wa.me/${phone.slice(1)}`} target="_blank" rel="noopener noreferrer">
+                        WhatsApp<span className="visually-hidden"> (opens in a new tab)</span>
+                      </a>
+                    ) : null}
                   </li>
                 ))}
               </ul>

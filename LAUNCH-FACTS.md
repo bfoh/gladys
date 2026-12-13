@@ -8,7 +8,6 @@ Each item goes into `property-config.json`. Run `npm run check:launch` to see wh
 
 | Needed from the owner | Config field | Until then |
 | --- | --- | --- |
-| How enquiries should arrive, and who answers them: a WhatsApp number, an email address, or a booking/enquiry service | `whatsAppE164`, `email`, `enquiryEndpoint`, then `mode: "live"` | The form only previews; nothing is sent |
 | The website's domain | `canonicalOrigin` | No canonical URL, social image or sitemap; search engines are asked to stay out |
 | Approved privacy wording for the form (what is collected, who sees it, how long it is kept) | `privacyCopyApproved` | No privacy note under the form |
 | Confirmation that the photograph and logo may be published commercially | — | — |
@@ -20,8 +19,7 @@ Each item goes into `property-config.json`. Run `npm run check:launch` to see wh
 
 | Needed | Config field | Note |
 | --- | --- | --- |
-| Which phone number is on WhatsApp | `whatsAppE164` | Lets the form open a ready WhatsApp message |
-| When to drop the third number (+233 59 993 1932) | `phonesE164` | The owner said it will go in future; delete it from the list and it leaves the whole site |
+| Whether the third number (+233 59 993 1932) will really be dropped | `phonesE164`, `whatsAppE164` | It is also the WhatsApp number the enquiry form uses. Replace `whatsAppE164` before the number stops working |
 | Check-in and check-out times, cancellation and payment terms, accessibility details | `policiesApproved` | A display section still has to be built |
 | Each room's bed description and a sentence or two about it, how many guests each sleeps; a photo of the Deluxe room | `rooms[].bed`, `summary`, `guests`, `still` | Rates are in (per night, tax included). Deluxe appears only in the price list and the form |
 | The facilities that actually exist | `amenities` | None are claimed today |
