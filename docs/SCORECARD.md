@@ -51,4 +51,4 @@ Not tested: a real iPhone or Android phone, Firefox, screen readers, Lighthouse.
 2. **The walk inside is long** (about 43% of the page before the map was added) and the Standard room, the plainest rendering, comes first.
 3. **The pictures:** AI exteriors from one photograph and 3D rooms. Real photos or drone footage would lift Design most.
 4. **Nothing on the name "Memorial"** or who Gladys was. Not invented; needs the owner.
-5. **No share image or canonical link** until the web address is set (`canonicalOrigin`). The image is ready: `public/media/og.jpg`.
+5. ~~No share image or canonical link~~ Done 2026-12-14: the address is `https://www.degladyslodge.com`.

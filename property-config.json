@@ -13,7 +13,7 @@
   "email": null,
   "bookingUrl": null,
   "enquiryEndpoint": null,
-  "canonicalOrigin": null,
+  "canonicalOrigin": "https://www.degladyslodge.com",
   "mapUrl": "https://www.google.com/maps?cid=17185196841820664789",
   "directionsUrl": "https://www.google.com/maps/dir/?api=1&destination=De+Gladys+Memorial+Lodge&destination_place_id=ChIJpVxWyoa_2w8R1bPi_3kVfu4",
   "rooms": [
