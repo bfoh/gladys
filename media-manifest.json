@@ -292,5 +292,52 @@
     "scripts/prepare-web-media.sh",
     "scripts/count-frames.mjs",
     "scripts/prepare-interior.mjs"
-  ]
+  ],
+  "rooms": [
+    {
+      "src": "/media/rooms/executive-288.webp",
+      "bytes": 20052
+    },
+    {
+      "src": "/media/rooms/executive-576.webp",
+      "bytes": 59524
+    },
+    {
+      "src": "/media/rooms/executive-detail.webp",
+      "bytes": 8328
+    },
+    {
+      "src": "/media/rooms/family-twin-288.webp",
+      "bytes": 17256
+    },
+    {
+      "src": "/media/rooms/family-twin-576.webp",
+      "bytes": 47302
+    },
+    {
+      "src": "/media/rooms/family-twin-detail.webp",
+      "bytes": 14144
+    },
+    {
+      "src": "/media/rooms/standard-288.webp",
+      "bytes": 11142
+    },
+    {
+      "src": "/media/rooms/standard-576.webp",
+      "bytes": 32882
+    },
+    {
+      "src": "/media/rooms/standard-detail.webp",
+      "bytes": 8936
+    }
+  ],
+  "ornament": {
+    "files": [
+      "/media/ornament/crest.svg",
+      "/media/ornament/paper.svg",
+      "/media/ornament/points.svg",
+      "/media/ornament/scroll.svg"
+    ],
+    "from": "the lodge's gate, drawn in src/lib/gate/ornament.ts"
+  }
 }

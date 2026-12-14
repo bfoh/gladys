@@ -30,9 +30,10 @@ function build(tl: Timeline, { copyIn, fromTo, q }: BuildContext) {
   fromTo(q('[data-film-layer="1"]'), { clipPath: 'inset(0% 52% 0% 48%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.14, ease: EASE.mask }, 0.24);
   copyIn('.evening__a', 0.28);
   // "From first light" stays for the whole chapter, so the sentence is complete when "to the
-  // last lamp." lands. It turns ivory as the page behind it darkens to wine.
-  tl.to(q('.evening__a .evening__line'), { color: '#f5efe6', duration: 0.16 }, 0.5);
-  fromTo(q('.evening__bg--wine'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.48);
+  // last lamp." lands. The page darkens to wine quickly and the words turn ivory in one step
+  // halfway, so they never sit in their own colour.
+  tl.to(q('.evening__a .evening__line'), { color: '#f5efe6', duration: 0.004, ease: 'none' }, 0.553);
+  fromTo(q('.evening__bg--wine'), { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'none' }, 0.5);
   fromTo(q('.evening__bg--deep'), { opacity: 0 }, { opacity: 1, duration: 0.18 }, 0.68);
   // Beside the picture the day goes down, from the first frame to the moment the second phrase lands.
   fromTo(q('.evening__fall-line'), { scaleY: 0.06 }, { scaleY: 1, duration: 0.82, ease: 'none' }, 0);

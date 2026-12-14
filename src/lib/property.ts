@@ -28,7 +28,8 @@ export type Room = {
   /**
    * Picture under /media/stills (<still>-640.webp and -1280.webp), shown where the film does not
    * play. Null: no picture of this room yet, so it is left out of the tour and appears only in the
-   * price list and the enquiry form.
+   * price list (behind a shut arch) and the enquiry form. The price list's own pictures of the room
+   * come from scripts/prepare-rooms.mjs.
    */
   still: string | null;
   /**

@@ -20,6 +20,8 @@ The short version of how this site is meant to look and move. Business facts liv
 | Buttons | a gold fill opens from the centre line; the arrow leaves and a new one arrives |
 | Nav, text links | the underline opens from its centre, over a quieter resting line; the current section keeps its line |
 | Pictures | clip from a smaller frame, a slit or the arch |
+| The price list's arch | the next room opens from the centre line; a room with no picture shuts instead |
+| Bands of ornament | open from their middle, once |
 | The drawn gate | the leaf swings on its hinge, with weight; lighting the lamps turns the whole section to night |
 | Utility (stepper, legal) | colour change only |
 
@@ -37,6 +39,19 @@ on an empty screen.
 One model in `src/lib/gate/model.ts`, one camera, four tones per solid. Every line ends on another line or an edge.
 It shows only what the property photograph shows: two capped posts, amber egg lamps, a dark leaf with gold scrollwork
 and gilded points. Do not add parts the photograph does not have, and keep "not to scale" beside it.
+
+## The ornament
+
+Only what is on the lodge's own gate: gilded points on a rail, gold scrollwork, the knot it grows from. The shapes
+live in `src/lib/gate/ornament.ts` and serve both the drawn gate and the bands (`scripts/build-ornament.mjs`).
+
+- **Points** stand on the top edge of the price list and of the last screen. **Scroll** is the ribbon between the gate and the map. Three bands on the page, no more.
+- **Paper** (the scrollwork at 3% ivory) is for the last screen and the shut arch only.
+- **The arch** is the lobby's white arch, with two fine frames stepping back like the caps on the gateposts. Rooms only.
+
+Taken from four hotel sites the client admires (Hotel du Tasso, The Vineyard, Grand Hotel Vesuvio, Schlosshotel
+Kitzbühel): the principle of one house ornament used everywhere, rooms sold in pairs of pictures, gold-ruled cells.
+None of their patterns, pictures or words.
 
 ## At rest
 

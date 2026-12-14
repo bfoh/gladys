@@ -313,7 +313,7 @@ section:focus {
 
 @media (hover: hover) and (pointer: fine) {
   /* Opening takes a little longer than closing. */
-  :is(.btn, .text-link, .rates__option, .site-nav a, .closing__foot a, .brand, .lost__brand, .interior__stop):hover {
+  :is(.btn, .text-link, .rates__option, .site-nav a, .brand, .lost__brand, .interior__stop):hover {
     --open-t: var(--duration-open);
   }
   .btn:not([disabled]):hover {
@@ -1215,136 +1215,6 @@ section:focus {
   color: var(--ink-soft);
 }
 
-/* ---------- Closing ---------- */
-
-.closing {
-  background: var(--wine-deep);
-  color: var(--ivory);
-  --focus: var(--ivory);
-}
-
-.closing__inner {
-  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
-  margin: 0 auto;
-  padding: var(--section-space) var(--page-gutter) calc(48px + env(safe-area-inset-bottom, 0px));
-}
-
-.closing__g {
-  width: 72px;
-  margin-bottom: clamp(28px, 4vw, 56px);
-}
-
-.closing__title {
-  max-width: 11ch;
-  color: var(--ivory);
-  font-size: clamp(3rem, 8.8vw, 9.25rem);
-  font-kerning: normal;
-}
-
-/* The last action on the page. */
-.closing__action {
-  margin-top: clamp(32px, 3.4vw, 48px);
-}
-
-.closing__action a {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 44px;
-  font-size: 1.125rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--gold);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 8px;
-}
-
-.closing__action .arrow {
-  color: var(--gold);
-}
-
-.closing__contact {
-  display: grid;
-  gap: 6px;
-  margin-top: clamp(32px, 4vw, 56px);
-  font-style: normal;
-  font-size: 1.125rem;
-}
-
-.closing__contact a {
-  text-underline-offset: 5px;
-}
-
-.closing__phones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 28px;
-}
-
-.closing__phones a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  white-space: nowrap;
-}
-
-.closing__foot {
-  display: grid;
-  gap: 16px;
-  margin-top: clamp(56px, 9vw, 140px);
-  padding-top: 24px;
-  border-top: 1px solid rgba(245, 239, 230, 0.22);
-  font-size: 0.9375rem;
-}
-
-/* Phones: two tidy columns rather than a ragged wrap. */
-.closing__foot ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 24px;
-}
-
-.closing__foot nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-  text-decoration: none;
-  background: linear-gradient(var(--gold), var(--gold)) 50% calc(100% - 9px) / 0% 1px no-repeat;
-  transition: background-size var(--open-t, var(--duration-ui)) var(--ease-out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .closing__foot nav a:hover {
-    background-size: 100% 1px;
-  }
-}
-
-.closing__legal {
-  color: rgba(245, 239, 230, 0.78);
-}
-
-@media (min-width: 768px) {
-  .closing__inner {
-    padding-bottom: 64px;
-  }
-  .closing__g {
-    width: 112px;
-  }
-  .closing__foot {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-  }
-  .closing__foot ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 28px;
-  }
-  .closing__legal {
-    grid-column: 1 / -1;
-  }
-}
-
 /* ---------- Reduced motion (system setting or the on-page toggle) ---------- */
 /*
  * Everything stops moving. The few fades that make a change legible (the menu appearing,
@@ -1418,18 +1288,4 @@ html[data-motion='off'] .field[data-picked] select {
 /* Closing headline: the display face leaves a wide gap after W and w. */
 .kern-w {
   letter-spacing: -0.075em;
-}
-
-/* Polish pass, round two. */
-.closing__action a.btn {
-  text-decoration: none;
-}
-
-.closing__legal {
-  max-width: 70ch;
-}
-
-/* "Back to top" on its own line, not stranded in the second column. */
-.closing__foot li:last-child {
-  grid-column: 1 / -1;
 }

@@ -9,6 +9,7 @@ import './chapters.css';
 import './awards.css';
 import './gate.css';
 import './find.css';
+import './ornament.css';
 
 // Self-hosted, latin subset, variable. Licences: src/fonts/OFL-*.txt
 const display = localFont({

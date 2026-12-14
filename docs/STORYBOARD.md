@@ -12,6 +12,8 @@ All footage was generated with **MAGI-2 (Sand AI) on Higgsfield**, 1080p, silent
 ---
 
 > **Where the site stands now (2026-12-13).** The tables below are the plan and its first build, kept as history. The page is now: the seal (1.65s), Descent (290vh), Evening (250vh), Step Inside (649vh), the price list, the drawn gate, the map, the enquiry and the closing. "Over the Wall", "Every Angle", "Above It All", the curved strip and the lamp clip were removed with the client's agreement: they showed the outside again after the rooms. Phones hold 165, 170 and 389vh. No chapter shows a number. `README.md` has the current table and `DESIGN.md` the motion rules.
+>
+> **2026-12-14.** Same chapters, order and copy. The lodge's own ornament now runs through the page: gilded points above the price list and the closing, a ribbon of the gate's scrollwork above the map, the lobby's arch beside the price list showing the room pointed at (Deluxe's stays shut until there is a picture of it), and the name full width at the foot. See "The ornament" in `DESIGN.md`.
 
 ## Chapters
 

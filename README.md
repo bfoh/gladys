@@ -93,6 +93,8 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - It lives in a plain module because a server layout cannot import strings from a `'use client'` file. An earlier version imported them from one, so the script never reached the HTML. That is now fixed.
 
 **3D.**
+- **The ornament** (`Band.tsx`, `src/app/ornament.css`) is `public/media/ornament/*.svg`, drawn by `node scripts/build-ornament.mjs` from the gate's own scrollwork and points in `src/lib/gate/ornament.ts`.
+- **The room pictures in the price list** are `public/media/rooms/`, cut from the interior renderings by `node scripts/prepare-rooms.mjs`. A room needs an entry there and a `still` in `property-config.json`; without one its arch stays shut.
 - **The map** (`FindUs.tsx`, `src/app/find.css`) is `public/media/map.svg`, drawn by `node scripts/build-map.mjs` from OpenStreetMap around the `coordinates` in `property-config.json`. No Google code runs on the page: "Get directions" and "View on Google Maps" open the lodge's own Google listing. The OpenStreetMap credit must stay.
 - The only WebGL is the light layer over the walk inside (`src/lib/interiorFx.ts`), desktop only.
 - **The gate** (`chapters/TheGate.tsx`, `src/lib/gate/`) is an isometric SVG drawing, not a picture. `model.ts` holds the measurements and the camera, `art.ts` draws the parts from them, `gate.css` colours them for day and night. The proportions are judged from the property photograph, and the page says "not to scale". The gate swings on its hinge (drag it, or use the button), the lamps light the whole section, and four buttons move in on a part. It opens and lights itself once, when it reaches the middle of the screen. With motion off it stands open in daylight and every control still works, without movement.
@@ -108,7 +110,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | --- | --- |
 | `property-config.json` | **The single source of business data**, rooms and rates included. Edit this, nothing else. |
 | `src/app/page.tsx`, `layout.tsx` | Page assembly, metadata, structured data, fonts, hero preload links |
-| `src/app/globals.css` | Tokens, header, form, plan and closing styles; extends `implementation/brand-tokens.css` |
+| `src/app/globals.css` | Tokens, header, form and plan styles (the price list and closing are in `ornament.css`); extends `implementation/brand-tokens.css` |
 | `src/app/gate.css` | Loaded last: the drawn gate, its day and night palettes |
 | `src/app/awards.css` | The gate between sections, the hovering camera, the lamps, type over film, hovers, the 404 |
 | `src/app/chapters.css` | Seal, chapters, evening, rooms, and the phone and still layouts |

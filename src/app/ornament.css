@@ -1,0 +1,793 @@
+/*
+ * The gate's ornament at work: the bands where sections meet, the arch that opens on each room in the
+ * price list, and the page's last screen. The drawings come from scripts/build-ornament.mjs; the room
+ * pictures from scripts/prepare-rooms.mjs.
+ */
+
+/* ---------- Bands ---------- */
+
+.band {
+  --open: 900ms;
+  pointer-events: none;
+}
+
+.band > span {
+  display: block;
+  height: 100%;
+  background-position: 50% 0;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+}
+
+/* Gilded points along a section's top edge. */
+.band--points {
+  height: 32px;
+}
+
+.band--points > span {
+  position: relative;
+}
+
+.band--points > span {
+  background-image: url('/media/ornament/points.svg');
+}
+
+/* A wine ribbon between two grounds. */
+.band--scroll {
+  position: relative;
+  z-index: 1;
+  height: 46px;
+  background: var(--wine-deep);
+}
+
+.band--scroll > span {
+  background-image: url('/media/ornament/scroll.svg');
+}
+
+@media (min-width: 1024px) {
+  /* There is room for them to stand above the edge, over whatever came before. */
+  .band--points {
+    position: absolute;
+    inset: auto 0 100%;
+    height: 44px;
+  }
+
+  /* Dusk gathers behind them, so the gold reads over the last room's bright curtains. */
+  .rates .band--points::before {
+    content: '';
+    position: absolute;
+    inset: -84px 0 0;
+    background: linear-gradient(rgba(50, 19, 28, 0), rgba(50, 19, 28, 0.62) 62%, var(--wine-deep) 94%);
+  }
+  .band--scroll {
+    height: 58px;
+  }
+}
+
+.band[data-reveal='armed'] > span {
+  clip-path: inset(0 50%);
+}
+
+.band[data-reveal='in'] > span {
+  clip-path: inset(0);
+  transition: clip-path var(--open) var(--ease-open);
+}
+
+/* ---------- The arch ---------- */
+
+/* The white arch guests walk through from the lobby: straight sides, a half circle on top. */
+.arch {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 0 0;
+  background: var(--wine);
+}
+
+.arch img:not(.arch__crest) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.arch__view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.arch__view[data-state='off'] {
+  visibility: hidden;
+}
+
+.arch__view[data-state='was'] {
+  z-index: 1;
+}
+
+/* The next room opens from the centre line, over the last one. */
+.arch__view[data-state='on'] {
+  z-index: 2;
+}
+
+.arch__view[data-state='was'] ~ .arch__view[data-state='on'],
+.arch__view[data-state='on']:has(~ .arch__view[data-state='was']) {
+  animation: arch-open 620ms var(--ease-open) backwards;
+}
+
+@keyframes arch-open {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* A room with no picture: the leaves come together instead, and the crest catches the light. */
+.arch__view[data-state='on']:has(.arch__shut) {
+  animation: none;
+}
+
+.arch__shut {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.arch__leaf {
+  position: absolute;
+  inset: 0 50% 0 0;
+  border-right: 1px solid rgba(185, 154, 102, 0.75);
+  background: url('/media/ornament/paper.svg') 100% 50% / 110px, var(--wine);
+}
+
+.arch__leaf + .arch__leaf {
+  inset: 0 0 0 50%;
+  border-right: 0;
+  background-position: 0 50%;
+}
+
+.arch__crest {
+  position: relative;
+  width: 30%;
+  height: auto;
+}
+
+.arch__view[data-state='on'] .arch__leaf {
+  animation: leaf-from-left 620ms var(--ease-open) backwards;
+}
+
+.arch__view[data-state='on'] .arch__leaf + .arch__leaf {
+  animation-name: leaf-from-right;
+}
+
+.arch__view[data-state='on'] .arch__crest {
+  animation: crest-in 420ms ease 480ms backwards;
+}
+
+@keyframes leaf-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes leaf-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes crest-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Rooms and rates ---------- */
+
+.rates {
+  position: relative;
+  background: var(--wine-deep);
+  color: var(--ivory);
+}
+
+.rates__inner {
+  display: grid;
+  gap: clamp(32px, 5vw, 72px);
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter)); /* the text starts where every section's does */
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 80px) var(--page-gutter) var(--section-space);
+}
+
+.rates__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 4.6vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.rates__note {
+  margin-top: 18px;
+  color: rgba(245, 239, 230, 0.84);
+  text-wrap: pretty;
+}
+
+.rates__stage {
+  display: none;
+}
+
+.rates__room {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 20px;
+  padding: 22px 0;
+  border-top: 1px solid rgba(185, 154, 102, 0.5);
+}
+
+.rates__room:last-child {
+  border-bottom: 1px solid rgba(185, 154, 102, 0.5);
+}
+
+.rates__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 2.2vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.rates__options {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.rates__option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 clamp(16px, 1.9vw, 28px);
+}
+
+.rates__label {
+  line-height: 1.35;
+  color: rgba(245, 239, 230, 0.84);
+}
+
+.rates__price {
+  font-size: 1.25rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.rates__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--ivory);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  text-decoration: none;
+  --rest: color-mix(in srgb, var(--gold) 60%, transparent);
+  background:
+    linear-gradient(var(--gold), var(--gold)) 50% calc(100% - 9px) / 0% 2px no-repeat,
+    linear-gradient(var(--rest), var(--rest)) 50% calc(100% - 9px) / 100% 1px no-repeat;
+  transition:
+    background-size var(--open-t, var(--duration-ui)) var(--ease-out),
+    transform var(--duration-press) var(--ease-out);
+}
+
+.rates__aside {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  color: rgba(245, 239, 230, 0.72);
+}
+
+.rates__link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rates__link:hover {
+    background-size: 100% 2px, 100% 1px;
+  }
+  .rates__option:hover .rates__label {
+    color: var(--ivory);
+  }
+}
+
+@media (max-width: 767px) {
+  .rates__link .arrow {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .rates__room {
+    grid-template-columns: 104px minmax(0, 0.5fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .rates__options {
+    grid-column: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rates__inner {
+    grid-template:
+      'stage head' auto
+      'stage list' 1fr / minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: clamp(32px, 3.4vw, 56px) clamp(88px, 9vw, 150px);
+    padding-top: clamp(56px, 5.6vw, 96px);
+  }
+
+  .rates__head {
+    grid-area: head;
+  }
+
+  .rates__list {
+    grid-area: list;
+  }
+
+  /* The pictures sit in the arch beside the list, where its caption says what they are. */
+  .rates__thumb,
+  .rates__aside,
+  .rates__note-pictures {
+    display: none;
+  }
+
+  .rates__stage {
+    --step: 12px;
+    display: block;
+    grid-area: stage;
+    align-self: center;
+    justify-self: end;
+    width: min(100%, 520px, 68svh);
+    padding: calc(2 * var(--step)) calc(2 * var(--step)) 0;
+  }
+
+  .rates__frame {
+    position: relative;
+  }
+
+  /* The frame steps back twice, like the caps on the gateposts. */
+  .rates__frame::before,
+  .rates__frame::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--step)) calc(-1 * var(--step)) 0;
+    border: 1px solid rgba(185, 154, 102, 0.62);
+    border-bottom: 0;
+    border-radius: 999px 999px 0 0;
+  }
+
+  .rates__frame::after {
+    inset: calc(-2 * var(--step)) calc(-2 * var(--step)) 0;
+    border-color: rgba(185, 154, 102, 0.3);
+  }
+
+  .rates__detail {
+    position: absolute;
+    right: calc(-5 * var(--step));
+    bottom: calc(-2 * var(--step));
+    z-index: 3;
+    width: 37%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: var(--wine-deep);
+    box-shadow: 0 0 0 10px var(--wine-deep);
+    transition: clip-path 420ms var(--ease-open);
+    clip-path: inset(-10px);
+  }
+
+  /* Nothing to show: it closes on its centre line with the arch. */
+  .rates__detail[data-shut] {
+    clip-path: inset(-10px 50%);
+  }
+
+  .rates__detail img {
+    object-fit: cover;
+    animation-delay: 110ms;
+  }
+
+  .rates__caption {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-top: 18px;
+    font-size: 0.875rem;
+    color: rgba(245, 239, 230, 0.78);
+  }
+
+  .rates__caption-name {
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-variation-settings: 'opsz' 28;
+    color: var(--ivory);
+  }
+
+  .rates__room {
+    --name: clamp(1.5rem, 2vw, 1.875rem);
+    position: relative;
+    grid-template-columns: calc(var(--name) * 5.8) minmax(0, 1fr); /* as wide as "Twin/Family" */
+    align-items: baseline;
+    gap: 20px;
+    padding: clamp(16px, 1.7vw, 24px) 0;
+  }
+
+  .rates__name {
+    font-size: var(--name);
+  }
+
+  .rates__options {
+    grid-column: auto;
+  }
+
+  /* The room in the arch: its rule turns to full gold from the centre. */
+  .rates__room::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform var(--duration-open) var(--ease-out);
+  }
+
+  .rates__room[data-open]::before {
+    transform: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .rates__inner {
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+    column-gap: 84px;
+  }
+  .rates__link .arrow {
+    display: none;
+  }
+}
+
+/* ---------- Find us: the ribbon opens the section ---------- */
+
+.find .band--scroll {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.find__inner {
+  padding-top: calc(46px + clamp(48px, 6vw, 96px));
+}
+
+@media (min-width: 1024px) {
+  .find__inner {
+    padding-top: calc(58px + clamp(48px, 6vw, 96px));
+  }
+}
+
+/* ---------- The phone menu: three ways to reach the lodge, in ruled cells ---------- */
+
+.site-menu__reach {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: 8px;
+  border: 1px solid var(--gold);
+}
+
+.site-menu .site-menu__reach li {
+  border-bottom: 0;
+}
+
+.site-menu .site-menu__reach li + li {
+  border-left: 1px solid var(--gold);
+}
+
+.site-menu__reach a {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  color: var(--wine);
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color var(--duration-press) var(--ease-out);
+}
+
+.site-menu__reach a:active {
+  background: rgba(185, 154, 102, 0.22);
+}
+
+/* A gold hairline under the header, like the rail on the gate. */
+.site-header {
+  border-bottom-color: rgba(185, 154, 102, 0.7);
+}
+
+/* ---------- The enquiry card: a fine gold frame inside its edge ---------- */
+
+.plan__grid::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(185, 154, 102, 0.6);
+  pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+  .plan__grid::before {
+    inset: 14px;
+  }
+}
+
+/* ---------- The last screen ---------- */
+
+.closing {
+  position: relative;
+  z-index: 1;
+  background: url('/media/ornament/paper.svg') 50% 0, var(--wine-deep);
+  color: var(--ivory);
+  --focus: var(--ivory);
+}
+
+.closing__inner {
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: clamp(44px, 7vw, 112px) var(--page-gutter) calc(32px + env(safe-area-inset-bottom, 0px));
+}
+
+.closing__g {
+  width: 64px;
+}
+
+.closing__title {
+  max-width: 12ch;
+  margin-top: 28px;
+  color: var(--ivory);
+  font-size: clamp(2.75rem, 5.6vw, 6rem);
+  font-kerning: normal;
+}
+
+.closing__action {
+  margin-top: 32px;
+}
+
+.closing__cells {
+  margin-top: clamp(48px, 5.6vw, 88px);
+  border-block: 1px solid rgba(185, 154, 102, 0.5);
+}
+
+.closing__cell {
+  padding: 26px 0 18px;
+}
+
+.closing__cell + .closing__cell {
+  border-top: 1px solid rgba(185, 154, 102, 0.5);
+}
+
+.closing__cell address {
+  font-style: normal;
+  line-height: 1.6;
+}
+
+.closing__label {
+  margin-bottom: 10px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.625rem;
+  line-height: 1.15;
+  font-variation-settings: 'opsz' 28;
+}
+
+.closing__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.closing__row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  --rest: color-mix(in srgb, var(--gold) 45%, transparent);
+  background:
+    linear-gradient(var(--gold), var(--gold)) 50% calc(100% - 9px) / 0% 1px no-repeat,
+    linear-gradient(var(--rest), var(--rest)) 50% calc(100% - 9px) / 100% 1px no-repeat;
+  transition: background-size var(--open-t, var(--duration-ui)) var(--ease-out);
+}
+
+.closing__links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .closing__row a:hover {
+    --open-t: var(--duration-open);
+    background-size: 100% 1px, 100% 1px;
+  }
+}
+
+/* The name, as wide as the page: the last thing is the first thing. */
+.closing__name {
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(36px, 4.4vw, 72px);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variation-settings: 'opsz' 34;
+  user-select: none;
+}
+
+.closing__letter {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0.004em 0.02em;
+  font-size: 24.4cqi;
+  line-height: 0.82;
+  letter-spacing: -0.005em;
+}
+
+.closing__letter > span {
+  display: block;
+}
+
+.closing__name[data-reveal='armed'] .closing__letter > span {
+  transform: translateY(112%);
+}
+
+.closing__name[data-reveal='in'] .closing__letter > span {
+  transition: transform 1.2s var(--ease-expo);
+  transition-delay: calc(var(--from-middle) * 80ms);
+}
+
+.closing__foot {
+  display: grid;
+  gap: 20px;
+  margin-top: clamp(28px, 3vw, 44px);
+  font-size: 0.875rem;
+}
+
+.closing__legal {
+  max-width: 78ch;
+  color: rgba(245, 239, 230, 0.78);
+}
+
+.closing__legal + .closing__legal {
+  margin-top: 6px;
+}
+
+@media (min-width: 768px) {
+  .closing__g {
+    width: 88px;
+  }
+
+  .closing__cells {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+  }
+
+  .closing__cell {
+    padding: 32px clamp(20px, 3vw, 48px) 26px;
+  }
+
+  .closing__cell:first-child {
+    padding-left: 0;
+  }
+
+  .closing__cell:last-child {
+    padding-right: 0;
+  }
+
+  .closing__cell + .closing__cell {
+    border-top: 0;
+    border-left: 1px solid rgba(185, 154, 102, 0.5);
+  }
+
+  .closing__foot {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .closing__links {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The emblem, the line and the button on one row, with the button on the line's foot. */
+@media (min-width: 1024px) {
+  .closing__lead {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: clamp(32px, 4vw, 72px);
+  }
+
+  .closing__g {
+    align-self: start;
+    width: clamp(88px, 8.6vw, 136px);
+  }
+
+  .closing__title,
+  .closing__action {
+    margin-top: 0;
+  }
+}
+
+/* ---------- 03 · Upright phones: a taller picture, so the words reach the foot of the screen ---------- */
+
+@media (orientation: portrait) and (max-width: 767px) and (min-height: 621px) {
+  .interior[data-mode='pass'] .chapter__media {
+    height: min(104vw, calc(100svh - var(--header-h) - 300px));
+  }
+}
+
+/* "Skip the tour" sits level with the "3D rendering" label. */
+@media (orientation: portrait) {
+  .interior[data-mode='pass'] .interior__index {
+    display: flex;
+  }
+}
+
+/* ---------- 04 · The gate's parts: a gold rule is drawn under the part pointed at ---------- */
+
+.maquette__parts li {
+  position: relative;
+}
+
+.maquette__parts li::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform var(--open-t, 320ms) var(--ease-out);
+}
+
+.maquette__parts li:has([aria-pressed='true'])::after {
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .maquette__parts li:hover::after {
+    transform: none;
+  }
+}
+
+/* ---------- 05 · Find us ---------- */
+
+.find__pin svg {
+  overflow: visible; /* the lamp's glow fades out; it is not cut */
+}
+
+@media (min-width: 1024px) {
+  .find__credit {
+    right: calc(var(--page-gutter) - 12px);
+    bottom: 12px;
+  }
+}
+
+@media (pointer: coarse) {
+  .find__credit a {
+    display: inline-block;
+    padding-block: 14px;
+  }
+}

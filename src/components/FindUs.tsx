@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { contact, formatPhone, property } from '@/lib/property';
 import { useReveal } from '@/lib/useReveal';
 import { Arrow } from './Arrow';
+import { Band } from './Band';
 import { CopyButton } from './CopyButton';
 
 /**
@@ -26,9 +27,11 @@ export function FindUs() {
 
   return (
     <section id="find" className="find" ref={ref} aria-labelledby="find-title">
+      <Band kind="scroll" />
       <div className="find__map" aria-hidden="true">
         <div className="find__sheet">
-          <img src="/media/map.svg" width={2000} height={1000} alt="" loading="lazy" decoding="async" />
+          {/* Not lazy: Chrome never starts a lazy picture whose clip is shut, so the sheet opened with no streets on it. */}
+          <img src="/media/map.svg" width={2000} height={1000} alt="" fetchPriority="low" decoding="async" />
           {LABELS.map((label) => (
             <span
               key={label.name}

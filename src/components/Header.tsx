@@ -197,9 +197,27 @@ export function Header() {
             {property.name}, {placeName}
           </p>
           {contact.phone ? (
-            <p>
-              <a href={`tel:${contact.phone}`}>Call {formatPhone(contact.phone)}</a>
-            </p>
+            <ul className="site-menu__reach">
+              <li>
+                <a href={`tel:${contact.phone}`}>
+                  Call<span className="visually-hidden"> {formatPhone(contact.phone)}</span>
+                </a>
+              </li>
+              {contact.whatsApp ? (
+                <li>
+                  <a href={`https://wa.me/${contact.whatsApp.slice(1)}`} target="_blank" rel="noopener noreferrer">
+                    WhatsApp<span className="visually-hidden"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ) : null}
+              {contact.directionsUrl ? (
+                <li>
+                  <a href={contact.directionsUrl} target="_blank" rel="noopener noreferrer">
+                    Directions<span className="visually-hidden"> in Google Maps (opens in a new tab)</span>
+                  </a>
+                </li>
+              ) : null}
+            </ul>
           ) : null}
         </div>
         </div>
