@@ -7,7 +7,7 @@ The short version of how this site is meant to look and move. Business facts liv
 
 - **Idea:** the visit starts before you arrive. The page is one arrival, from the sky to the gate, through the door and into your room.
 - **Metaphor:** a gate, and the lamps lit on either side of it.
-- **Signature:** the walk inside (the arch opens and you walk the corridor into each priced room), then the gate itself, drawn, to open and light by hand.
+- **Signature:** the walk inside (the arch opens and you walk the corridor into each priced room), then the gate itself, modelled, to open and light by hand.
 - **Motion verb: it opens.** Things part from their centre line, like two leaves of a gate.
 - **Emotion:** expected. Someone left the lamp on for you.
 - **Screenshot:** blue dusk, lamps lit, "From first light / to the last lamp."
@@ -22,7 +22,7 @@ The short version of how this site is meant to look and move. Business facts liv
 | Pictures | clip from a smaller frame, a slit or the arch |
 | The price list's arch | the next room opens from the centre line; a room with no picture shuts instead |
 | Bands of ornament | open from their middle, once |
-| The drawn gate | the leaf swings on its hinge, with weight; lighting the lamps turns the whole section to night |
+| The gate itself | the leaf swings on its hinge, with weight; lighting the lamps turns the whole section to night |
 | Utility (stepper, legal) | colour change only |
 
 Timing, for anything answering a hand: 280ms to open and 180ms to close, `--ease-out`, as interruptible
@@ -34,18 +34,21 @@ Eases: `expo.out` arrivals, `power4.inOut` masks, `power2.out` small UI. Reduced
 One exception: the price list does not open. It slides up over the last room, so the tour ends on a picture and not
 on an empty screen.
 
-## The drawing
+## The gate
 
-One model in `src/lib/gate/model.ts`, one camera, four tones per solid. Every line ends on another line or an edge.
+A three.js model (`scripts/gate/model.mjs`), one camera, real materials and two hours of light: afternoon on the
+ivory page, lamplight on the wine one. It is photographed ahead of time and the page shows the photographs, so every
+visitor sees the same gate, on any phone and without WebGL.
 It shows only what the property photograph shows: two capped posts, amber egg lamps, a dark leaf with gold scrollwork
-and gilded points. Do not add parts the photograph does not have, and keep "not to scale" beside it.
+and gilded points. Do not add parts the photograph does not have, and keep "a 3D model" and "not to scale" beside it.
+It replaced an isometric line drawing on 2026-12-14, at the client's request for something realistic.
 
 ## The ornament
 
 Only what is on the lodge's own gate: gold scrollwork and the knot it grows from. The shapes
-live in `src/lib/gate/ornament.ts` and serve both the drawn gate and the bands (`scripts/build-ornament.mjs`).
+live in `src/lib/gate/ornament.ts` and are drawn into the bands by `scripts/build-ornament.mjs`; the modelled gate has its own casting.
 
-- **The ribbon** of scrollwork runs above the price list, the map and the last screen. One design, three places, no more. (A row of the gate's points was tried above the price list and the last screen; the client preferred the scrollwork, 2026-12-14.) The points stay on the drawn gate, where they really are.
+- **The ribbon** of scrollwork runs above the price list, the map and the last screen. One design, three places, no more. (A row of the gate's points was tried above the price list and the last screen; the client preferred the scrollwork, 2026-12-14.) The points stay on the gate itself, where they really are.
 - **Paper** (the scrollwork at 3% ivory) is for the last screen and the shut arch only.
 - **The arch** is the lobby's white arch, with two fine frames stepping back like the caps on the gateposts. Rooms only.
 

@@ -1,7 +1,7 @@
 /**
- * The gate's ornament, as photographed: gold scrollwork, the knot it grows from, and the gilded points
- * along the top rail. One source for the drawn gate (art.ts) and, for the scrollwork, the bands and papers
- * that scripts/build-ornament.mjs writes to public/media/ornament. No imports, so plain Node can read it.
+ * The gate's ornament, drawn flat from the photograph: gold scrollwork and the knot it grows from. Used for
+ * the bands and papers that scripts/build-ornament.mjs writes to public/media/ornament (the gate itself is
+ * modelled in scripts/gate). No imports, so plain Node can read it.
  */
 
 /** A quarter of the scrollwork, growing up and right from the centre; the other three are its mirrors. */
@@ -18,9 +18,3 @@ export const SCROLL =
 export const FOUR = ['', 'scale(-1 1)', 'scale(1 -1)', 'scale(-1 -1)'];
 
 export const KNOT = 'M0 -4.4C2.2 -3 2.6 -1.4 2.6 0S2.2 3 0 4.4C-2.2 3 -2.6 1.4 -2.6 0S-2.2 -3 0 -4.4Z';
-
-/** A gilded point standing on v = 0: its collar, then its blade. */
-export const POINT = {
-  collar: 'M-1 0V-4.4H1V0ZM-2.5 -4.4H2.5V-6H-2.5Z',
-  blade: 'M0 -22C1.4 -17.4 3.9 -14.6 3.9 -11.4C3.9 -8.8 2 -7.4 1.1 -6H-1.1C-2 -7.4 -3.9 -8.8 -3.9 -11.4C-3.9 -14.6 -1.4 -17.4 0 -22Z',
-} as const;

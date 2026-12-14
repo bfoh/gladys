@@ -338,5 +338,13 @@
       "/media/ornament/scroll.svg"
     ],
     "from": "the lodge's gate, drawn in src/lib/gate/ornament.ts"
+  },
+  "gate": {
+    "files": [
+      "/media/gate/{day,night}-{1820,910}.webp",
+      "/media/gate/{day,night}/{1820,910}/{00..33}.webp",
+      "/media/gate/{day,night}-{lamp,cap,ornament,spears}-{1400,800}.webp"
+    ],
+    "from": "a three.js model in scripts/gate, proportions judged by eye from reference/property-original.jpeg"
   }
 }

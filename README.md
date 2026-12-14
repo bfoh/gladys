@@ -40,7 +40,7 @@ Dependencies are pinned to exact versions in `package.json` and `package-lock.js
 | 02 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 250vh |
 | 03 | Step inside: the walk through the rooms | `chapters/Interior.tsx` | 649vh; one film with a scroll curve |
 | 03b | Rooms and rates (price list) | `Rates.tsx` | — |
-| 04 | Crafted in gold (the gate, drawn) | `chapters/TheGate.tsx` + `src/lib/gate/` | — |
+| 04 | Crafted in gold (the gate, in 3D) | `chapters/TheGate.tsx` + `src/lib/gate/` | — |
 | 05 | Find us (drawn map, directions, phone numbers) | `FindUs.tsx` | — |
 | 06 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
 | 07 | Closing | `Closing.tsx` | — |
@@ -97,7 +97,10 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - **The room pictures in the price list** are `public/media/rooms/`, cut from the interior renderings by `node scripts/prepare-rooms.mjs`. A room needs an entry there and a `still` in `property-config.json`; without one its arch stays shut.
 - **The map** (`FindUs.tsx`, `src/app/find.css`) is `public/media/map.svg`, drawn by `node scripts/build-map.mjs` from OpenStreetMap around the `coordinates` in `property-config.json`. No Google code runs on the page: "Get directions" and "View on Google Maps" open the lodge's own Google listing. The OpenStreetMap credit must stay.
 - The only WebGL is the light layer over the walk inside (`src/lib/interiorFx.ts`), desktop only.
-- **The gate** (`chapters/TheGate.tsx`, `src/lib/gate/`) is an isometric SVG drawing, not a picture. `model.ts` holds the measurements and the camera, `art.ts` draws the parts from them, `gate.css` colours them for day and night. The proportions are judged from the property photograph, and the page says "not to scale". The gate swings on its hinge (drag it, or use the button), the lamps light the whole section, and four buttons move in on a part. It opens and lights itself once, when it reaches the middle of the screen. With motion off it stands open in daylight and every control still works, without movement.
+- **The gate** (`chapters/TheGate.tsx`, `src/lib/gate/`, `src/app/gate.css`) is a three.js model that is photographed ahead of time, not run in the browser: a live scene would show nothing where WebGL is off, and could not be lit this well on a phone. `scripts/gate/model.mjs` holds the shapes, in centimetres judged from the property photograph (the page says "not to scale"); `light.glsl.mjs` the materials and light; `stage.mjs` the camera. `src/lib/gate/view.ts` is the one description of the view that both the renderer and the page read.
+  - To change it: `node scripts/gate/render.mjs` (needs Playwright with Chrome, and esbuild; several hours on a processor, it can be stopped and started, and a name prefix redoes one picture), then `node scripts/gate/encode.mjs`, which writes `public/media/gate/`. If the camera or the close-ups change, every picture has to be made again.
+  - On the page: an `<img>` of the gate standing open, by day and by night; when the leaf first moves, a canvas takes over and changes only the part around the leaf (34 pictures, one every two degrees, fetched as the section comes near). Close-ups have their own sharper pictures, fetched when asked for.
+  - The gate swings on its hinge (drag it, or use the button), the lamps light the whole section, and four buttons move in on a part. It opens and lights itself once, when it reaches the middle of the screen. With motion off, or if the pictures of the swing have not arrived, it stands open in daylight; every control still works.
 - **The price list covers the last room** on desktop: `ScrollFilm`'s `covered` prop holds the last frame for one more screen while the next section slides up over it.
 
 **Motion vocabulary.** Three eases are used throughout: `expo.out` for arrivals, `power4.inOut` for masks and wipes, and `power2.out` for UI. Headlines rise through line masks, and chapter seams are clip-path insets and slits rather than fades. Hidden states are only ever set by script, so the server HTML is complete.
@@ -111,7 +114,8 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | `property-config.json` | **The single source of business data**, rooms and rates included. Edit this, nothing else. |
 | `src/app/page.tsx`, `layout.tsx` | Page assembly, metadata, structured data, fonts, hero preload links |
 | `src/app/globals.css` | Tokens, header, form and plan styles (the price list and closing are in `ornament.css`); extends `implementation/brand-tokens.css` |
-| `src/app/gate.css` | Loaded last: the drawn gate, its day and night palettes |
+| `src/app/gate.css` | Loaded last: the gate section, by day and by lamplight |
+| `scripts/gate/` | The three.js model of the gate, its light, and the scripts that photograph it and make the page's files |
 | `src/app/awards.css` | The gate between sections, the hovering camera, the lamps, type over film, hovers, the 404 |
 | `src/app/chapters.css` | Seal, chapters, evening, rooms, and the phone and still layouts |
 | `src/components/ScrollFilm.tsx` | One chapter: poster, frame layers, sticky stage, scrubbed timeline, mode handling |
