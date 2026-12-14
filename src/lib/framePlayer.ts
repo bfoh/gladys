@@ -14,6 +14,8 @@ export type SequenceSource = {
   /** "d" = desktop set (1280 wide, 12fps), "m" = phone set. */
   set: 'd' | 'm';
   count: number;
+  /** The film's version, from sequences.json: new pictures get a new address. */
+  version?: string;
   /** Play the files last to first (a clip filmed the other way). Index 0 is then the last file. */
   reverse?: boolean;
 };
@@ -65,7 +67,7 @@ export type FrameBytes = { blobs: Map<number, Blob>; pending: Map<number, Promis
 
 export function frameUrl(source: SequenceSource, index: number): string {
   const file = source.reverse ? source.count - index : index + 1;
-  return `/media/seq/${source.id}/${source.set}/${String(file).padStart(4, '0')}.webp`;
+  return `/media/seq/${source.id}/${source.set}/${String(file).padStart(4, '0')}.webp${source.version ? `?v=${source.version}` : ''}`;
 }
 
 const MAX_DPR = 1.5;

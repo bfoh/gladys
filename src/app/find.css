@@ -236,6 +236,27 @@
   color: var(--quiet);
 }
 
+.find__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.find__google {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .find__google {
+    display: none;
+  }
+}
+
 .find__steps {
   margin: 12px 0 0;
   padding: 0;
@@ -334,6 +355,13 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(to top, var(--ground) 196px, color-mix(in srgb, var(--ground) 0%, transparent) 280px);
+}
+
+/* The narrowest phones: the map credit takes three lines, so the words stand higher. */
+@media (max-width: 359px) {
+  .find__drive::after {
+    background: linear-gradient(to top, var(--ground) 226px, color-mix(in srgb, var(--ground) 0%, transparent) 290px);
+  }
 }
 
 /* A name or a turning hangs from a point of the film: the script moves the point. */
@@ -731,7 +759,7 @@
     clip-path: inset(50%);
   }
   .find:not([data-mode='still']) .find__steps {
-    margin: 0;
+    margin: 0 180px 0 0; /* the Google button stands at the end of the row */
   }
   .find:not([data-mode='still']) .find__step {
     min-height: 0;
@@ -740,6 +768,12 @@
   }
   .find:not([data-mode='still']) .find__way {
     bottom: 56px;
+  }
+  .find:not([data-mode='still']) .find__google {
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
   }
   .find__scene {
     --under: 60px;
@@ -788,7 +822,7 @@
     padding-bottom: 20px;
   }
   .find:not([data-mode='still']) .find__track {
-    height: 680vh;
+    height: 800vh;
   }
   .find:not([data-mode='still']) .find__stage {
     position: sticky;

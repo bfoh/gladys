@@ -103,22 +103,27 @@ def way_gap(x, y, reach=240):
 
 
 # The camera's line of sight, every other frame: nothing made up may stand in it.
-SIGHT = []
-for name in TRACK['sets']:
-    fr = TRACK['sets'][name]['frames']
-    for f in fr[::2]:
-        e, c = f['eye'], f['car']
-        if f['range'] < 300:
-            SIGHT.append((np.array([e[0], -e[2], e[1]]), np.array([c['x'], -c['z'], 0.6])))
-            if f['range'] < 110 and f is not fr[0]:
-                t = f['target']
-                SIGHT.append((np.array([e[0], -e[2], e[1]]), np.array([t[0], -t[2], t[1]])))
-SA = np.array([s[0] for s in SIGHT])
-SB = np.array([s[1] for s in SIGHT])
+def lines_of(films):
+    out = []
+    for fr in films:
+        for f in fr[::2]:
+            e, c = f['eye'], f['car']
+            if f['range'] < 300:
+                out.append((np.array([e[0], -e[2], e[1]]), np.array([c['x'], -c['z'], 0.6])))
+                if f['range'] < 110 and f is not fr[0]:
+                    t = f['target']
+                    out.append((np.array([e[0], -e[2], e[1]]), np.array([t[0], -t[2], t[1]])))
+    return np.array([s[0] for s in out]), np.array([s[1] for s in out])
 
 
-def in_sight(x, y, r, h):
+# The town is laid out for the first pair of films (track.mjs says why); NOW is the camera of the film being made.
+SIGHT = lines_of(TRACK['sight'])
+NOW = lines_of([FRAMES])
+
+
+def in_sight(x, y, r, h, lines=SIGHT):
     """Does something r wide and h tall at x, y cut a line between the camera and the car?"""
+    SA, SB = lines
     d = SB[:, :2] - SA[:, :2]
     t = ((x - SA[:, 0]) * d[:, 0] + (y - SA[:, 1]) * d[:, 1]) / (d ** 2).sum(1)
     t = np.clip(t, 0, 1)
@@ -572,7 +577,13 @@ def roads(M):
             q = smooth(p, 0.75, 1.0)
             s = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))))
             open_ = np.array([min((math.hypot(x - a, y - b) for a, b in JUNCTIONS[: 1 if kind else 0]), default=99) for x, y in q]) > 9.5
-            lines.append(strip(q, [-0.075, 0.075], z + 0.012, white, 'l', 'line', M, ((s % 9.0) < 4.0) & open_))
+            dashes = (s % 9.0) < 4.0
+            if kind and SET == 'd':
+                # Down the long run the marks stand twice as far apart, as they do on open road. The film moves four
+                # metres a picture there: marks nine metres apart would be close to running backwards.
+                apart = [np.hypot(*(q - J).T) for J in JUNCTIONS[:2]]
+                dashes = np.where((apart[0] > 140) & (apart[1] > 98), (s % 18.0) < 6.0, dashes)
+            lines.append(strip(q, [-0.075, 0.075], z + 0.012, white, 'l', 'line', M, dashes & open_))
             if kind == 0:
                 for e in (-h + 0.45, h - 0.45):
                     lines.append(strip(p, [e - 0.06, e + 0.06], z + 0.012, white, 'l', 'line', M, clearof))
@@ -795,7 +806,11 @@ def houses(M):
         kept.append((x, y, w, d, a, near))
         homes.put(x, y, (math.hypot(w, d) / 2, (x, y)))
     for q in kept:
-        house(buf, *q)
+        # One that stands in the way of the moved camera is still worked out, so that chance runs on as before.
+        gone = q[5] < 260 and in_sight(q[0], q[1], max(q[2], q[3]) * 0.5, 4.5, NOW)
+        house(Buf() if gone else buf, *q)
+        if gone:
+            say('house out of the way', round(q[0]), round(q[1]))
     for ob in buf.build('town', M):
         pass
     say(len(kept), 'houses')
@@ -1008,6 +1023,14 @@ def scatter(name, ob, places):
     if not places:
         return
     p = np.array(places, float)
+    dx, dy, dz = ob.dimensions
+    if dz * p[:, 3].max() > 2.5:
+        clear = [not in_sight(x, y, max(dx, dy) * 0.46 * k, dz * k, NOW) if min(abs(NOW[0][:, 0] - x) + abs(NOW[0][:, 1] - y)) < 120 else True for x, y, _, k, _ in p]
+        if not all(clear):
+            say(name, clear.count(False), 'out of the way')
+        p = p[np.array(clear)]
+        if not len(p):
+            return
     c, s = np.cos(p[:, 4]), np.sin(p[:, 4])
     h = p[:, 3] * 0.5
     co = np.zeros((len(p), 4, 3), np.float32)
@@ -1515,6 +1538,8 @@ def main():
         d = np.gradient(q, axis=0)
         d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6)
         n = np.column_stack((-d[:, 1], d[:, 0]))
+        # The arrows keep step with the car down the long run, for the same reason as the marks on the road.
+        along = s - f.get('flow', 0.0)
         bend = sum(np.exp(-((s - t) / 15.0) ** 2) for t in TURNS)
         h = half * (1 + 0.75 * np.clip(bend, 0, 1) * (1 - high))
         fade = np.clip((s - s0) / (4 + f['range'] * 0.03), 0, 1) if f['range'] < 700 else np.ones(len(s))
@@ -1524,7 +1549,7 @@ def main():
         Z = np.full(len(i), z)
         c3 = lambda p, j: np.column_stack((p[j], Z))
         co = np.stack((c3(Rr, i), c3(Rr, i + 1), c3(L, i + 1), c3(L, i)), 1).reshape(-1, 3).astype(np.float32)
-        uv = np.stack((np.column_stack((s[i], -np.ones(len(i)))), np.column_stack((s[i + 1], -np.ones(len(i)))), np.column_stack((s[i + 1], np.ones(len(i)))), np.column_stack((s[i], np.ones(len(i))))), 1).reshape(-1, 2).astype(np.float32)
+        uv = np.stack((np.column_stack((along[i], -np.ones(len(i)))), np.column_stack((along[i + 1], -np.ones(len(i)))), np.column_stack((along[i + 1], np.ones(len(i)))), np.column_stack((along[i], np.ones(len(i))))), 1).reshape(-1, 2).astype(np.float32)
         a = np.stack((fade[i], fade[i + 1], fade[i + 1], fade[i]), 1).reshape(-1)
         col = np.ones((len(co), 4), np.float32)
         col[:, 3] = a

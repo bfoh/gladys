@@ -8,7 +8,7 @@
   "address": "Dumanafo Road, behind the gas station",
   "digitalAddress": "AD-009-2470",
   "coordinates": { "latitude": 6.78711, "longitude": -1.557476 },
-  "phonesE164": ["+233205046301", "+233553209099", "+233599931932"],
+  "phonesE164": ["+233553209099", "+233205046301", "+233599931932"],
   "whatsAppE164": "+233599931932",
   "email": null,
   "bookingUrl": null,

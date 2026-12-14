@@ -45,10 +45,10 @@ It replaced a toy-like live model on 2026-12-14, when the client asked for a rea
 - **Amber is the way**, and only the way: the line on the road, with arrows along it, up to the lodge's big gate.
 - **The title pays off.** "Look for the lamps." is said in daylight; the last thing to happen is the lamps, lit, at the gate.
 - **The car is the subject, from the first picture to the last.** It is standing on the road when the film comes up, stays at one size on the same place of the screen, and is never left for a view from the air. (The first film climbed over the town; the client lost sight of the car.) Where the guest is on the whole way is the small map's job, on the card.
-- **A straight road looks straight.** The line is smoothed over the kinks of the map data, and the camera turns only for the turnings.
+- **A straight road looks straight.** The line is smoothed over the kinks of the map data, and the camera turns with the road, so on the long run the car keeps one place, one size and one angle. A guest scrolls through fewer metres a picture there, so the road's markings never seem to run backwards.
 - **It ends at home.** The gate opens, the car goes in and parks beside the porch, the gate shuts behind it and its lamps go out.
 - **The scroll is the throttle.** Nothing moves by itself. Stop, and the car waits. The film follows the scroll on a spring that never overshoots, so a wheel's clicks come out as one glide.
-- **The address never leaves** on a desktop, and comes first on a phone. The drive is never in the way of the facts.
+- **The address never leaves** on a desktop, and comes first on a phone, where a "Directions on Google" button also stays beside the directions. The drive is never in the way of the facts.
 - **The four directions are text**, beside or under the film. On a desktop each is a button that drives there.
 - **It must match the map.** Streets, turns and distances are real; houses and trees are partly made up, and the credit says so. The lodge's wall is whole, with the big gate for cars and the small one for people.
 

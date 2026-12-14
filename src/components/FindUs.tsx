@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { createDrive, FOCUS, FRAME, paperAt, project, ramp } from '@/lib/drive/shot';
+import { createDrive, FOCUS, FRAME, paperAt, project, ramp, type Drive } from '@/lib/drive/shot';
 import { LazyPlayer, watchNear } from '@/lib/framePlayer';
 import { loadGsap } from '@/lib/gsap';
 import { contact, formatPhone, property } from '@/lib/property';
@@ -23,7 +23,10 @@ const LABELS = [
   { name: 'Ejura–Kumasi Road', kind: 'road', left: 32.6, top: 32.4, turn: -33 },
 ] as const;
 
-const drive = createDrive();
+/** The road is the same for both films; the wide one has a camera and a pace of its own. */
+const drive = createDrive('m');
+let wide: Drive | null = null;
+const driveOf = (set: 'd' | 'm') => (set === 'm' ? drive : (wide ??= createDrive('d')));
 
 const [TURN_ONE] = drive.path.turns;
 /** A point beside the road: metres along the way, and metres to the left of the car's line. */
@@ -103,6 +106,7 @@ export function FindUs() {
   const [ahead, setAhead] = useState(0);
   const [lit, setLit] = useState(false);
   const mode = useSceneMode() ?? 'still';
+  const film = useRef<Drive>(drive);
   // Low: while the drive is held the section is seven screens tall, so little of it ever shows at once.
   useReveal(ref, 0.1);
 
@@ -121,9 +125,10 @@ export function FindUs() {
     let paper = '';
     const state = { p: 0 };
     const focus = { x: FOCUS, y: 0.5 };
-    const { path, travel, begins, still, start } = drive;
+    const { path, start } = drive;
     const { gate } = path;
-    const atHome = drive.when(gate - 60);
+    let { travel, begins, still } = drive;
+    let atHome = 1;
     const header = headerOffset();
     /** Where the card stands on the stage. */
     const box = { left: 0, right: 0, bottom: 0 };
@@ -144,7 +149,7 @@ export function FindUs() {
     const crop = (p: number) => {
       const seen = height / (Math.max(width, height * 1.6) / 1.6);
       if (seen > 0.995) return 0.5;
-      const road = ramp(p, 0, 0.07);
+      const road = ramp(p, 0, 36 / (FRAME.d.count - 1));
       const home = ramp(p, atHome, still);
       const car = 0.53 + 0.11 * road - (0.56 + 0.1 * road) * seen;
       const top = car + (0.7 - 0.85 * seen - car) * home;
@@ -165,7 +170,7 @@ export function FindUs() {
       player?.setProgress(p);
       if (!ready || !set) return;
 
-      const hour = drive.hour(p);
+      const hour = film.current.hour(p);
       const colour = paperAt(hour);
       if (colour !== paper) root.style.setProperty('--ground', (paper = colour));
       setLit(hour.night >= 0.34);
@@ -176,7 +181,7 @@ export function FindUs() {
       const { width: w, height: h, count } = FRAME[set];
       const at = Math.round(p * (count - 1)) / (count - 1);
       const aspect = w / h;
-      const shot = drive.shot(at, aspect);
+      const shot = film.current.shot(at, aspect);
       const across = Math.max(width, height * aspect);
       const down = across / aspect;
       const { x: fx, y: fy } = focus;
@@ -239,6 +244,9 @@ export function FindUs() {
       if (set === want) return;
       player?.sleep();
       set = want;
+      film.current = driveOf(want);
+      ({ travel, begins, still } = film.current);
+      atHome = film.current.when(gate - 60);
       [focus.x, focus.y] = want === 'd' ? [FOCUS, crop(state.p)] : [0.5, 0.5];
       const source = sequence('drive', want);
       if (!source) return;
@@ -342,7 +350,7 @@ export function FindUs() {
     const track = trackRef.current;
     if (!track) return;
     const held = track.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + drive.stops[i] * held, behavior: 'smooth' });
+    window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + film.current.stops[i] * held, behavior: 'smooth' });
   };
 
   if (!contact.address || !contact.city) return null;
@@ -509,9 +517,18 @@ export function FindUs() {
           </div>
 
           <div className="find__way">
-            <h3 className="find__from" id="find-way">
-              Coming from Kumasi
-            </h3>
+            <div className="find__head">
+              <h3 className="find__from" id="find-way">
+                Coming from Kumasi
+              </h3>
+              {/* Small screens: the button above has scrolled away by now, and this is where directions are being read. */}
+              {contact.directionsUrl ? (
+                <a className="btn btn--primary find__google" href={contact.directionsUrl} target="_blank" rel="noopener noreferrer">
+                  Directions on Google
+                  <span className="visually-hidden"> Maps (opens in a new tab)</span>
+                </a>
+              ) : null}
+            </div>
             <ol className="find__steps" aria-labelledby="find-way">
               {DIRECTIONS.map((line, i) => {
                 const words = (

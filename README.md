@@ -42,7 +42,7 @@ Dependencies are pinned to exact versions in `package.json` and `package-lock.js
 | 03b | Rooms and rates (price list) | `Rates.tsx` | — |
 | 03c | Gladys: her family's words | `Gladys.tsx` | — |
 | 04 | Crafted in gold (the gate, in 3D) | `chapters/TheGate.tsx` + `src/lib/gate/` | — |
-| 05 | Find us: the drive to the lodge (film), directions, phone numbers | `FindUs.tsx` + `src/lib/drive/` | 680vh; phones 600svh after the address |
+| 05 | Find us: the drive to the lodge (film), directions, phone numbers | `FindUs.tsx` + `src/lib/drive/` | 800vh; phones 600svh after the address |
 | 06 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
 | 07 | Closing | `Closing.tsx` | — |
 
@@ -65,7 +65,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - Backing resolution is capped at 1.5× device pixels and 1920px wide.
 - Chromium decodes frames to `ImageBitmap`; Safari and Firefox keep `<img>` (Safari's engine measured slower with bitmaps).
 - A frame that fails to load is asked for again, waiting longer each time, so a dropped connection leaves no gap.
-- With `adaptive` (the drive, 520 frames), a device whose screen updates run slow loads every second or fourth frame while the scroll is fast, and every frame again when it slows.
+- With `adaptive` (the drive, 630 frames), a device whose screen updates run slow loads every second or fourth frame while the scroll is fast, and every frame again when it slows.
 
 **The seal.**
 - Shown on every arrival, and only when motion is on. Not when coming from another page of this site (the 404): there the page opens from its centre with a view transition.
@@ -97,8 +97,10 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 **3D.**
 - **The ornament** (`Band.tsx`, `src/app/ornament.css`) is `public/media/ornament/*.svg`, drawn by `node scripts/build-ornament.mjs` from the gate's own scrollwork in `src/lib/gate/ornament.ts`.
 - **The room pictures in the price list** are `public/media/rooms/`, cut from the interior renderings by `node scripts/prepare-rooms.mjs`. A room needs an entry there and a `still` in `property-config.json`; without one its arch stays shut.
-- **The drive to the lodge** (`FindUs.tsx`, `src/app/find.css`, `src/lib/drive/shot.ts`): the scroll drives an SUV from the Ejura–Kumasi Road to the lodge's gate, over the real streets, and the afternoon turns to evening on the way. It is a film made ahead of time in Blender (`public/media/seq/drive/`: `d` wide, 520 frames; `m` upright, 340), so every visitor sees the same picture and no WebGL is needed. The three turnings are numbered, with the same number and arrow over the film, on the flat map and in the directions; a card counts down to the next one, with a small map of the whole way and the car's place on it (drawn from the same line the car drives).
+- **The drive to the lodge** (`FindUs.tsx`, `src/app/find.css`, `src/lib/drive/shot.ts`): the scroll drives an SUV from the Ejura–Kumasi Road to the lodge's gate, over the real streets, and the afternoon turns to evening on the way. It is a film made ahead of time in Blender (`public/media/seq/drive/`: `d` wide, 630 frames; `m` upright, 340), so every visitor sees the same picture and no WebGL is needed. The three turnings are numbered, with the same number and arrow over the film, on the flat map and in the directions; a card counts down to the next one, with a small map of the whole way and the car's place on it (drawn from the same line the car drives).
   - `shot.ts` is the one description of the drive: for any point of the scroll, where the car is, where the camera flies and how late it is. Blender is handed it frame by frame, and the page uses it to hang the numbers and names over the same frames. **Change it, or the route, and the film must be rendered again**, or the signs will stand in the wrong place.
+  - The two films differ down the long run of Dumanafo Road. The wide one turns its camera with the road, so the car keeps one angle on the screen, and moves under 4 m a picture past road marks 18 m apart (at 7 m a picture and 9 m marks, the road seemed to run backwards). Keep any new pace under half the spacing of the marks.
+  - The town is planted from the first camera's lines of sight (`sight` in `track.json`), not the present one, so a part of the film can be made again and still match the rest.
   - To make the film again: `python3 scripts/drive/fetch.py media-src/drive` (CC0 textures and plants from Poly Haven), `node scripts/drive/town.mjs <overpass.json>` (streets, buildings and route from OpenStreetMap, into `src/lib/drive/route.json` and `media-src/drive/world.json`), `node scripts/drive/parts.mjs` (the car and the walk-in gate), `node scripts/drive/track.mjs` (the camera), then `scripts/drive/world.py` in Blender 3.6 (`render.sh` is how it ran on a rented L40S: about 3 seconds a frame, two renders side by side). Turn the PNGs into WebP and run `node scripts/count-frames.mjs`. `media-src/drive/` is not in git.
   - `scripts/drive/lodge.py` is the house, the wall and both gates. The front is judged by eye from the property photograph; **the sides and back of the wall, and the working of the big gate, are not in any photograph** and were made to match.
   - Streets, route and distances are real. Where the map has streets but no houses `town.mjs` adds plain ones; trees, stalls and fences are made up too. The credit on the page says so and must stay. If the route changes, change `DIRECTIONS` and `AHEAD` in `FindUs.tsx` with it.
@@ -132,7 +134,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | `src/components/EnquiryForm.tsx`, `src/lib/enquiry.ts` | Form, validation, summary, WhatsApp/email links |
 | `src/lib/framePlayer.ts` | Canvas frame player, lazy wake/sleep |
 | `src/lib/scene.ts` | Scene mode, hero-progress bus, seal hand-off, room-select event |
-| `src/lib/sequences.ts`, `sequences.json` | Frame counts per clip and set (written by `scripts/count-frames.mjs`) |
+| `src/lib/sequences.ts`, `sequences.json` | Frame counts per clip and set, and each film's version, which goes into its pictures' addresses so a browser never mixes an old film with a new one (written by `scripts/count-frames.mjs`) |
 | `src/lib/boot.ts`, `src/lib/motion.tsx` | Pre-paint boot script; motion preference (system setting plus the on-page toggle) |
 | `scripts/prepare-web-media.sh` | Builds frames and stills from the source clips |
 | `scripts/launch-check.mjs` | Publish-readiness check |
