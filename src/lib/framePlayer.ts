@@ -19,7 +19,7 @@ export type SequenceSource = {
 };
 
 export type FramePlayerOptions = {
-  /** Focal point used when cropping, 0–1 on each axis. */
+  /** Focal point used when cropping, 0–1 on each axis. Read at every draw: a caller may move it as the film plays. */
   focus?: { x: number; y: number };
   maxCache?: number;
   ahead?: number;
@@ -41,6 +41,11 @@ export type FramePlayerOptions = {
    * time to fill, so sets made of small frames (phones) ask for less than the default 1.5.
    */
   maxDpr?: number;
+  /**
+   * Thin out a dense clip on a device that cannot keep up: once screen updates run slow, a fast
+   * scroll loads every second or fourth frame, and a slow one every frame again.
+   */
+  adaptive?: boolean;
   /** Progress (0–1) to start at, so a re-created player resumes where the scroll is. */
   start?: number;
   /** Load this many opening frames first and report them through onWarmProgress. */
@@ -137,6 +142,13 @@ export class FramePlayer {
   private firstDrawn = false;
   private warm = 0;
   private warmLoaded = 0;
+  /** Adaptive clips: load only every `stride`th frame. 1 unless the device is behind and the scroll is fast. */
+  private stride = 1;
+  private moved = 0;
+  private pace = 0;
+  private screenMs = 16;
+  private behindhand = false;
+  private settle = 0;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -155,6 +167,7 @@ export class FramePlayer {
       prefetch: options.prefetch ?? 0,
       keepBytes: options.keepBytes ?? Infinity,
       maxDpr: options.maxDpr ?? MAX_DPR,
+      adaptive: options.adaptive ?? false,
       onFirstDraw: options.onFirstDraw,
       onWarmProgress: options.onWarmProgress,
     };
@@ -186,6 +199,7 @@ export class FramePlayer {
     const p = progress < 0 ? 0 : progress > 1 ? 1 : progress;
     const next = Math.round(p * (this.source.count - 1));
     if (next === this.target) return;
+    if (this.opts.adaptive) this.adapt(Math.abs(next - this.target));
     this.direction = next > this.target ? 1 : -1;
     this.target = next;
     // The film is still moving (the scroll timeline glides on for a moment after the finger stops).
@@ -198,8 +212,31 @@ export class FramePlayer {
     this.draw();
   }
 
+  /** Weighs the film's pace against the screen's. A device found slow once stays thinned out until the player sleeps. */
+  private adapt(step: number): void {
+    const now = performance.now();
+    const ms = now - this.moved;
+    this.moved = now;
+    if (ms < 4 || ms > 160) return; // the same instant, or the first move after a rest
+    this.screenMs += (Math.min(ms, 60) - this.screenMs) * 0.12;
+    this.pace += ((step * 1000) / ms - this.pace) * 0.3;
+    // Moves far apart are either a slow scroll or a slow device; only with the film moving fast is it the device.
+    if (this.screenMs > 23 && this.pace > 22) this.behindhand = true;
+    if (!this.behindhand) return;
+    this.stride = this.pace > 72 ? 4 : this.pace > 22 ? 2 : 1;
+    window.clearTimeout(this.settle);
+    if (this.stride > 1) {
+      this.settle = window.setTimeout(() => {
+        this.stride = 1;
+        this.pace = 0;
+        this.pump();
+      }, 140);
+    }
+  }
+
   destroy(): void {
     this.destroyed = true;
+    window.clearTimeout(this.settle);
     cancelAnimationFrame(this.raf);
     awake.delete(this);
     this.resizeObserver?.disconnect();
@@ -231,7 +268,7 @@ export class FramePlayer {
     for (let i = 1; i <= behind; i += 1) wanted.push(this.target - i * this.direction);
     for (const index of wanted) {
       if (this.inFlight.size >= concurrency) break;
-      if (index < 0 || index >= this.source.count) continue;
+      if (index < 0 || index >= this.source.count || index % this.stride) continue;
       this.load(index, false);
     }
   }
@@ -392,8 +429,8 @@ export class FramePlayer {
     for (const index of spare) {
       if (this.frames.size <= maxCache) break;
       const dropped = this.frames.get(index);
-      // An <img> is left to the collector, as before; only a bitmap has memory to hand back now.
-      if (dropped && isBitmap(dropped)) dropped.close();
+      // Hand the memory back now. Left to the collector, a long clip's pictures pile up and Safari stops for a second to sweep.
+      if (dropped) release(dropped);
       this.frames.delete(index);
     }
   }

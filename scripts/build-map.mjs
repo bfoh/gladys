@@ -83,8 +83,14 @@ for (const way of data.elements) {
   layers[layer].push(path(simplify(points, 0.8)));
 }
 
+// The way to the lodge, as worked out by scripts/drive/town.mjs (run that first).
+const { route } = JSON.parse(readFileSync(root('src/lib/drive/route.json'), 'utf8'));
+const way = [];
+for (let i = 0; i < route.length; i += 2) way.push([W / 2 + route[i] / UNIT, H / 2 + route[i + 1] / UNIT]);
+const line = path(simplify(way, 0.8));
+
 const stroke = (layer, colour, width) => `<path d="${layers[layer].join('')}" stroke="${colour}" stroke-width="${width}"/>`;
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" fill="none" stroke-linecap="round" stroke-linejoin="round"><!-- Map data (c) OpenStreetMap contributors, ODbL. Drawn by scripts/build-map.mjs -->${stroke('lanes', '#dcc9bb', 1)}${stroke('streets', '#c9aea6', 1.8)}${stroke('roads', '#8d5a64', 3.6)}${stroke('main', '#b99a66', 6)}</svg>\n`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" fill="none" stroke-linecap="round" stroke-linejoin="round"><!-- Map data (c) OpenStreetMap contributors, ODbL. Drawn by scripts/build-map.mjs -->${stroke('lanes', '#dcc9bb', 1)}${stroke('streets', '#c9aea6', 1.8)}${stroke('roads', '#8d5a64', 3.6)}${stroke('main', '#cdb588', 6)}<path d="${line}" stroke="#fcf6eb" stroke-width="5"/><path d="${line}" stroke="#d9750f" stroke-width="3"/></svg>\n`;
 writeFileSync(root('public/media/map.svg'), svg);
 console.log(Object.entries(layers).map(([k, v]) => `${k} ${v.length}`).join(', '), `· ${(svg.length / 1024).toFixed(0)} KB`);
 for (const [name, lat, lon] of [['Mamponteng', 6.7864529, -1.5663592], ['Dumanafo', 6.7882656, -1.5446859]]) {

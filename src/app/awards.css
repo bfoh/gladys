@@ -437,11 +437,6 @@
   box-shadow: 0 1px 0 var(--wine-deep), 0 -1px 0 var(--wine-deep);
 }
 
-/* The price list follows straight on from the tour. */
-.rates__inner {
-  padding-top: clamp(40px, 5vw, 80px);
-}
-
 /* ---------- Buttons that fill with gold take their arrow to wine ---------- */
 
 @media (hover: hover) and (pointer: fine) {

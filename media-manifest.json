@@ -292,5 +292,82 @@
     "scripts/prepare-web-media.sh",
     "scripts/count-frames.mjs",
     "scripts/prepare-interior.mjs"
-  ]
+  ],
+  "rooms": [
+    {
+      "src": "/media/rooms/deluxe-288.webp",
+      "bytes": 20740,
+      "from": "the owner's photograph, 2026-12-14"
+    },
+    {
+      "src": "/media/rooms/deluxe-576.webp",
+      "bytes": 59694,
+      "from": "the owner's photograph, 2026-12-14"
+    },
+    {
+      "src": "/media/rooms/deluxe-detail.webp",
+      "bytes": 37838,
+      "from": "the owner's photograph, 2026-12-14"
+    },
+    {
+      "src": "/media/rooms/executive-288.webp",
+      "bytes": 20052
+    },
+    {
+      "src": "/media/rooms/executive-576.webp",
+      "bytes": 59524
+    },
+    {
+      "src": "/media/rooms/executive-detail.webp",
+      "bytes": 8328
+    },
+    {
+      "src": "/media/rooms/family-twin-288.webp",
+      "bytes": 17256
+    },
+    {
+      "src": "/media/rooms/family-twin-576.webp",
+      "bytes": 47302
+    },
+    {
+      "src": "/media/rooms/family-twin-detail.webp",
+      "bytes": 14144
+    },
+    {
+      "src": "/media/rooms/standard-288.webp",
+      "bytes": 11142
+    },
+    {
+      "src": "/media/rooms/standard-576.webp",
+      "bytes": 32882
+    },
+    {
+      "src": "/media/rooms/standard-detail.webp",
+      "bytes": 8936
+    }
+  ],
+  "ornament": {
+    "files": [
+      "/media/ornament/crest.svg",
+      "/media/ornament/paper.svg",
+      "/media/ornament/scroll.svg"
+    ],
+    "from": "the lodge's gate, drawn in src/lib/gate/ornament.ts"
+  },
+  "gate": {
+    "files": [
+      "/media/gate/{day,night}-{1820,910}.webp",
+      "/media/gate/{day,night}/{1820,910}/{00..33}.webp",
+      "/media/gate/{day,night}-{lamp,cap,ornament,spears}-{1400,800}.webp"
+    ],
+    "from": "a three.js model in scripts/gate, proportions judged by eye from reference/property-original.jpeg"
+  },
+  "drive": {
+    "files": [
+      "/media/seq/drive/d/{0001..0520}.webp",
+      "/media/seq/drive/m/{0001..0340}.webp",
+      "/media/map.svg"
+    ],
+    "from": "OpenStreetMap contributors (ODbL), via scripts/drive/town.mjs; rendered in Blender by scripts/drive/world.py with CC0 textures and plants from Poly Haven. Streets, route and mapped buildings are real; other houses, trees, stalls and fences are illustrative; the front of the house and its wall are modelled by eye from reference/property-original.jpeg, the sides and back are guessed"
+  }
 }

@@ -93,7 +93,7 @@ function cards(tl: Timeline, { fromTo, q, gsap }: BuildContext, at: (s: number) 
     }
     // Phones: the card sits beneath the picture, not over it, so it can come up as the camera
     // turns to the door, and the last one stays as the stage scrolls away.
-    const arrive = phone ? span.enter + PHONE_LEAD : span.rest - 0.02;
+    const arrive = phone ? span.enter + PHONE_LEAD : span.rest - 0.045;
     fromTo(card, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.03 * unit, ease: EASE.ui }, at(arrive));
     if (phone && room === visited[visited.length - 1]) continue;
     tl.fromTo(
@@ -110,8 +110,8 @@ function cards(tl: Timeline, { fromTo, q, gsap }: BuildContext, at: (s: number) 
     const span = roomSpan(room.id);
     const way = q(`[data-way="${room.id}"]`);
     if (!before || !span || !way.length) return;
-    // Over the picture, "To the ..." is done as the camera turns in at that room's door.
-    const next = span.enter + (phone ? PHONE_LEAD : 0.02);
+    // Over the picture, "To the ..." is gone as the camera turns in at that room's door.
+    const next = span.enter + (phone ? PHONE_LEAD : 0);
     fromTo(way, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.02 * unit, ease: EASE.ui }, at(phone ? before.leave + 0.004 : outOf(rooms.indexOf(visited[i - 1]))));
     tl.fromTo(
       way,

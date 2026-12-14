@@ -27,10 +27,13 @@ export type Room = {
   rates: RoomRate[];
   /**
    * Picture under /media/stills (<still>-640.webp and -1280.webp), shown where the film does not
-   * play. Null: no picture of this room yet, so it is left out of the tour and appears only in the
-   * price list and the enquiry form.
+   * play. Null: the film does not visit this room, so it is left out of the tour and appears only in
+   * the price list and the enquiry form. The price list's own pictures of the room come from
+   * scripts/prepare-rooms.mjs; a room with neither a still nor a photo stands behind a shut arch.
    */
   still: string | null;
+  /** True when the price list's pictures of the room are cut from a photograph, not from the 3D rendering. */
+  photo?: boolean;
   /**
    * True until the owner has approved the room's 3D rendering as a fair picture of it. Blocks
    * launch (scripts/launch-check.mjs). The picture is labelled "3D rendering" either way.
@@ -65,6 +68,9 @@ export type PropertyConfig = {
   renderingsApproved: string | null;
   amenities: unknown[];
   testimonials: unknown[];
+  /** What the lodge's family says of Gladys: their words, with the spelling tidied. Null leaves the section out. */
+  history: { lead: string; more: string; by: string } | null;
+  /** Who agreed to the tidied wording, and when. */
   historyApproved: string | null;
   policiesApproved: string | null;
   privacyCopyApproved: string | null;
@@ -141,6 +147,9 @@ export const rooms: Room[] = (property.rooms ?? [])
 
 /** The rooms that have a picture: the ones the tour shows. */
 export const tourRooms = rooms.filter((r): r is Room & { still: string } => Boolean(r.still));
+
+/** Whether the price list has a picture of the room, rendered or real. */
+export const isPictured = (room: Room) => Boolean(room.still || room.photo);
 
 const lowestRate = (room: Room) => Math.min(...room.rates.map((rate) => rate.ghs));
 /** For the price list and the form: lowest rate first, rooms without a rate last. */

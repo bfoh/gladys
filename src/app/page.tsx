@@ -3,6 +3,7 @@ import { Evening } from '@/components/chapters/Evening';
 import { Interior } from '@/components/chapters/Interior';
 import { TheGate } from '@/components/chapters/TheGate';
 import { Closing } from '@/components/Closing';
+import { Gladys } from '@/components/Gladys';
 import { GateJump } from '@/components/GateJump';
 import { Header } from '@/components/Header';
 import { PlanYourStay } from '@/components/PlanYourStay';
@@ -69,6 +70,7 @@ export default function HomePage() {
         <Evening />
         <Interior />
         <Rates />
+        <Gladys />
         <TheGate />
         <FindUs />
         <PlanYourStay />

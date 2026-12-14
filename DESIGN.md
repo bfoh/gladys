@@ -7,7 +7,7 @@ The short version of how this site is meant to look and move. Business facts liv
 
 - **Idea:** the visit starts before you arrive. The page is one arrival, from the sky to the gate, through the door and into your room.
 - **Metaphor:** a gate, and the lamps lit on either side of it.
-- **Signature:** the walk inside (the arch opens and you walk the corridor into each priced room), then the gate itself, drawn, to open and light by hand.
+- **Signature:** the walk inside (the arch opens and you walk the corridor into each priced room), then the gate itself, modelled, to open and light by hand.
 - **Motion verb: it opens.** Things part from their centre line, like two leaves of a gate.
 - **Emotion:** expected. Someone left the lamp on for you.
 - **Screenshot:** blue dusk, lamps lit, "From first light / to the last lamp."
@@ -20,7 +20,10 @@ The short version of how this site is meant to look and move. Business facts liv
 | Buttons | a gold fill opens from the centre line; the arrow leaves and a new one arrives |
 | Nav, text links | the underline opens from its centre, over a quieter resting line; the current section keeps its line |
 | Pictures | clip from a smaller frame, a slit or the arch |
-| The drawn gate | the leaf swings on its hinge, with weight; lighting the lamps turns the whole section to night |
+| The price list's arch | the next room opens from the centre line; a room with no picture shuts instead |
+| Bands of ornament | open from their middle, once |
+| The gate itself | the leaf swings on its hinge, with weight; lighting the lamps turns the whole section to night |
+| The way to the lodge | the route draws itself, the camera comes down to the car, and dusk falls as it drives |
 | Utility (stepper, legal) | colour change only |
 
 Timing, for anything answering a hand: 280ms to open and 180ms to close, `--ease-out`, as interruptible
@@ -32,11 +35,50 @@ Eases: `expo.out` arrivals, `power4.inOut` masks, `power2.out` small UI. Reduced
 One exception: the price list does not open. It slides up over the last room, so the tour ends on a picture and not
 on an empty screen.
 
-## The drawing
+## The drive
 
-One model in `src/lib/gate/model.ts`, one camera, four tones per solid. Every line ends on another line or an edge.
+"Find us" is the one place the page explains rather than shows. It is a film made ahead of time from a model of the
+real streets: black tarmac, red earth, the plain houses and trees of the place, one wine SUV and one amber line.
+It replaced a toy-like live model on 2026-12-14, when the client asked for a realistic one.
+
+- **The turnings come first.** Each has a number and an arrow, the same over the film, on the flat map and in the list, and the camera slows for it. They are plainly drawn in the page's own colours, never made to look like real road signs.
+- **Amber is the way**, and only the way: the line on the road, with arrows along it, up to the lodge's big gate.
+- **The title pays off.** "Look for the lamps." is said in daylight; the last thing to happen is the lamps, lit, at the gate.
+- **The car is the subject, from the first picture to the last.** It is standing on the road when the film comes up, stays at one size on the same place of the screen, and is never left for a view from the air. (The first film climbed over the town; the client lost sight of the car.) Where the guest is on the whole way is the small map's job, on the card.
+- **A straight road looks straight.** The line is smoothed over the kinks of the map data, and the camera turns only for the turnings.
+- **It ends at home.** The gate opens, the car goes in and parks beside the porch, the gate shuts behind it and its lamps go out.
+- **The scroll is the throttle.** Nothing moves by itself. Stop, and the car waits. The film follows the scroll on a spring that never overshoots, so a wheel's clicks come out as one glide.
+- **The address never leaves** on a desktop, and comes first on a phone. The drive is never in the way of the facts.
+- **The four directions are text**, beside or under the film. On a desktop each is a button that drives there.
+- **It must match the map.** Streets, turns and distances are real; houses and trees are partly made up, and the credit says so. The lodge's wall is whole, with the big gate for cars and the small one for people.
+
+## The gate
+
+A three.js model (`scripts/gate/model.mjs`), one camera, real materials and two hours of light: afternoon on the
+ivory page, lamplight on the wine one. It is photographed ahead of time and the page shows the photographs, so every
+visitor sees the same gate, on any phone and without WebGL.
 It shows only what the property photograph shows: two capped posts, amber egg lamps, a dark leaf with gold scrollwork
-and gilded points. Do not add parts the photograph does not have, and keep "not to scale" beside it.
+and gilded points. Do not add parts the photograph does not have, and keep "a 3D model" and "not to scale" beside it.
+It replaced an isometric line drawing on 2026-12-14, at the client's request for something realistic.
+
+## The ornament
+
+Only what is on the lodge's own gate: gold scrollwork and the knot it grows from. The shapes
+live in `src/lib/gate/ornament.ts` and are drawn into the bands by `scripts/build-ornament.mjs`; the modelled gate has its own casting.
+
+- **The ribbon** of scrollwork runs above the price list, the map and the last screen. One design, three places, no more. (A row of the gate's points was tried above the price list and the last screen; the client preferred the scrollwork, 2026-12-14.) The points stay on the gate itself, where they really are.
+- **Paper** (the scrollwork at 3% ivory) is for the last screen and the shut arch only.
+- **The arch** is the lobby's white arch, with two fine frames stepping back like the caps on the gateposts. Rooms only.
+
+Taken from four hotel sites the client admires (Hotel du Tasso, The Vineyard, Grand Hotel Vesuvio, Schlosshotel
+Kitzbühel): the principle of one house ornament used everywhere, rooms sold in pairs of pictures, gold-ruled cells.
+None of their patterns, pictures or words.
+
+## Gladys
+
+One short section between the price list and the gate: what her family says of her, set large, beside one lit lamp.
+The lamp lights first and the words come up in its light. It is the only thing the family has told us about her
+(2026-12-14), so it stands alone: no biography, no dates, no portrait and no invented detail.
 
 ## At rest
 

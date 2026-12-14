@@ -12,6 +12,8 @@ All footage was generated with **MAGI-2 (Sand AI) on Higgsfield**, 1080p, silent
 ---
 
 > **Where the site stands now (2026-12-13).** The tables below are the plan and its first build, kept as history. The page is now: the seal (1.65s), Descent (290vh), Evening (250vh), Step Inside (649vh), the price list, the drawn gate, the map, the enquiry and the closing. "Over the Wall", "Every Angle", "Above It All", the curved strip and the lamp clip were removed with the client's agreement: they showed the outside again after the rooms. Phones hold 165, 170 and 389vh. No chapter shows a number. `README.md` has the current table and `DESIGN.md` the motion rules.
+>
+> **2026-12-14.** Same chapters, order and copy. The lodge's own ornament now runs through the page: a ribbon of the gate's scrollwork above the price list, the map and the closing, the lobby's arch beside the price list showing the room pointed at (Deluxe's shows the owner's own photograph), and the name full width at the foot. See "The ornament" in `DESIGN.md`. The drawn gate became a realistic 3D model of the same gate, with the same words and controls: see "The gate" in `DESIGN.md`. "Find us" went from a drawn map to a film of the drive along the real route, with its three turnings numbered, scrubbed by the scroll (680vh; phones 600svh), from the car standing on the main road to the gate shutting behind it: see "The drive" in `DESIGN.md`. Between the price list and the gate, her family's words about Gladys, by one lamp.
 
 ## Chapters
 
@@ -37,7 +39,7 @@ Scroll lengths are the extra scroll while a chapter is pinned on desktop. Total 
 | Standard | to confirm | to confirm | GH₵ 250 with A.C., 200 without | the walk's first stop; still `interior-standard` |
 | Executive | to confirm | to confirm | GH₵ 450 with breakfast | second stop; still `interior-executive` |
 | Twin/Family Room | to confirm | to confirm | GH₵ 400 with A.C. and breakfast | last stop; still `interior-family-twin` |
-| Deluxe | to confirm | to confirm | GH₵ 350 with A.C., 300 without, both with breakfast | no picture; price list and form only |
+| Deluxe | to confirm | to confirm | GH₵ 350 with A.C., 300 without, both with breakfast | the owner's photograph (2026-12-14), in the price list only |
 
 The first three come from the lodge's own photos (2026-12-06); Deluxe and all rates came from the owner (2026-12-13; per night, tax included). Bed descriptions and guest numbers are not confirmed, so the site shows neither.
 

@@ -19,3 +19,7 @@ media-src/interior-frames/
 pics/
 media-src/blender-ref/
 media-src/film/interior-walkthrough-v*.mp4
+
+# Masters of the gate pictures (90 MB): remade by scripts/gate/render.mjs
+media-src/gate/
+media-src/drive/
