@@ -1088,6 +1088,16 @@ section:focus {
   color: var(--ink-soft);
 }
 
+.enquiry__note--privacy {
+  max-width: 62ch;
+}
+
+.enquiry__note--privacy a {
+  color: inherit;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
 @media (max-width: 767px) {
   .enquiry__submit .btn {
     width: 100%;
