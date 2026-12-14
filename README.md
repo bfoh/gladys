@@ -250,7 +250,7 @@ Errors appear in a focused summary and beside each field.
 The site collects no payment details and sends nothing to analytics (none is installed).
 
 Other config effects:
-- `canonicalOrigin` turns on the canonical URL, the absolute social image, the sitemap and a crawlable robots.txt (together with `mode: "live"`).
+- `canonicalOrigin` turns on the canonical URL, the absolute social image, the sitemap and a crawlable robots.txt (together with `mode: "live"`). It is `https://www.degladyslodge.com` (owner, 2026-12-14); the bare domain redirects to `www`, so keep the two the same if that ever changes in Vercel.
 - Address, phone, email and map link appear in the closing section when set.
 - `privacyCopyApproved` appears under the form.
 - `amenities`, `testimonials` and `policiesApproved` have no display module yet, so nothing is shown for them.
