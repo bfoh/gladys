@@ -346,5 +346,13 @@
       "/media/gate/{day,night}-{lamp,cap,ornament,spears}-{1400,800}.webp"
     ],
     "from": "a three.js model in scripts/gate, proportions judged by eye from reference/property-original.jpeg"
+  },
+  "drive": {
+    "files": [
+      "/media/drive/town.json",
+      "/media/seq/drive/d/{0001..0160}.webp",
+      "/media/map.svg"
+    ],
+    "from": "OpenStreetMap contributors (ODbL), via scripts/drive/town.mjs; pictures of the three.js scene in src/lib/drive by scripts/drive/render.mjs. Streets, route and mapped buildings are real; other houses and the trees are illustrative; the house and gate are modelled by eye from reference/property-original.jpeg"
   }
 }

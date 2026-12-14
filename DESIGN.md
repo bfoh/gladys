@@ -23,6 +23,7 @@ The short version of how this site is meant to look and move. Business facts liv
 | The price list's arch | the next room opens from the centre line; a room with no picture shuts instead |
 | Bands of ornament | open from their middle, once |
 | The gate itself | the leaf swings on its hinge, with weight; lighting the lamps turns the whole section to night |
+| The way to the lodge | the route draws itself, the camera comes down to the car, and dusk falls as it drives |
 | Utility (stepper, legal) | colour change only |
 
 Timing, for anything answering a hand: 280ms to open and 180ms to close, `--ease-out`, as interruptible
@@ -33,6 +34,18 @@ Eases: `expo.out` arrivals, `power4.inOut` masks, `power2.out` small UI. Reduced
 
 One exception: the price list does not open. It slides up over the last room, so the tour ends on a picture and not
 on an empty screen.
+
+## The drive
+
+"Find us" is the one place the page explains rather than shows, so it is a model, not a film: paper ground in
+the section's own ivory, plain houses, one wine car and one amber line. Colour has one meaning each: gold is the
+main road, rose-wine is Dumanafo Road, amber is the way.
+
+- **The title pays off.** "Look for the lamps." is said in daylight; the last thing to happen is the lamps, lit, at the gate.
+- **The scroll is the throttle.** Nothing moves by itself. Stop, and the car waits.
+- **The address never leaves** on a desktop, and comes first on a phone. The drive is never in the way of the facts.
+- **The four directions are text**, beside or under the scene. On a desktop each is a button that drives there.
+- **It must match the map.** Streets, turns and distances are real; houses and trees are partly made up, and the credit says so.
 
 ## The gate
 
