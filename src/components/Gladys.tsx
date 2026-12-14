@@ -5,8 +5,8 @@ import { property } from '@/lib/property';
 import { useReveal } from '@/lib/useReveal';
 
 /**
- * The woman the lodge is named after, in her family's own words: all that is known of her, so nothing is added.
- * A lamp is left on beside it. It lights first, and the words come up in its light.
+ * The woman the lodge is named after, in one sentence from her family: nothing is added to it.
+ * A lamp is left on above it. It lights first, and the words come up in its light.
  */
 export function Gladys() {
   const ref = useRef<HTMLElement>(null);
@@ -39,13 +39,7 @@ export function Gladys() {
         <h2 id="gladys-title" className="gladys__title">
           Gladys
         </h2>
-        <figure className="gladys__words">
-          <blockquote>
-            <p className="display gladys__lead">{`“${history.lead}`}</p>
-            <p className="gladys__more">{`${history.more}”`}</p>
-          </blockquote>
-          <figcaption className="gladys__by">{history.by}</figcaption>
-        </figure>
+        <p className="display gladys__lead">{history}</p>
       </div>
     </section>
   );

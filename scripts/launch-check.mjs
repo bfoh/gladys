@@ -52,7 +52,7 @@ if (unconfirmed.length) advisory.push(`Guest numbers not set for: ${unconfirmed.
 if (!has(config.renderingsApproved)) blocking.push('renderingsApproved missing: the aerial and evening views are AI renderings from one photograph. The owner must confirm they match the property (sides, rear, compound, lighting) or supply real drone footage; record who approved it and when.');
 if (!Array.isArray(config.amenities) || config.amenities.length === 0) advisory.push('amenities is empty: none are claimed on the page.');
 if (!config.history) advisory.push('history missing: nothing is said about the story behind the name.');
-else if (!has(config.historyApproved)) advisory.push('historyApproved missing: the words about Gladys are the family\'s with the spelling tidied. Show them the wording, and ask whose name they want under it.');
+else if (!has(config.historyApproved)) advisory.push('historyApproved missing: the sentence about Gladys is the family\'s with the spelling tidied. Record who agreed to the wording, and when.');
 if (has(config.bookingUrl) && !url(config.bookingUrl)) blocking.push('bookingUrl is not a valid http(s) URL.');
 if (config.analyticsEnabled) advisory.push('analyticsEnabled is true, but no analytics is integrated. If you add it, never send form contents, and update the privacy copy.');
 advisory.push('Manual: confirm commercial rights to the property photograph and logo, and owner sign-off on all copy.');

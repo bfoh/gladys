@@ -69,7 +69,7 @@ export type PropertyConfig = {
   amenities: unknown[];
   testimonials: unknown[];
   /** What the lodge's family says of Gladys: their words, with the spelling tidied. Null leaves the section out. */
-  history: { lead: string; more: string; by: string } | null;
+  history: string | null;
   /** Who agreed to the tidied wording, and when. */
   historyApproved: string | null;
   policiesApproved: string | null;

@@ -40,7 +40,7 @@ Dependencies are pinned to exact versions in `package.json` and `package-lock.js
 | 02 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 250vh |
 | 03 | Step inside: the walk through the rooms | `chapters/Interior.tsx` | 649vh; one film with a scroll curve |
 | 03b | Rooms and rates (price list) | `Rates.tsx` | — |
-| 03c | Gladys: her family's words | `Gladys.tsx` | — |
+| 03c | Gladys: one sentence about her | `Gladys.tsx` | — |
 | 04 | Crafted in gold (the gate, in 3D) | `chapters/TheGate.tsx` + `src/lib/gate/` | — |
 | 05 | Find us: the drive to the lodge (film), directions, phone numbers | `FindUs.tsx` + `src/lib/drive/` | 800vh; phones 600svh after the address |
 | 06 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
@@ -97,7 +97,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 **3D.**
 - **The ornament** (`Band.tsx`, `src/app/ornament.css`) is `public/media/ornament/*.svg`, drawn by `node scripts/build-ornament.mjs` from the gate's own scrollwork in `src/lib/gate/ornament.ts`.
 - **The room pictures in the price list** are `public/media/rooms/`, cut from the interior renderings by `node scripts/prepare-rooms.mjs`. A room needs an entry there and a `still` in `property-config.json`; without one its arch stays shut.
-- **The drive to the lodge** (`FindUs.tsx`, `src/app/find.css`, `src/lib/drive/shot.ts`): the scroll drives an SUV from the Ejura–Kumasi Road to the lodge's gate, over the real streets, and the afternoon turns to evening on the way. It is a film made ahead of time in Blender (`public/media/seq/drive/`: `d` wide, 630 frames; `m` upright, 340), so every visitor sees the same picture and no WebGL is needed. The three turnings are numbered, with the same number and arrow over the film, on the flat map and in the directions; a card counts down to the next one, with a small map of the whole way and the car's place on it (drawn from the same line the car drives).
+- **The drive to the lodge** (`FindUs.tsx`, `src/app/find.css`, `src/lib/drive/shot.ts`): the scroll drives an SUV from the Kumasi–Ejura Road to the lodge's gate, over the real streets, and the afternoon turns to evening on the way. It is a film made ahead of time in Blender (`public/media/seq/drive/`: `d` wide, 630 frames; `m` upright, 340), so every visitor sees the same picture and no WebGL is needed. The three turnings are numbered, with the same number and arrow over the film, on the flat map and in the directions; a card counts down to the next one, with a small map of the whole way and the car's place on it (drawn from the same line the car drives).
   - `shot.ts` is the one description of the drive: for any point of the scroll, where the car is, where the camera flies and how late it is. Blender is handed it frame by frame, and the page uses it to hang the numbers and names over the same frames. **Change it, or the route, and the film must be rendered again**, or the signs will stand in the wrong place.
   - The two films differ down the long run of Dumanafo Road. The wide one turns its camera with the road, so the car keeps one angle on the screen, and moves under 4 m a picture past road marks 18 m apart (at 7 m a picture and 9 m marks, the road seemed to run backwards). Keep any new pace under half the spacing of the marks.
   - The town is planted from the first camera's lines of sight (`sight` in `track.json`), not the present one, so a part of the film can be made again and still match the rest.
@@ -254,7 +254,7 @@ Other config effects:
 - Address, phone, email and map link appear in the closing section when set.
 - `privacyCopyApproved` appears under the form. The owner approved the wording on 2026-12-14. It says the message goes only by WhatsApp, the site keeps no copy, details are never used for advertising, and 9099 is the number to call. Get new wording approved before changing any of that: an `enquiryEndpoint`, an email address, analytics or the main phone number.
 - `amenities`, `testimonials` and `policiesApproved` have no display module yet, so nothing is shown for them.
-- `history` is what her family says of Gladys, received 2026-12-14, with only the spelling tidied (`Gladys.tsx`). It is all that is known of her: add nothing to it. `null` leaves the section out. `historyApproved` waits for the family to see the wording and say whose name goes under it.
+- `history` is the one sentence shown about Gladys (`Gladys.tsx`), from her family, received 2026-12-14, with only the spelling tidied. The client had the rest of their words taken off the page the same day: do not bring them back, and add nothing. `null` leaves the section out. `historyApproved` records who agreed to the wording, and when.
 - `renderingsApproved` records who confirmed the AI views; until it is set, the launch check blocks.
 
 ## Media
