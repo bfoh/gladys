@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   emptyEnquiry,
   formatDate,
@@ -81,6 +81,24 @@ function focusField(fieldId: string): void {
   if (!input) return;
   input.focus({ preventScroll: true });
   (input.closest('.field') ?? input).scrollIntoView({ block: 'center', behavior: 'instant' });
+}
+
+/**
+ * The text with the lodge's main number as a link to call. Left as plain text, iPhones make their
+ * own link of it before React starts, and the page no longer matches what was rendered.
+ */
+function withCallLink(text: string): ReactNode {
+  if (!contact.phone) return text;
+  const shown = formatPhone(contact.phone);
+  const at = text.indexOf(shown);
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <a href={`tel:${contact.phone}`}>{shown}</a>
+      {text.slice(at + shown.length)}
+    </>
+  );
 }
 
 const canSend = !isPreviewOnly && Boolean(contact.enquiryEndpoint);
@@ -639,7 +657,7 @@ export function EnquiryForm() {
             ? 'Preview site: reviewing your enquiry does not send it. Dates are a request, not live availability.'
             : 'Dates are a request, not live availability. Nothing is booked or charged here.'}
         </p>
-        {property.privacyCopyApproved ? <p className="enquiry__note">{property.privacyCopyApproved}</p> : null}
+        {property.privacyCopyApproved ? <p className="enquiry__note enquiry__note--privacy">{withCallLink(property.privacyCopyApproved)}</p> : null}
       </div>
       <p className="visually-hidden" role="status" aria-live="polite">
         {sending ? 'Sending your enquiry.' : ''}

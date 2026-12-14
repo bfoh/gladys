@@ -252,7 +252,7 @@ The site collects no payment details and sends nothing to analytics (none is ins
 Other config effects:
 - `canonicalOrigin` turns on the canonical URL, the absolute social image, the sitemap and a crawlable robots.txt (together with `mode: "live"`). It is `https://www.degladyslodge.com` (owner, 2026-12-14); the bare domain redirects to `www`, so keep the two the same if that ever changes in Vercel.
 - Address, phone, email and map link appear in the closing section when set.
-- `privacyCopyApproved` appears under the form.
+- `privacyCopyApproved` appears under the form. The owner approved the wording on 2026-12-14. It says the message goes only by WhatsApp, the site keeps no copy, details are never used for advertising, and 9099 is the number to call. Get new wording approved before changing any of that: an `enquiryEndpoint`, an email address, analytics or the main phone number.
 - `amenities`, `testimonials` and `policiesApproved` have no display module yet, so nothing is shown for them.
 - `history` is what her family says of Gladys, received 2026-12-14, with only the spelling tidied (`Gladys.tsx`). It is all that is known of her: add nothing to it. `null` leaves the section out. `historyApproved` waits for the family to see the wording and say whose name goes under it.
 - `renderingsApproved` records who confirmed the AI views; until it is set, the launch check blocks.
