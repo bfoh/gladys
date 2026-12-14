@@ -1,0 +1,124 @@
+/* ==========================================================================
+ * Gladys: her family's words, on the colour the price list ends in, by the light of one lamp.
+ * ========================================================================== */
+
+.gladys {
+  position: relative;
+  overflow: hidden;
+  background: var(--wine-deep);
+  color: var(--ivory);
+}
+
+.gladys__inner {
+  display: grid;
+  justify-items: start;
+  max-width: calc(var(--content-max) + 2 * var(--page-gutter));
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 64px) var(--page-gutter) clamp(96px, 12vw, 200px);
+}
+
+.gladys__lamp {
+  width: clamp(240px, 64vw, 300px);
+  margin: 0 0 -44px -92px;
+  overflow: visible;
+}
+
+.gladys__glow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.gladys__title {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2vw, 2.125rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.gladys__words {
+  position: relative;
+  margin: 20px 0 0;
+}
+
+.gladys__words blockquote {
+  margin: 0;
+}
+
+.gladys .gladys__lead {
+  max-width: 15ch;
+  color: var(--ivory);
+  margin-left: -0.42em; /* the opening mark hangs outside the line */
+  padding-left: 0.42em;
+  text-indent: -0.42em;
+  font-size: clamp(2.5rem, 6.4vw, 6.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.gladys__more {
+  max-width: 34ch;
+  margin-top: clamp(28px, 3vw, 44px);
+  font-size: clamp(1.1875rem, 1.5vw, 1.5rem);
+  line-height: 1.5;
+  color: rgba(245, 239, 230, 0.88);
+  text-wrap: pretty;
+}
+
+.gladys__by {
+  margin-top: 22px;
+  color: var(--gold);
+}
+
+@media (min-width: 1024px) {
+  .gladys__inner {
+    grid-template: 'lamp title' auto 'lamp words' 1fr / minmax(0, 0.8fr) minmax(0, 1.9fr);
+    column-gap: clamp(32px, 4vw, 72px);
+    padding-top: clamp(72px, 8vw, 136px);
+  }
+  .gladys__lamp {
+    grid-area: lamp;
+    align-self: center;
+    justify-self: center;
+    width: 118%;
+    margin: 0;
+  }
+  .gladys__title {
+    grid-area: title;
+  }
+  .gladys__words {
+    grid-area: words;
+    margin-top: 28px;
+  }
+}
+
+/* The lamp first, then the words in its light. */
+.gladys[data-reveal='armed'] .gladys__light {
+  opacity: 0;
+}
+.gladys[data-reveal='armed'] :is(.gladys__title, .gladys__lead, .gladys__more, .gladys__by) {
+  opacity: 0;
+  translate: 0 16px;
+}
+.gladys[data-reveal='in'] .gladys__light {
+  transition: opacity 1400ms ease;
+}
+.gladys[data-reveal='in'] :is(.gladys__title, .gladys__lead, .gladys__more, .gladys__by) {
+  transition:
+    opacity 900ms ease var(--at, 260ms),
+    translate 1100ms var(--ease-out) var(--at, 260ms);
+}
+.gladys[data-reveal='in'] .gladys__lead {
+  --at: 380ms;
+}
+.gladys[data-reveal='in'] .gladys__more {
+  --at: 640ms;
+}
+.gladys[data-reveal='in'] .gladys__by {
+  --at: 760ms;
+}
+.gladys[data-reveal='in'] .gladys__glow {
+  animation: lamp-breathes 5.2s ease-in-out 1400ms infinite;
+}

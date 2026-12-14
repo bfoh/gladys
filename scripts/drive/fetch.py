@@ -9,7 +9,7 @@ jobs=[]
 def add(url,size,path):
     if os.path.exists(path) and os.path.getsize(path)==size: return
     os.makedirs(os.path.dirname(path),exist_ok=True); jobs.append((url,path,size))
-M='shrub_02 island_tree_01 island_tree_02 grass_medium_02'.split()
+M='jacaranda_tree tree_small_02 shrub_02 island_tree_01 island_tree_02 grass_medium_02'.split()
 for m in M:
     b=get('https://api.polyhaven.com/files/'+m)['blend']['1k']['blend']
     add(b['url'],b['size'],f'{A}/{m}/{m}.blend')

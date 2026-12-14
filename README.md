@@ -40,8 +40,9 @@ Dependencies are pinned to exact versions in `package.json` and `package-lock.js
 | 02 | Through the gate, first light to last lamp | `chapters/Evening.tsx` | 250vh |
 | 03 | Step inside: the walk through the rooms | `chapters/Interior.tsx` | 649vh; one film with a scroll curve |
 | 03b | Rooms and rates (price list) | `Rates.tsx` | — |
+| 03c | Gladys: her family's words | `Gladys.tsx` | — |
 | 04 | Crafted in gold (the gate, in 3D) | `chapters/TheGate.tsx` + `src/lib/gate/` | — |
-| 05 | Find us: the drive to the lodge (film), directions, phone numbers | `FindUs.tsx` + `src/lib/drive/` | 480vh; phones 460svh after the address |
+| 05 | Find us: the drive to the lodge (film), directions, phone numbers | `FindUs.tsx` + `src/lib/drive/` | 680vh; phones 600svh after the address |
 | 06 | Your stay | `PlanYourStay.tsx` + `EnquiryForm.tsx` | — |
 | 07 | Closing | `Closing.tsx` | — |
 
@@ -64,6 +65,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - Backing resolution is capped at 1.5× device pixels and 1920px wide.
 - Chromium decodes frames to `ImageBitmap`; Safari and Firefox keep `<img>` (Safari's engine measured slower with bitmaps).
 - A frame that fails to load is asked for again, waiting longer each time, so a dropped connection leaves no gap.
+- With `adaptive` (the drive, 520 frames), a device whose screen updates run slow loads every second or fourth frame while the scroll is fast, and every frame again when it slows.
 
 **The seal.**
 - Shown on every arrival, and only when motion is on. Not when coming from another page of this site (the 404): there the page opens from its centre with a view transition.
@@ -95,9 +97,9 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 **3D.**
 - **The ornament** (`Band.tsx`, `src/app/ornament.css`) is `public/media/ornament/*.svg`, drawn by `node scripts/build-ornament.mjs` from the gate's own scrollwork in `src/lib/gate/ornament.ts`.
 - **The room pictures in the price list** are `public/media/rooms/`, cut from the interior renderings by `node scripts/prepare-rooms.mjs`. A room needs an entry there and a `still` in `property-config.json`; without one its arch stays shut.
-- **The drive to the lodge** (`FindUs.tsx`, `src/app/find.css`, `src/lib/drive/shot.ts`): the scroll drives an SUV from the Ejura–Kumasi Road to the lodge's gate, over the real streets, and the afternoon turns to evening on the way. It is a film made ahead of time in Blender (`public/media/seq/drive/`: `d` wide, 250 frames; `m` upright, 170), so every visitor sees the same picture and no WebGL is needed. The three turnings are numbered, with the same number and arrow over the film, on the flat map and in the directions; a card counts down to the next one.
+- **The drive to the lodge** (`FindUs.tsx`, `src/app/find.css`, `src/lib/drive/shot.ts`): the scroll drives an SUV from the Ejura–Kumasi Road to the lodge's gate, over the real streets, and the afternoon turns to evening on the way. It is a film made ahead of time in Blender (`public/media/seq/drive/`: `d` wide, 520 frames; `m` upright, 340), so every visitor sees the same picture and no WebGL is needed. The three turnings are numbered, with the same number and arrow over the film, on the flat map and in the directions; a card counts down to the next one, with a small map of the whole way and the car's place on it (drawn from the same line the car drives).
   - `shot.ts` is the one description of the drive: for any point of the scroll, where the car is, where the camera flies and how late it is. Blender is handed it frame by frame, and the page uses it to hang the numbers and names over the same frames. **Change it, or the route, and the film must be rendered again**, or the signs will stand in the wrong place.
-  - To make the film again: `python3 scripts/drive/fetch.py media-src/drive` (CC0 textures and plants from Poly Haven), `node scripts/drive/town.mjs <overpass.json>` (streets, buildings and route from OpenStreetMap, into `src/lib/drive/route.json` and `media-src/drive/world.json`), `node scripts/drive/parts.mjs` (the car and the walk-in gate), `node scripts/drive/track.mjs` (the camera), then `scripts/drive/world.py` in Blender 3.6 (`render.sh` is how it ran on a rented L40S: about 3 seconds a frame). Turn the PNGs into WebP and run `node scripts/count-frames.mjs`. `media-src/drive/` is not in git.
+  - To make the film again: `python3 scripts/drive/fetch.py media-src/drive` (CC0 textures and plants from Poly Haven), `node scripts/drive/town.mjs <overpass.json>` (streets, buildings and route from OpenStreetMap, into `src/lib/drive/route.json` and `media-src/drive/world.json`), `node scripts/drive/parts.mjs` (the car and the walk-in gate), `node scripts/drive/track.mjs` (the camera), then `scripts/drive/world.py` in Blender 3.6 (`render.sh` is how it ran on a rented L40S: about 3 seconds a frame, two renders side by side). Turn the PNGs into WebP and run `node scripts/count-frames.mjs`. `media-src/drive/` is not in git.
   - `scripts/drive/lodge.py` is the house, the wall and both gates. The front is judged by eye from the property photograph; **the sides and back of the wall, and the working of the big gate, are not in any photograph** and were made to match.
   - Streets, route and distances are real. Where the map has streets but no houses `town.mjs` adds plain ones; trees, stalls and fences are made up too. The credit on the page says so and must stay. If the route changes, change `DIRECTIONS` and `AHEAD` in `FindUs.tsx` with it.
   - Motion off, data saver and no JavaScript get the flat map with the numbered turnings on it and the directions written out.
@@ -153,7 +155,8 @@ The four rooms (Standard, Executive, Twin/Family Room, Deluxe) live in `rooms` i
 - **`bed`** and **`summary`**: text shows on the room's card and in the form's room list. `null` leaves it out. Both are `null` for every room until the lodge confirms them.
 - **`rates`**: one entry per price, shown on the room's card, in the price list after the tour (`Rates.tsx`, `#rates`) and in the form. `label` says what sets it apart, and is `null` for a room with one plain rate. An empty list shows "Rate on request".
 - **`guests`**: a number adds a "Sleeps" row. `null` hides it.
-- **`still`**: the picture used where the film does not play (reduced motion, data saver). `null` means there is no picture yet (Deluxe): the room is left out of the tour and appears only in the price list and the form.
+- **`still`**: the picture used where the film does not play (reduced motion, data saver). `null` means the film does not visit the room (Deluxe): it is left out of the tour and appears only in the price list and the form.
+- **`photo: true`** means the price list's pictures of the room are cut from a photograph by `scripts/prepare-rooms.mjs`, and its caption says "Photograph" instead of "3D rendering". The Deluxe's came on 2026-12-14; the original is in `pics/` on the owner's side and not in the repository.
 - **`concept: true`** means the owner has not yet approved the room's rendering as a fair picture of it, and blocks the launch check. The pictures are labelled "3D rendering" either way.
 
 A room's `id` ties it to the film: the walk rests in `standard`, `executive` and `family-twin` (see `src/lib/interiorBeats.json`). A room with another id still gets a card in the still layout, but the film has no stop for it.
@@ -247,7 +250,8 @@ Other config effects:
 - `canonicalOrigin` turns on the canonical URL, the absolute social image, the sitemap and a crawlable robots.txt (together with `mode: "live"`).
 - Address, phone, email and map link appear in the closing section when set.
 - `privacyCopyApproved` appears under the form.
-- `amenities`, `testimonials`, `historyApproved` and `policiesApproved` have no display module yet, so nothing is shown for them.
+- `amenities`, `testimonials` and `policiesApproved` have no display module yet, so nothing is shown for them.
+- `history` is what her family says of Gladys, received 2026-12-14, with only the spelling tidied (`Gladys.tsx`). It is all that is known of her: add nothing to it. `null` leaves the section out. `historyApproved` waits for the family to see the wording and say whose name goes under it.
 - `renderingsApproved` records who confirmed the AI views; until it is set, the launch check blocks.
 
 ## Media

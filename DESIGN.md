@@ -44,7 +44,10 @@ It replaced a toy-like live model on 2026-12-14, when the client asked for a rea
 - **The turnings come first.** Each has a number and an arrow, the same over the film, on the flat map and in the list, and the camera slows for it. They are plainly drawn in the page's own colours, never made to look like real road signs.
 - **Amber is the way**, and only the way: the line on the road, with arrows along it, up to the lodge's big gate.
 - **The title pays off.** "Look for the lamps." is said in daylight; the last thing to happen is the lamps, lit, at the gate.
-- **The scroll is the throttle.** Nothing moves by itself. Stop, and the car waits.
+- **The car is the subject, from the first picture to the last.** It is standing on the road when the film comes up, stays at one size on the same place of the screen, and is never left for a view from the air. (The first film climbed over the town; the client lost sight of the car.) Where the guest is on the whole way is the small map's job, on the card.
+- **A straight road looks straight.** The line is smoothed over the kinks of the map data, and the camera turns only for the turnings.
+- **It ends at home.** The gate opens, the car goes in and parks beside the porch, the gate shuts behind it and its lamps go out.
+- **The scroll is the throttle.** Nothing moves by itself. Stop, and the car waits. The film follows the scroll on a spring that never overshoots, so a wheel's clicks come out as one glide.
 - **The address never leaves** on a desktop, and comes first on a phone. The drive is never in the way of the facts.
 - **The four directions are text**, beside or under the film. On a desktop each is a button that drives there.
 - **It must match the map.** Streets, turns and distances are real; houses and trees are partly made up, and the credit says so. The lodge's wall is whole, with the big gate for cars and the small one for people.
@@ -70,6 +73,12 @@ live in `src/lib/gate/ornament.ts` and are drawn into the bands by `scripts/buil
 Taken from four hotel sites the client admires (Hotel du Tasso, The Vineyard, Grand Hotel Vesuvio, Schlosshotel
 Kitzbühel): the principle of one house ornament used everywhere, rooms sold in pairs of pictures, gold-ruled cells.
 None of their patterns, pictures or words.
+
+## Gladys
+
+One short section between the price list and the gate: what her family says of her, set large, beside one lit lamp.
+The lamp lights first and the words come up in its light. It is the only thing the family has told us about her
+(2026-12-14), so it stands alone: no biography, no dates, no portrait and no invented detail.
 
 ## At rest
 

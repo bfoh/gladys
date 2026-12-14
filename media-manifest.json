@@ -295,6 +295,21 @@
   ],
   "rooms": [
     {
+      "src": "/media/rooms/deluxe-288.webp",
+      "bytes": 20740,
+      "from": "the owner's photograph, 2026-12-14"
+    },
+    {
+      "src": "/media/rooms/deluxe-576.webp",
+      "bytes": 59694,
+      "from": "the owner's photograph, 2026-12-14"
+    },
+    {
+      "src": "/media/rooms/deluxe-detail.webp",
+      "bytes": 37838,
+      "from": "the owner's photograph, 2026-12-14"
+    },
+    {
       "src": "/media/rooms/executive-288.webp",
       "bytes": 20052
     },
@@ -349,8 +364,8 @@
   },
   "drive": {
     "files": [
-      "/media/seq/drive/d/{0001..0250}.webp",
-      "/media/seq/drive/m/{0001..0170}.webp",
+      "/media/seq/drive/d/{0001..0520}.webp",
+      "/media/seq/drive/m/{0001..0340}.webp",
       "/media/map.svg"
     ],
     "from": "OpenStreetMap contributors (ODbL), via scripts/drive/town.mjs; rendered in Blender by scripts/drive/world.py with CC0 textures and plants from Poly Haven. Streets, route and mapped buildings are real; other houses, trees, stalls and fences are illustrative; the front of the house and its wall are modelled by eye from reference/property-original.jpeg, the sides and back are guessed"

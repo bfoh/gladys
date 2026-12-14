@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { choiceValue, formatRate, roomsByRate, type Room } from '@/lib/property';
+import { choiceValue, formatRate, isPictured, roomsByRate, type Room } from '@/lib/property';
 import { SELECT_ROOM_EVENT } from '@/lib/scene';
 import { Arrow } from './Arrow';
 import { Band } from './Band';
@@ -11,6 +11,10 @@ const select = (value: string) => window.dispatchEvent(new CustomEvent(SELECT_RO
 
 /** The tour ends in the Twin/Family Room, so the arch first opens on another: the dearest with a picture. */
 const FIRST = [...roomsByRate].reverse().find((room) => room.still)?.id ?? null;
+
+/** What the small pictures are, said once above the list; the arch says it for each room in its caption. */
+const PHOTOS = roomsByRate.filter((room) => room.photo).map((room) => room.name);
+const PICTURES = PHOTOS.length ? `${PHOTOS.join(' and ')}: photograph. Other pictures are 3D renderings.` : 'Pictures are 3D renderings.';
 
 /** A pointer crossing the list on its way somewhere else does not open every room it passes. */
 const INTENT_MS = 90;
@@ -35,7 +39,7 @@ function Stage({ room, last }: { room: Room; last: string | null }) {
         <div className="arch">
           {roomsByRate.map((r) => (
             <div className="arch__view" data-state={state(r.id)} key={r.id}>
-              {r.still ? (
+              {isPictured(r) ? (
                 <img
                   src={`/media/rooms/${r.id}-576.webp`}
                   width={576}
@@ -50,9 +54,9 @@ function Stage({ room, last }: { room: Room; last: string | null }) {
             </div>
           ))}
         </div>
-        <div className="rates__detail" aria-hidden="true" data-shut={room.still ? undefined : ''}>
+        <div className="rates__detail" aria-hidden="true" data-shut={isPictured(room) ? undefined : ''}>
           {roomsByRate.map((r) =>
-            r.still ? (
+            isPictured(r) ? (
               <img
                 className="arch__view"
                 data-state={state(r.id)}
@@ -72,7 +76,7 @@ function Stage({ room, last }: { room: Room; last: string | null }) {
         <span className="rates__caption-name">
           <RoomName name={room.name} />
         </span>
-        <span>{room.still ? '3D rendering' : 'Not pictured yet'}</span>
+        <span>{room.photo ? 'Photograph' : room.still ? '3D rendering' : 'Not pictured yet'}</span>
       </figcaption>
     </figure>
   );
@@ -80,7 +84,7 @@ function Stage({ room, last }: { room: Room; last: string | null }) {
 
 /**
  * Every room and what it costs, straight after the tour and on its closing colour. Rooms the film
- * does not visit (no picture yet) appear here too, behind a shut arch. Each line's link pre-selects
+ * does not visit appear here too; one with no picture yet stands behind a shut arch. Each line's link pre-selects
  * it in the form.
  */
 export function Rates() {
@@ -104,7 +108,7 @@ export function Rates() {
             Rooms and rates.
           </h2>
           <p className="rates__note">
-            Prices are per night and include tax. <span className="rates__note-pictures">Pictures are 3D renderings.</span>
+            Prices are per night and include tax. <span className="rates__note-pictures">{PICTURES}</span>
           </p>
         </div>
         <Stage room={open} last={shown.last} />
@@ -119,7 +123,7 @@ export function Rates() {
               onFocus={() => show(room.id)}
             >
               <div className="rates__thumb arch" aria-hidden="true">
-                {room.still ? (
+                {isPictured(room) ? (
                   <img
                     src={`/media/rooms/${room.id}-288.webp`}
                     width={288}
@@ -134,7 +138,7 @@ export function Rates() {
               </div>
               <h3 className="rates__name">
                 <RoomName name={room.name} />
-                {room.still ? null : <span className="rates__aside">Not pictured yet</span>}
+                {isPictured(room) ? null : <span className="rates__aside">Not pictured yet</span>}
               </h3>
               <ul className="rates__options">
                 {(room.rates.length ? room.rates : [null]).map((rate) => (

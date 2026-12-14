@@ -350,7 +350,7 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  translate: 14px 50%;
+  translate: -50% 50%;
   padding: 3px 9px;
   white-space: nowrap;
   background: var(--ivory);
@@ -359,23 +359,10 @@
   font-weight: 650;
 }
 
-.find__sign-text--town {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 500;
-}
-
-/* From the air it stands clear of the last two turnings; at the end, over the roof. */
+/* Over the roof, at the end. */
 .find__sign-text--here {
-  translate: calc(-100% - 26px) 50%;
-  background: var(--wine);
-  color: var(--ivory);
-}
-
-.find[data-lit] .find__sign-text--here {
   bottom: 12px;
   translate: -50% 0;
-  background: var(--ivory);
   color: var(--wine-deep);
 }
 
@@ -493,10 +480,11 @@
   top: calc(var(--header-h-compact) + 24px);
   right: var(--page-gutter);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  min-width: 290px;
-  padding: 14px 18px 14px 14px;
+  gap: 12px 16px;
+  width: 312px;
+  padding: 14px;
   background: var(--ivory);
   color: var(--wine);
   opacity: 0;
@@ -537,29 +525,67 @@
   font-variant-numeric: tabular-nums;
 }
 
-.find__card-no {
-  align-self: start;
-  margin-left: auto;
-  font-size: 0.9375rem;
+/* The whole way to scale, with the car on it. */
+.find__chart {
+  flex: 0 0 100%;
+  display: block;
+  width: 100%;
+  border-top: 1px solid color-mix(in srgb, var(--wine) 22%, transparent);
+  padding-top: 8px;
+  overflow: visible;
+}
+
+.find__chart path {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.find__chart-way {
+  stroke: var(--gold);
+  stroke-width: 3.4;
+}
+
+.find__chart-done {
+  stroke: var(--wine);
+  stroke-width: 3.4;
+}
+
+.find__chart-turn circle {
+  fill: var(--ivory);
+  stroke: var(--wine);
+  stroke-width: 1.6;
+}
+
+.find__chart-turn rect {
+  fill: color-mix(in srgb, var(--wine) 14%, var(--ivory));
+  transition: fill 300ms ease;
+}
+
+.find__chart-turn text {
+  fill: var(--wine);
+  font-size: 12px;
   font-weight: 700;
+  text-anchor: middle;
+  transition: fill 300ms ease;
+}
+
+.find__chart-turn[data-now] rect {
+  fill: var(--wine);
+}
+
+.find__chart-turn[data-now] text {
+  fill: var(--ivory);
+}
+
+.find__chart-car {
+  fill: var(--wine);
+  stroke: var(--ivory);
+  stroke-width: 2.4;
 }
 
 /* ---------- Phones and tablets: the words, then the drive, one direction at a time ---------- */
 
 @media (max-width: 1023px) {
-  /* From the air the tall film is narrow: the town's name clears the first badge, and the second hangs below its road. */
-  .find__sign-text--town {
-    translate: 14px calc(50% - 30px);
-  }
-
-  .find__mark:nth-of-type(2):not([data-near]) .find__stem {
-    transform: scaleY(-0.2);
-  }
-
-  .find__mark:nth-of-type(2):not([data-near]) .find__badge {
-    transform: translate(-50%, calc(var(--stem, 92px) * 1.2 + 29px)) scale(0.6);
-  }
-
   .find:not([data-mode='still']) .find__credit {
     right: auto;
     padding: 0 var(--page-gutter) 12px;
@@ -575,16 +601,12 @@
     right: auto;
     left: var(--page-gutter);
     top: calc(var(--header-h-compact) + 16px);
-    min-width: 0;
-    gap: 12px;
-    padding: 10px 14px 10px 10px;
+    width: calc(100% - var(--page-gutter) * 2);
+    max-width: 400px;
   }
-  .find__card-arrow {
-    width: 50px;
-    height: 50px;
-  }
-  .find__card-say strong {
-    font-size: 1.3125rem;
+  /* The card names the road; over a narrow film the name would only be cut off. */
+  .find__sign-text--road {
+    display: none;
   }
   .find__sign-text {
     font-size: 0.75rem;
@@ -600,7 +622,7 @@
     padding-top: 12px;
   }
   .find:not([data-mode='still']) .find__track {
-    height: 460svh;
+    height: 600svh;
   }
   .find:not([data-mode='still']) .find__stage {
     position: sticky;
@@ -656,13 +678,54 @@
   }
 }
 
-/* A phone on its side: the scene needs the height. */
-@media (max-width: 1023px) and (max-height: 500px) {
-  /* The Ejura–Kumasi Road's name would fall on the directions. */
-  .find__sign:nth-of-type(5) {
+/* Where the film is small the card is one low row, and its map too small for numbers: the turnings are dots. */
+@media (max-width: 1399px), (max-height: 740px) {
+  .find__card {
+    flex-wrap: nowrap;
+    gap: 12px;
+    padding: 10px 12px 10px 10px;
+  }
+  .find__card-arrow {
+    width: 50px;
+    height: 50px;
+  }
+  .find__card-say {
+    white-space: nowrap;
+  }
+  .find__card-say strong {
+    font-size: 1.3125rem;
+  }
+  .find__chart {
+    flex: 0 1 112px;
+    width: 112px;
+    min-width: 0;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+  }
+  .find__chart path {
+    stroke-width: 7;
+  }
+  .find__chart-turn circle {
+    r: 8px;
+    stroke-width: 4;
+  }
+  .find__chart-turn :is(rect, text) {
     display: none;
   }
+  .find__chart-car {
+    r: 12px;
+    stroke-width: 5;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1399px), (min-width: 1024px) and (max-height: 740px) {
+  .find__card {
+    width: 352px;
+  }
+}
 
+/* A phone on its side: the scene needs the height. */
+@media (max-width: 1023px) and (max-height: 500px) {
   .find:not([data-mode='still']) .find__from {
     position: absolute;
     clip-path: inset(50%);
@@ -680,6 +743,9 @@
   }
   .find__scene {
     --under: 60px;
+  }
+  .find__card {
+    max-width: 330px;
   }
   .find:not([data-mode='still']) .find__drive::after {
     background: linear-gradient(to top, var(--ground) 96px, color-mix(in srgb, var(--ground) 0%, transparent) 140px);
@@ -722,7 +788,7 @@
     padding-bottom: 20px;
   }
   .find:not([data-mode='still']) .find__track {
-    height: 480vh;
+    height: 680vh;
   }
   .find:not([data-mode='still']) .find__stage {
     position: sticky;

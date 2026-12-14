@@ -89,12 +89,18 @@
         }
       ],
       "still": null,
+      "photo": true,
       "concept": false
     }
   ],
   "renderingsApproved": null,
   "amenities": [],
   "testimonials": [],
+  "history": {
+    "lead": "A woman who always welcomed strangers warmly home.",
+    "more": "Truly, when I grew up I was even surprised that some people in our family weren’t our blood.",
+    "by": "Her family"
+  },
   "historyApproved": null,
   "policiesApproved": null,
   "privacyCopyApproved": null,

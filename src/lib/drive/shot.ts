@@ -22,6 +22,9 @@ export type Shot = {
   drawn: number;
   /** How far the lodge's big gate stands open, 0–1. */
   open: number;
+  /** The car's brake lights, and its lamps: both 0–1. */
+  brake: number;
+  lamps: number;
   /** 0 the middle of the afternoon, 1 the last sun. */
   gold: number;
   /** 0 day, 1 lamplight. */
@@ -67,6 +70,10 @@ export class Path {
   readonly length: number;
   /** Metres along at which the car makes each turn: onto Dumanafo Road, off it, and into the lodge's street. */
   readonly turns: [number, number, number];
+  /** Metres along at which it turns in at the gate, passes it, and stands parked. */
+  readonly entry: number;
+  readonly gate: number;
+  readonly parked: number;
   /** The middle of each of those junctions on the ground. */
   readonly junctions: [number, number][];
 
@@ -76,16 +83,18 @@ export class Path {
     const along = [0];
     for (let i = 1; i < pts.length; i += 1) along.push(along[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     const total = along[along.length - 1];
+    // Past either end the road carries on straight, so rounding does not pull the ends in.
+    let k = 1;
     const at = (s: number): [number, number] => {
-      // Past either end the road carries on straight, so rounding does not pull the ends in.
-      const i = s <= 0 ? 1 : s >= total ? pts.length - 1 : Math.max(1, along.findIndex((v) => v >= s));
-      const t = (s - along[i - 1]) / (along[i] - along[i - 1]);
-      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t];
+      while (k < pts.length - 1 && along[k] < s) k += 1;
+      while (k > 1 && along[k - 1] > s) k -= 1;
+      const t = (s - along[k - 1]) / (along[k] - along[k - 1]);
+      return [pts[k - 1][0] + (pts[k][0] - pts[k - 1][0]) * t, pts[k - 1][1] + (pts[k][1] - pts[k - 1][1]) * t];
     };
     const soft = (s: number): [number, number] => {
       let [x, z, w] = [0, 0, 0];
-      for (let d = -13; d <= 13; d += 1) {
-        const g = Math.exp(-((d / 4.6) ** 2) / 2);
+      for (let d = -14; d <= 14; d += 1) {
+        const g = Math.exp(-((d / 4.8) ** 2) / 2);
         const p = at(s + d);
         x += p[0] * g;
         z += p[1] * g;
@@ -93,28 +102,27 @@ export class Path {
       }
       return [x / w, z / w];
     };
-    for (let s = 0; s <= total; s += STEP) {
-      const [p, a, b] = [soft(s), soft(s - 2), soft(s + 2)];
+    const line: [number, number][] = [];
+    for (let s = -2; s <= total + 2; s += STEP) line.push(soft(s));
+    const turnIn = along[pts.length - 2];
+    const [first, second] = way.corners.map((i) => along[i]);
+    for (let i = 2; i < line.length - 2; i += 1) {
+      const [p, a, b] = [line[i], line[i - 2], line[i + 2]];
       const heading = Math.atan2(b[1] - a[1], b[0] - a[0]);
-      const lane = 1.55;
+      // In the middle of its own lane, which is narrower on each road than on the last; down the middle for the gate.
+      const s = i - 2;
+      const lane = (2.25 - 0.4 * ramp(s, first - 18, first + 18) - 0.35 * ramp(s, second - 18, second + 18)) * (1 - ramp(s, turnIn - 24, turnIn - 6));
       this.x.push(p[0] - Math.sin(heading) * lane);
       this.z.push(p[1] + Math.cos(heading) * lane);
       const last = this.heading[this.heading.length - 1];
       this.heading.push(last === undefined ? heading : last + Math.atan2(Math.sin(heading - last), Math.cos(heading - last)));
     }
     this.length = (this.x.length - 1) * STEP;
-    // The last turn joins two streets of the same class, so the map data does not mark it: find the bend.
-    const second = way.corners[1];
-    let third = second + 1;
-    let most = 0;
-    for (let i = second + 2; i < pts.length - 2; i += 1) {
-      const turn = (j: number) => Math.atan2(pts[j + 1][1] - pts[j][1], pts[j + 1][0] - pts[j][0]);
-      const bend = Math.abs(Math.sin((turn(i) - turn(i - 1)) / 2));
-      if (bend > most) [most, third] = [bend, i];
-    }
-    const corners = [way.corners[0], second, third];
-    this.turns = corners.map((i) => along[i]) as [number, number, number];
-    this.junctions = corners.map((i) => pts[i]);
+    this.turns = way.corners.map((i) => along[i]) as [number, number, number];
+    this.junctions = way.corners.map((i) => pts[i]);
+    this.entry = turnIn;
+    this.gate = turnIn + 7.4;
+    this.parked = this.gate + 5.9;
   }
 
   private read(list: number[], s: number): number {
@@ -125,133 +133,198 @@ export class Path {
   at(s: number) {
     return { x: this.read(this.x, s), z: this.read(this.z, s), heading: this.read(this.heading, s) };
   }
-  /** The heading a drone behind the car would hold: the road's, with the corners taken wide. */
-  drift(s: number): number {
+  /**
+   * The way the camera looks at this point of the road. Along the open road it holds one long, level line and lets
+   * the car follow the bends; round a turning it swings with the car, without hurry; and from the last street on it
+   * looks at the lodge and turns no more.
+   */
+  view(s: number): number {
+    const [, two, three] = this.turns;
+    const last = this.read(this.heading, (two + three) / 2 + 10);
+    const near = Math.min(...this.turns.slice(0, 2).map((t) => Math.abs(s - t)));
+    const wide = 21 + 71 * ramp(near, 55, 260);
     let [sum, w] = [0, 0];
-    for (let d = -60; d <= 60; d += 3) {
-      const g = Math.exp(-((d / 20) ** 2) / 2);
-      sum += this.read(this.heading, s + d) * g;
+    for (let d = -2.8; d <= 2.8; d += 0.2) {
+      const g = Math.exp(-(d * d) / 2);
+      const to = s + d * wide;
+      sum += (to > (two + three) / 2 + 10 ? last : this.read(this.heading, to)) * g;
       w += g;
     }
     return sum / w;
   }
 }
 
-/** Where each direction begins, as a share of the section: the list beside the film follows these. */
-export const STEPS = [0.1, 0.255, 0.335, 0.728] as const;
-/** Where a press on each direction brings the scroll. */
-export const STEP_STOPS = [0.2, 0.3, 0.69, 0.79] as const;
-
 const DEG = Math.PI / 180;
-/** `behind`: 1 looks the way the car is going, 0 holds the map's own view; `aside` swings the camera off that line, in degrees. */
-type Keys = readonly (readonly [p: number, range: number, pitch: number, behind: number, aside: number])[];
-const WIDE: Keys = [
-  [0, 3150, 64, 0, 0],
-  [0.09, 2900, 61, 0, 0],
-  [0.195, 118, 36, 1, 10],
-  [0.255, 88, 33, 1, 8],
-  [0.31, 82, 35, 1, 2],
-  [0.37, 92, 33, 1, -8],
-  [0.43, 190, 37, 1, -10],
-  [0.51, 430, 41, 1, -8],
-  [0.58, 240, 38, 1, -4],
-  [0.645, 92, 35, 1, 0],
-  [0.7, 80, 36, 1, 4],
-  [0.765, 74, 37, 1, 6],
-  [0.81, 70, 34, 1, 12],
-  [0.875, 60, 24, 0, -12],
-  [0.94, 50, 15, 0, -8],
-  [1, 46, 12.5, 0, -6],
-];
-/** Upright phones stand further back for the same width of road. */
-const TALL: Keys = WIDE.map(([p, range, pitch, behind, aside]) => [p, range * (p < 0.15 ? 1.32 : p > 0.85 ? 1.6 : 1.25), pitch + (p > 0.85 ? 1 : 3), behind, aside]);
-/** The way the camera looks before it joins the car, in degrees from north towards east. */
-const MAP_YAW = { wide: 35, tall: 55 };
+/** Pictures after the car has stopped: the gate closes, and the house is looked at for a moment. */
+const AFTER = 62;
 
 export function createDrive() {
   const path = new Path();
+  const { parked, gate, entry } = path;
   const [one, two, three] = path.turns;
-  const stop = path.length - 15.5;
-  // Slowly up to every turning, a breath there, and round it; quickly along the open road.
-  const travel = curve([
-    [0.1, one - 300],
-    [0.195, one - 190],
-    [0.255, one - 62],
-    [0.285, one - 24],
-    [0.305, one - 12],
-    [0.35, one + 26],
-    [0.39, one + 92],
-    [0.43, one + 190],
-    [0.51, one + (two - one) * 0.5],
-    [0.585, two - 270],
-    [0.645, two - 72],
-    [0.68, two - 22],
-    [0.698, two - 11],
-    [0.74, two + 24],
-    [0.772, three - 30],
-    [0.79, three - 11],
-    [0.825, three + 14],
-    [0.885, stop - 12],
-    [0.945, stop],
+  const start = one - 215;
+
+  // ---- The car's speed, in metres for each step of the scroll ----
+  // One even pull away, a steady run, and a slowing for every turning: never a surge between two of them.
+  const pace = curve([
+    [start, 2.2],
+    [one - 130, 2.9],
+    [one - 45, 1.9],
+    [one - 8, 1.15],
+    [one + 14, 1.25],
+    [one + 90, 3.2],
+    [one + 260, 5.5],
+    [two - 330, 5.5],
+    [two - 100, 2.9],
+    [two - 10, 1.15],
+    [two + 14, 1.2],
+    [(two + three) / 2, 2.1],
+    [three - 9, 1.05],
+    [three + 12, 1.05],
+    [entry - 8, 0.82],
+    [gate, 0.6],
+    [parked, 0.6],
   ]);
-  const keyed = (keys: Keys) => ({
-    range: curve(keys.map((k) => [k[0], Math.log(k[1])])),
-    pitch: curve(keys.map((k) => [k[0], k[2]])),
-    behind: curve(keys.map((k) => [k[0], k[3]])),
-    aside: curve(keys.map((k) => [k[0], k[4]])),
+  const raw = [start];
+  for (let s = start, i = 0; s < parked - 0.02 && i < 3000; i += 0.25) {
+    const v = Math.min(pace(s) * (0.05 + 0.95 * ramp(i, 0, 26)), Math.sqrt(2 * 0.034 * (parked + 0.02 - s)) + 0.004);
+    raw.push((s += v * 0.25));
+  }
+  for (let i = 0; i < AFTER * 4; i += 1) raw.push(parked);
+  // A last easing of the whole run, so that braking begins and ends without a jolt.
+  const run = raw.map((_, i) => {
+    let [sum, w] = [0, 0];
+    for (let d = -16; d <= 16; d += 2) {
+      const g = Math.exp(-((d / 7) ** 2) / 2);
+      sum += raw[Math.max(0, Math.min(raw.length - 1, i + d))] * g;
+      w += g;
+    }
+    return sum / w;
   });
-  const cameras = { wide: keyed(WIDE), tall: keyed(TALL) };
-  /** Degrees from north towards east, kept on one turn so it never spins the long way round. */
-  const bearing = (s: number) => path.drift(s) / DEG + 90;
+  const steps = run.length - 1;
+  const travel = (p: number) => {
+    const i = clamp01(p) * steps;
+    const k = Math.min(steps - 1, Math.floor(i));
+    return run[k] + (run[k + 1] - run[k]) * (i - k);
+  };
+  /** The point of the section at which the car has come this far. */
+  const when = (s: number) => {
+    let [a, b] = [0, steps];
+    while (b - a > 1) {
+      const m = (a + b) >> 1;
+      if (run[m] < s) a = m;
+      else b = m;
+    }
+    return b / steps;
+  };
+  const still = when(parked - 0.05);
+
+  // ---- The camera ----
+  // It stays with the car. It never climbs away from it: from the first picture to the last the car is the subject.
+  const range = curve([
+    [start, 15.5],
+    [start + 12, 17.5],
+    [start + 95, 41],
+    [one - 60, 47],
+    [one + 20, 47],
+    [one + 260, 53],
+    [two - 260, 53],
+    [two - 60, 47],
+    [two + 20, 46],
+    [three, 45],
+    [entry, 42],
+    [parked, 40],
+  ]);
+  const pitch = curve([
+    [start, 13],
+    [start + 12, 14.5],
+    [start + 95, 25],
+    [one - 60, 31],
+    [one + 20, 31],
+    [one + 260, 26],
+    [two - 260, 26],
+    [two - 60, 31],
+    [two + 20, 31],
+    [three, 30],
+    [entry, 27],
+    [parked, 25],
+  ]);
+  /** Off the line of the road, in degrees: the car is seen a little from one side, never flat from behind. */
+  const aside = curve([
+    [start, -34],
+    [start + 12, -32],
+    [start + 110, -9],
+    [one - 40, -5],
+    [one + 60, -6],
+    [one + 300, -12],
+    [two - 300, -12],
+    [two - 50, 4],
+    [two + 40, 6],
+    [three, 4],
+    [parked, 3],
+  ]);
+  const bearings: number[] = [];
+  for (let s = Math.floor(start) - 2; s <= parked + 2; s += 2) bearings.push(path.view(s) / DEG + 90);
+  const bearing = (s: number) => {
+    const i = Math.max(0, Math.min(bearings.length - 1.001, (s - Math.floor(start) + 2) / 2));
+    const k = Math.floor(i);
+    return bearings[k] + (bearings[k + 1] - bearings[k]) * (i - k);
+  };
+  const hour = (p: number) => {
+    const s = travel(p);
+    return { gold: ramp(s, one - 40, two - 160), night: ramp(p, when(two - 90), when(entry - 2)) };
+  };
 
   const shot = (p: number, aspect: number): Shot => {
-    const frame = aspect < 1 ? 'tall' : 'wide';
-    const cam = cameras[frame];
+    const tall = aspect < 1;
     const travelled = travel(p);
     const here = path.at(travelled);
-    const range = Math.exp(cam.range(p));
-    const arrive = ramp(p, 0.82, 0.92);
-    const fixed = p < 0.5 ? MAP_YAW[frame] : 0;
-    const behind = cam.behind(p);
-    // The camera leads the car into a corner a little, as a pilot would.
-    const yaw = (fixed * (1 - behind) + bearing(travelled + 9) * behind + cam.aside(p)) * DEG;
-    const pitch = cam.pitch(p) * DEG;
+    // Once the gate is shut the camera sinks a little and settles on the house.
+    const rest = ramp(p, still, 1);
+    const arrive = ramp(p, when(entry - 14), still + (1 - still) * 0.45);
+    const close = ramp(travelled, start + 60, start);
+    const span = range(travelled) * (tall ? 1.22 + 0.56 * arrive + 0.3 * close : 1 + 0.14 * arrive);
+    const yaw = (bearing(travelled) + aside(travelled)) * DEG;
+    const dip = (pitch(travelled) + (tall ? 2 - 2 * close : 0) - 3.5 * rest) * DEG;
 
-    // From the middle of the whole way to the road ahead of the car, then to the lodge's gate. The aim moves
-    // in step with the range, so the car crosses the screen evenly and never leaves it.
-    const far = Math.exp(cam.range(0.09));
-    const near = Math.exp(cam.range(0.195));
-    const close = p >= 0.195 ? 1 : clamp01((far - range) / (far - near));
-    const middle = frame === 'wide' ? [-860, 110] : [-760, 150];
-    const ahead = path.at(Math.min(stop, travelled + range * 0.14));
-    const gate = frame === 'wide' ? [5.6, -1] : [4, -1];
-    const tx = (middle[0] + (ahead.x - middle[0]) * close) * (1 - arrive) + gate[0] * arrive;
-    const tz = (middle[1] + (ahead.z - middle[1]) * close) * (1 - arrive) + gate[1] * arrive;
-    const ty = 1 + 3.2 * arrive;
+    // The aim is a fixed way in front of the car as the camera sees it, so the car keeps its place on the screen
+    // while the road runs under it. At the end it passes to the lodge.
+    const lead = span * (tall ? 0.16 : 0.13) * (1 - close * 0.8);
+    const house = tall ? [4.4, 2.5] : [3.2, 3.5];
+    const tx = (here.x + Math.sin(yaw) * lead) * (1 - arrive) + house[0] * arrive;
+    const tz = (here.z - Math.cos(yaw) * lead) * (1 - arrive) + house[1] * arrive;
+    const ty = 1.1 + 1.5 * arrive + 0.7 * rest;
 
-    const flat = Math.cos(pitch) * range;
-    const eye: Vec3 = [tx - Math.sin(yaw) * flat, ty + Math.sin(pitch) * range, tz + Math.cos(yaw) * flat];
-    const bend = path.at(travelled + 5).heading - path.at(travelled - 1).heading;
+    const flat = Math.cos(dip) * span;
+    const eye: Vec3 = [tx - Math.sin(yaw) * flat, ty + Math.sin(dip) * span, tz + Math.cos(yaw) * flat];
+    const bend = path.at(travelled + 3.5).heading - path.at(travelled - 1).heading;
+    const slowing = (travel(p) - travel(p - 4 / steps)) - (travel(p + 4 / steps) - travel(p));
     return {
       eye,
       target: [tx, ty, tz],
       fov: 30,
-      focus: frame === 'tall' ? [0.5, 0.45] : [FOCUS, 0.5],
-      range,
-      car: { ...here, steer: Math.max(-0.55, Math.min(0.55, bend * 0.9)), travelled },
-      drawn: (path.length - 11) * ramp(p, 0.008, 0.085),
-      open: ramp(p, 0.86, 0.94),
-      ...hourAt(p),
+      focus: tall ? [0.5, 0.5] : [FOCUS, 0.5],
+      range: span,
+      car: { ...here, steer: Math.max(-0.55, Math.min(0.55, bend * 1.0)), travelled },
+      drawn: gate - 3.5,
+      open: ramp(p, when(entry - 26), when(entry - 7)) * (1 - ramp(p, still + 0.004, still + (1 - still) * 0.62)),
+      brake: Math.max(ramp(slowing, 0.01, 0.06), ramp(p, when(parked - 3), when(parked - 1))) * (1 - ramp(p, still, still + 0.015)),
+      lamps: 1 - ramp(p, still + (1 - still) * 0.5, still + (1 - still) * 0.75),
+      ...hour(p),
     };
   };
-  return { path, shot, travel };
+  /** Where each direction begins, as a share of the section: the list beside the film follows these. */
+  const begins = [0, when(one - 95), when(one + 12), when(two + 12)] as const;
+  /** Where a press on each direction brings the scroll. */
+  const stops = [when(start + 70), when(one - 10), when(two - 10), when(three - 10)] as const;
+  return { path, shot, travel, when, hour, begins, stops, still, start, /** Steps of even scroll in the whole drive. */ pictures: steps / 4 };
 }
 export type Drive = ReturnType<typeof createDrive>;
 
 /** The words stand to the left of the film on a wide screen, so it looks to the right of its middle. */
 export const FOCUS = 0.64;
 /** The shapes the film was made in: scripts/drive/track.mjs. */
-export const FRAME = { d: { width: 1600, height: 1000, count: 250 }, m: { width: 720, height: 1280, count: 170 } } as const;
+export const FRAME = { d: { width: 1600, height: 1000, count: 520 }, m: { width: 720, height: 1280, count: 340 } } as const;
 
 /** Where a point of the model lands on a picture `aspect` wide: 0–1 from the top left, or null behind the camera. */
 export function project(shot: Shot, aspect: number, [x, y, z]: Vec3): [number, number] | null {
@@ -269,9 +342,6 @@ export function project(shot: Shot, aspect: number, [x, y, z]: Vec3): [number, n
   const k = 1 / (Math.tan((shot.fov * DEG) / 2) * depth);
   return [shot.focus[0] + (dot(d, r) * k) / aspect / 2, shot.focus[1] - (dot(d, u) * k) / 2];
 }
-
-/** How late it is at any point of the drive. */
-export const hourAt = (p: number) => ({ gold: ramp(p, 0.3, 0.68), night: ramp(p, 0.69, 0.86) });
 
 /** The paper's colour through the day: ivory, late sun, a warm dusk, then the deep wine of the lit page. */
 const HOURS: readonly (readonly [number, number, number])[] = [[245, 239, 230], [243, 223, 196], [104, 56, 62], [50, 19, 28]];

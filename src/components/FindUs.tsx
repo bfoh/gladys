@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { createDrive, FOCUS, FRAME, hourAt, paperAt, project, ramp, STEP_STOPS, STEPS } from '@/lib/drive/shot';
+import { createDrive, FOCUS, FRAME, paperAt, project, ramp } from '@/lib/drive/shot';
 import { LazyPlayer, watchNear } from '@/lib/framePlayer';
 import { loadGsap } from '@/lib/gsap';
 import { contact, formatPhone, property } from '@/lib/property';
@@ -25,13 +25,32 @@ const LABELS = [
 
 const drive = createDrive();
 
-/** Names over the film, in metres from the lodge's pin (x east, y up, z south). The lodge's comes back at the end of the drive. */
+const [TURN_ONE] = drive.path.turns;
+/** A point beside the road: metres along the way, and metres to the left of the car's line. */
+const beside = (s: number, left: number): [number, number, number] => {
+  const { x, z, heading } = drive.path.at(s);
+  return [x + Math.sin(heading) * left, 0, z - Math.cos(heading) * left];
+};
+/** Names over the film, in metres from the lodge's pin (x east, y up, z south), each with the stretch it shows on. */
 const SIGNS = [
-  { name: 'The lodge', at: [8, 8.4, -17], kind: 'here' },
-  { name: 'Ejura–Kumasi Road', at: [drive.path.at(430).x, 0, drive.path.at(430).z], kind: 'road' },
-  { name: 'Mamponteng', at: [-1150, 0, -170], kind: 'town' },
-  { name: 'Dumanafo Road', at: [drive.path.at(1250).x, 0, drive.path.at(1250).z], kind: 'road' },
+  { name: 'The lodge', at: [4.5, 11, -14], kind: 'here', from: Infinity, to: Infinity },
+  { name: 'Ejura–Kumasi Road', at: beside(drive.start + 74, 9), kind: 'road', from: drive.start + 8, to: drive.start + 62 },
+  { name: 'Dumanafo Road', at: beside(TURN_ONE + 104, 8), kind: 'road', from: TURN_ONE + 30, to: TURN_ONE + 92 },
 ] as const;
+
+/** The small map on the card: the whole way to scale, drawn from the line the car drives. 5 m to a unit. */
+const CHART = (() => {
+  const { path, start } = drive;
+  const points: string[] = [];
+  for (let s = start; s < path.gate; s += 12) points.push(`${(path.at(s).x / 5).toFixed(1)} ${(path.at(s).z / 5).toFixed(1)}`);
+  points.push(`${(path.at(path.gate).x / 5).toFixed(1)} ${(path.at(path.gate).z / 5).toFixed(1)}`);
+  const badges = [[0, -17], [4, 14], [17, -2]];
+  return {
+    way: `M${points.join('L')}`,
+    // Each number stands a little off its turning, clear of the line.
+    turns: path.junctions.map(([x, z], i) => ({ x: x / 5, y: z / 5, bx: x / 5 + badges[i][0], by: z / 5 + badges[i][1] })),
+  };
+})();
 
 /** The way, as OpenStreetMap routes it (scripts/drive/town.mjs). `turn` numbers the junctions, here and on both maps. */
 type Way = 'left' | 'right';
@@ -78,11 +97,13 @@ export function FindUs() {
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
   const cardRef = useRef<HTMLDivElement>(null);
   const distanceRef = useRef<HTMLSpanElement>(null);
+  const dotRef = useRef<SVGGElement>(null);
+  const doneRef = useRef<SVGPathElement>(null);
   const [step, setStep] = useState(0);
   const [ahead, setAhead] = useState(0);
   const [lit, setLit] = useState(false);
   const mode = useSceneMode() ?? 'still';
-  // Low: while the drive is held the section is five screens tall, so little of it ever shows at once.
+  // Low: while the drive is held the section is seven screens tall, so little of it ever shows at once.
   useReveal(ref, 0.1);
 
   useEffect(() => {
@@ -99,27 +120,52 @@ export function FindUs() {
     let [width, height] = [holder.clientWidth, holder.clientHeight];
     let paper = '';
     const state = { p: 0 };
-    const focus = { x: FOCUS, y: 0.15 };
-    const { path, travel } = drive;
-    const gate = path.length - 15.5;
+    const focus = { x: FOCUS, y: 0.5 };
+    const { path, travel, begins, still, start } = drive;
+    const { gate } = path;
+    const atHome = drive.when(gate - 60);
     const header = headerOffset();
+    /** Where the card stands on the stage. */
+    const box = { left: 0, right: 0, bottom: 0 };
+    const measure = () => {
+      const card = cardRef.current;
+      [width, height] = [holder.clientWidth, holder.clientHeight];
+      if (!card) return;
+      box.left = card.offsetLeft;
+      box.right = card.offsetLeft + card.offsetWidth;
+      box.bottom = card.offsetTop + card.offsetHeight;
+    };
+    measure();
+
+    /**
+     * The wide film loses height to the header and the directions, more on a short screen. What is cut is chosen so
+     * that the car keeps its place between them, and at the end the gate.
+     */
+    const crop = (p: number) => {
+      const seen = height / (Math.max(width, height * 1.6) / 1.6);
+      if (seen > 0.995) return 0.5;
+      const road = ramp(p, 0, 0.07);
+      const home = ramp(p, atHome, still);
+      const car = 0.53 + 0.11 * road - (0.56 + 0.1 * road) * seen;
+      const top = car + (0.7 - 0.85 * seen - car) * home;
+      return Math.min(1, Math.max(0, top / (1 - seen)));
+    };
 
     const show = () => {
       const { p } = state;
-      STEPS.forEach((from, i) => {
+      if (set === 'd') focus.y = crop(p);
+      begins.forEach((from, i) => {
         const bar = bars.current[i];
-        const t = Math.min(1, Math.max(0, (p - from) / ((STEPS[i + 1] ?? 0.96) - from)));
+        const t = Math.min(1, Math.max(0, (p - from) / ((begins[i + 1] ?? still) - from)));
         if (bar) bar.style.transform = `scaleX(${t.toFixed(4)})`;
       });
       let now = 0;
-      while (now < STEPS.length - 1 && p >= STEPS[now + 1]) now += 1;
+      while (now < begins.length - 1 && p >= begins[now + 1]) now += 1;
       setStep(now);
-      // A wide film loses height to the directions: from the sky side at the gate, from the ground side before it.
-      if (set === 'd') focus.y = 0.15 + 0.5 * ramp(p, 0.82, 0.92);
       player?.setProgress(p);
       if (!ready || !set) return;
 
-      const hour = hourAt(p);
+      const hour = drive.hour(p);
       const colour = paperAt(hour);
       if (colour !== paper) root.style.setProperty('--ground', (paper = colour));
       setLit(hour.night >= 0.34);
@@ -143,29 +189,40 @@ export function FindUs() {
         // Never under the header.
         const y = Math.max(header + 44, spot[1] * down + (height - down) * fy);
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-        return y;
+        return [x, y];
       };
-      const opening = ramp(p, 0.035, 0.075) * (1 - ramp(p, 0.105, 0.14));
-      SIGNS.forEach((sign, i) => place(signs.current[i], [...sign.at], sign.kind === 'here' ? Math.max(opening, ramp(p, 0.94, 0.975)) : opening));
-
       const travelled = travel(at);
+      SIGNS.forEach(({ at: spot, kind, from, to }, i) =>
+        place(signs.current[i], [...spot], kind === 'here' ? ramp(p, still + (1 - still) * 0.55, still + (1 - still) * 0.8) : ramp(travelled, from, from + 14) * (1 - ramp(travelled, to - 12, to))),
+      );
       const next = path.turns.findIndex((s) => travelled < s + 9);
       const coming = next === -1 ? TURNS.length : next;
       TURNS.forEach(({ x, z }, i) => {
         const el = marks.current[i];
         const left = path.turns[i] - travelled;
-        const close = i === coming ? ramp(p, 0.14, 0.17) * (1 - ramp(left, 330, 420)) : 0;
+        const close = i === coming ? 1 - ramp(left, 74, 98) : 0;
         // Passed: it goes as the car comes out of the turn.
         const going = left < 0 ? 1 - ramp(-left, 2, 9) : 1;
-        const y = place(el, [x, 0, z], Math.max(opening, close * going));
-        // The sign stands lower where the header would cut it off.
-        if (y !== undefined) el?.style.setProperty('--stem', `${Math.round(Math.max(16, Math.min(92, y - header - 60)))}px`);
+        const spot = place(el, [x, 0, z], close * going);
+        if (el && spot) {
+          // Under the header or the card the sign has a shorter post, then stands a little nearer than its turning.
+          const top = spot[0] > box.left - 48 && spot[0] < box.right + 48 ? box.bottom : header;
+          const room = spot[1] - top - 60;
+          el.style.setProperty('--stem', `${Math.round(Math.max(16, Math.min(92, room)))}px`);
+          if (room < 16) {
+            el.style.transform = `translate(${spot[0].toFixed(1)}px, ${(spot[1] + Math.min(64, 16 - room)).toFixed(1)}px)`;
+            el.style.opacity = (close * going * ramp(room, -70, -48)).toFixed(3);
+          }
+        }
         el?.toggleAttribute('data-near', close > 0);
       });
       setAhead(coming);
       const card = cardRef.current;
-      if (card) card.style.opacity = (ramp(p, 0.135, 0.165) * (1 - ramp(p, 0.93, 0.955))).toFixed(3);
+      if (card) card.style.opacity = (1 - ramp(p, still, still + 0.03)).toFixed(3);
       if (distanceRef.current) distanceRef.current.textContent = metres((path.turns[coming] ?? gate) - travelled);
+      const here = path.at(travelled);
+      dotRef.current?.setAttribute('transform', `translate(${(here.x / 5).toFixed(2)} ${(here.z / 5).toFixed(2)})`);
+      doneRef.current?.setAttribute('stroke-dashoffset', (1 - Math.min(1, Math.max(0, (travelled - start) / (gate - start)))).toFixed(4));
     };
 
     /** Back to the flat map on ivory paper. */
@@ -182,14 +239,15 @@ export function FindUs() {
       if (set === want) return;
       player?.sleep();
       set = want;
-      [focus.x, focus.y] = want === 'd' ? [FOCUS, 0.15] : [0.5, 0.45];
+      [focus.x, focus.y] = want === 'd' ? [FOCUS, crop(state.p)] : [0.5, 0.5];
       const source = sequence('drive', want);
       if (!source) return;
       const canvas = document.createElement('canvas');
       holder.replaceChildren(canvas);
       player = new LazyPlayer(canvas, source, {
         focus,
-        ...(want === 'd' ? { ahead: 12, maxCache: 24, prefetch: 40, keepBytes: 120 } : { ahead: 12, maxCache: 24, prefetch: 60, maxDpr: 1.5 }),
+        adaptive: true,
+        ...(want === 'd' ? { ahead: 14, behind: 4, maxCache: 21, concurrency: 5, prefetch: 90, keepBytes: 260 } : { ahead: 16, maxCache: 26, concurrency: 5, prefetch: 90, maxDpr: 1.5 }),
         onFirstDraw: () => {
           if (dead) return;
           ready = true;
@@ -214,24 +272,56 @@ export function FindUs() {
       },
     );
     const sized = new ResizeObserver(() => {
-      [width, height] = [holder.clientWidth, holder.clientHeight];
+      measure();
       choose();
       show();
     });
     sized.observe(holder);
 
     let undo = () => {};
-    void loadGsap().then(({ gsap }) => {
+    void loadGsap().then(({ gsap, ScrollTrigger }) => {
       if (dead) return;
-      const tween = gsap.to(state, {
-        p: 1,
-        ease: 'none',
-        onUpdate: show,
-        scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', scrub: mode === 'cinema' ? 0.6 : 0.35 },
+      // The film follows the scroll as a car follows the road: on a spring that never overshoots. It gathers way and
+      // slows down by itself, so a wheel's hard clicks and a finger's flicks both come out as one even glide.
+      let want = 0;
+      let speed = 0;
+      const lag = mode === 'cinema' ? 0.34 : 0.2;
+      const follow = (_: number, delta: number) => {
+        const dt = Math.min(0.05, delta / 1000);
+        const k = 2 / lag;
+        const decay = 1 / (1 + k * dt + 0.48 * (k * dt) ** 2 + 0.235 * (k * dt) ** 3);
+        const gap = state.p - want;
+        const pull = (speed + k * gap) * dt;
+        speed = (speed - k * pull) * decay;
+        state.p = want + (gap + pull) * decay;
+        if (Math.abs(state.p - want) < 0.00005 && Math.abs(speed) < 0.0005) {
+          state.p = want;
+          speed = 0;
+          gsap.ticker.remove(follow);
+          moving = false;
+        }
+        show();
+      };
+      let moving = false;
+      const trigger = ScrollTrigger.create({
+        trigger: track,
+        start: 'top top',
+        end: 'bottom bottom',
+        onUpdate: ({ progress }) => {
+          want = progress;
+          if (!moving) gsap.ticker.add(follow);
+          moving = true;
+        },
+        onRefresh: ({ progress }) => {
+          // Arriving part-way down the page: be there at once, rather than driving the whole way to catch up.
+          if (moving) return;
+          want = state.p = progress;
+          show();
+        },
       });
       undo = () => {
-        tween.scrollTrigger?.kill();
-        tween.kill();
+        gsap.ticker.remove(follow);
+        trigger.kill();
       };
       requestScrollRefresh();
     });
@@ -252,7 +342,7 @@ export function FindUs() {
     const track = trackRef.current;
     if (!track) return;
     const held = track.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + STEP_STOPS[i] * held, behavior: 'smooth' });
+    window.scrollTo({ top: track.getBoundingClientRect().top + window.scrollY + drive.stops[i] * held, behavior: 'smooth' });
   };
 
   if (!contact.address || !contact.city) return null;
@@ -399,7 +489,22 @@ export function FindUs() {
                 <strong>{AHEAD[ahead].say}</strong>
                 <span>{AHEAD[ahead].then}</span>
               </span>
-              {AHEAD[ahead].turn ? <span className="find__card-no">{AHEAD[ahead].turn}</span> : null}
+              <svg className="find__chart" viewBox="-292 -22 324 78">
+                <path className="find__chart-way" d={CHART.way} />
+                <path className="find__chart-done" d={CHART.way} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} ref={doneRef} />
+                {CHART.turns.map(({ x, y, bx, by }, i) => (
+                  <g key={x} className="find__chart-turn" data-now={AHEAD[ahead].turn === i + 1 ? '' : undefined}>
+                    <circle cx={x} cy={y} r={3.2} />
+                    <rect x={bx - 8} y={by - 8} width={16} height={16} />
+                    <text x={bx} y={by + 4.4}>
+                      {i + 1}
+                    </text>
+                  </g>
+                ))}
+                <g ref={dotRef}>
+                  <circle className="find__chart-car" r={5.5} />
+                </g>
+              </svg>
             </div>
           </div>
 

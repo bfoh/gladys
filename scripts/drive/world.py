@@ -39,7 +39,7 @@ WORLD = json.load(open(os.path.join(HERE, 'world.json')))
 TRACK = json.load(open(os.path.join(HERE, 'track.json')))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 SC = bpy.context.scene
-for n in ('night', 'glow', 'ribbon', 'span'):
+for n in ('night', 'glow', 'ribbon', 'span', 'lamps', 'tails'):
     kit.hour(n, 0.0)
 
 PATH = np.column_stack((TRACK['path']['x'], -np.array(TRACK['path']['z'])))
@@ -47,6 +47,7 @@ CENTRE = np.array(WORLD['route'], float).reshape(-1, 2) * (1, -1)
 JUNCTIONS = np.array(TRACK['path']['junctions'], float) * (1, -1)
 TURNS = TRACK['path']['turns']
 FRAMES = TRACK['sets'][SET]['frames']
+CAR = 1.15  # the guest's car against its model: 5.75 m long, as a full-size SUV is
 
 
 # ---------- Where things are ----------
@@ -151,7 +152,7 @@ def materials():
     grass_b = n.hsv(n.tex('aerial_grass_rock_diff.jpg', n.scaled(w, 0.07, 1.1)), 0.535, 1.0, 0.85)
     green = n.mix(0.5, grass_a, grass_b)
     patchy = n.noise(w, 0.16, 6, 0.7)
-    green = n.mix(0.62, green, n.mix(n.step(n.add(n.mul(warp, 0.5), n.mul(patchy, 0.5)), 0.38, 0.62), (0.02, 0.043, 0.011), (0.078, 0.1, 0.03)))
+    green = n.mix(0.62, green, n.mix(n.step(n.add(n.mul(warp, 0.5), n.mul(patchy, 0.5)), 0.38, 0.62), (0.021, 0.037, 0.012), (0.074, 0.083, 0.032)))
     green = n.mix(n.mul(n.step(n.noise(w, 0.9, 5, 0.75), 0.42, 0.62), 0.6), green, n.hsv(green, 0.5, 1.0, 0.45))
     dry = n.mix(n.mul(n.step(n.noise(w, 0.05, 6, 0.7), 0.5, 0.68), 0.75), green, (0.17, 0.14, 0.062))
     dry = n.mix(n.mul(n.step(n.noise(w, 0.021, 7, 0.75), 0.56, 0.64), 0.8), dry, soil)
@@ -179,19 +180,54 @@ def materials():
     w = n.where()
     c, seed = n.col()
     mid, across, _ = n.rgb(c)
-    grain = n.tex('asphalt_04_diff.jpg', n.scaled(w, 0.33))
-    grain = n.hsv(grain, 0.5, 0.15, 1.0)
-    black = n.mix(0.22, (0.0105, 0.0105, 0.0115), n.mix(1.0, grain, (0.09, 0.09, 0.095), 'MULTIPLY'))
-    black = n.mix(n.mul(n.step(n.noise(w, 0.09, 5), 0.45, 0.75), 0.5), black, (0.0215, 0.021, 0.0215))
-    dust = n.mul(n.step(n.add(n.sub(1.0, mid), n.mul(n.sub(n.noise(w, 0.5, 5, 0.65), 0.5), 0.9)), 0.78, 1.2), 0.55)
-    edge = n.step(n.add(mid, n.mul(n.sub(n.noise(w, 1.1, 4), 0.5), 0.16)), 0.035, 0.07)
-    n.set(Base_Color=n.mix(dust, black, (0.2, 0.1, 0.055)), Roughness=n.add(0.6, n.mul(n.noise(w, 0.6, 3), 0.25)), Specular=0.4, Alpha=edge, Normal=n.bump(n.tex('asphalt_04_rough.jpg', n.scaled(w, 0.6), False), 0.35, 0.012))
+    along, off, _ = n.split(n.uv())
+    off = n.math('ABSOLUTE', off)
+    grain = n.hsv(n.tex('asphalt_04_diff.jpg', n.scaled(w, 0.33)), 0.5, 0.15, 1.0)
+    stones = n.noise(w, 85.0, 2, 0.6)
+    black = n.mix(0.3, (0.0125, 0.0125, 0.0135), n.mix(1.0, grain, (0.1, 0.1, 0.105), 'MULTIPLY'))
+    black = n.mix(n.mul(n.step(n.noise(w, 0.09, 5), 0.42, 0.72), 0.55), black, (0.027, 0.0265, 0.0265))
+    black = n.mix(n.mul(n.step(stones, 0.5, 0.72), 0.5), black, (0.055, 0.053, 0.05))
+    # Where wheels run it is worn smooth and pale; between them, oil has dripped.
+    band = lambda at, half: n.sub(1.0, n.step(n.math('ABSOLUTE', n.sub(off, at)), half * 0.3, half))
+    worn = n.mul(n.add(band(1.15, 0.6), band(2.75, 0.6)), n.add(0.45, n.mul(n.noise(w, 0.16, 4), 0.8)))
+    oil = n.mul(band(1.95, 0.5), n.step(n.noise(w, 0.5, 5, 0.65), 0.42, 0.7))
+    black = n.mix(n.mul(worn, 0.5), black, (0.04, 0.039, 0.038))
+    black = n.mix(n.mul(oil, 0.65), black, (0.005, 0.005, 0.0055))
+    # Repairs: square patches of newer, blacker tarmac with a sealed edge.
+    cell = n.new('ShaderNodeCombineXYZ')
+    n.put(cell.inputs[0], n.math('FLOOR', n.mul(along, 0.14)))
+    n.put(cell.inputs[1], n.math('FLOOR', n.mul(n.split(n.uv())[1], 0.42)))
+    pick = n.new('ShaderNodeTexWhiteNoise', noise_dimensions='2D')
+    n.link(cell.outputs[0], pick.inputs[0])
+    u, v = n.math('FRACT', n.mul(along, 0.14)), n.math('FRACT', n.mul(n.split(n.uv())[1], 0.42))
+    inner = n.mul(n.mul(n.step(u, 0.10, 0.104), n.sub(1.0, n.step(u, 0.62, 0.624))), n.mul(n.step(v, 0.06, 0.075), n.sub(1.0, n.step(v, 0.9, 0.915))))
+    patch = n.mul(n.math('GREATER_THAN', pick.outputs[0], 0.93), inner)
+    black = n.mix(n.mul(patch, 0.8), black, n.mix(n.mul(stones, 0.6), (0.006, 0.006, 0.0068), (0.02, 0.02, 0.021)))
+    # Cracks, sealed here and there, in the older stretches.
+    vor = n.new('ShaderNodeTexVoronoi', feature='DISTANCE_TO_EDGE')
+    warp = n.new('ShaderNodeVectorMath', operation='ADD')
+    n.put(warp.inputs[0], w)
+    nz = n.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 1.3
+    nz.inputs['Detail'].default_value = 5
+    n.put(nz.inputs['Vector'], w)
+    n.link(nz.outputs['Color'], warp.inputs[1])
+    n.link(warp.outputs[0], vor.inputs['Vector'])
+    vor.inputs['Scale'].default_value = 0.42
+    crack = n.mul(n.sub(1.0, n.step(vor.outputs[0], 0.004, 0.011)), n.step(n.noise(w, 0.06, 4), 0.5, 0.6))
+    black = n.mix(n.mul(crack, 0.9), black, (0.0035, 0.0035, 0.0035))
+    dust = n.mul(n.step(n.add(n.sub(1.0, mid), n.mul(n.sub(n.noise(w, 0.5, 5, 0.65), 0.5), 1.1)), 0.7, 1.2), 0.7)
+    film = n.mul(n.step(n.noise(w, 0.035, 6, 0.7), 0.52, 0.78), 0.2)
+    edge = n.step(n.add(mid, n.mul(n.sub(n.noise(w, 1.1, 4), 0.5), 0.2)), 0.035, 0.07)
+    rough = n.sub(n.add(0.62, n.mul(n.noise(w, 0.6, 3), 0.25)), n.add(n.mul(worn, 0.12), n.mul(oil, 0.22)))
+    high = n.sub(n.add(n.mul(n.tex('asphalt_04_rough.jpg', n.scaled(w, 0.6), False), 0.5), n.mul(stones, 0.6)), n.mul(crack, 1.6))
+    n.set(Base_Color=n.mix(n.math('MAXIMUM', dust, film), black, (0.2, 0.1, 0.055)), Roughness=rough, Specular=0.42, Alpha=edge, Normal=n.bump(high, 0.5, 0.014))
     M['tar'] = n.m
 
     n = Nodes('paint_line')
     w = n.where()
-    wear = n.step(n.noise(w, 2.2, 5, 0.7), 0.34, 0.46)
-    n.set(Base_Color=(0.72, 0.71, 0.67), Roughness=0.7, Alpha=n.add(0.35, n.mul(wear, 0.65)))
+    wear = n.mul(n.step(n.noise(w, 2.2, 5, 0.7), 0.36, 0.5), n.add(0.72, n.mul(n.step(n.noise(w, 14.0, 3), 0.4, 0.6), 0.28)))
+    n.set(Base_Color=n.mix(n.noise(w, 0.7, 5), (0.5, 0.47, 0.42), (0.72, 0.7, 0.66)), Roughness=0.7, Alpha=n.add(0.12, n.mul(wear, 0.82)))
     M['line'] = n.m
 
     n = Nodes('concrete')
@@ -329,18 +365,27 @@ def materials():
 
     # The guest's car, and the others.
     for name, colour in (('paint', (0.085, 0.0055, 0.016)), ('paint_white', (0.75, 0.75, 0.73)), ('paint_silver', (0.4, 0.41, 0.42)), ('paint_black', (0.012, 0.012, 0.014)), ('paint_blue', (0.03, 0.07, 0.2)), ('paint_red', (0.33, 0.02, 0.015)), ('paint_yellow', (0.72, 0.34, 0.015))):
-        plain(name, colour, 0.32, Metallic=0.35, Clearcoat=1.0, Clearcoat_Roughness=0.04)
+        n = Nodes(name)
+        w = n.new('ShaderNodeTexCoord').outputs['Object']
+        z = n.split(w)[2]
+        # Metal flake under lacquer, and a film of road dust that thickens towards the sills.
+        flake = n.noise(w, 260.0, 2)
+        dust = n.mul(n.sub(1.0, n.step(n.add(z, n.mul(n.sub(n.noise(w, 3.0, 5), 0.5), 0.35)), 0.36, 0.9)), 0.2)
+        n.set(Base_Color=n.mix(dust, n.mix(n.mul(flake, 0.35), colour, tuple(min(1, c * 1.9 + 0.01) for c in colour)), (0.27, 0.15, 0.085)), Roughness=n.add(0.3, n.mul(dust, 0.9)), Metallic=0.45, Clearcoat=n.sub(1.0, n.mul(dust, 1.6)), Clearcoat_Roughness=0.03)
+        M[name] = n.m
     plain('trim', (0.014, 0.013, 0.014), 0.6)
     plain('hollow', (0.004, 0.004, 0.004), 1.0)
     plain('rubber', (0.012, 0.012, 0.012), 0.85)
     plain('alloy', (0.7, 0.68, 0.65), 0.25, Metallic=1.0)
-    plain('glass', (0.008, 0.009, 0.011), 0.05, Clearcoat=1.0)
+    plain('glass', (0.006, 0.007, 0.009), 0.03, Specular=0.8, Clearcoat=1.0)
+    plain('lens', (0.09, 0.003, 0.005), 0.06, Clearcoat=1.0)
+    plain('plate', (0.55, 0.5, 0.36), 0.45)
     M['gold'] = M['l_gold']
     n = Nodes('lamps')
-    n.set(Base_Color=(0.8, 0.8, 0.78), Roughness=0.1, Emission=(1.0, 0.93, 0.78), Emission_Strength=n.mul(n.hour('night'), 14.0))
+    n.set(Base_Color=(0.8, 0.8, 0.78), Roughness=0.1, Emission=(1.0, 0.93, 0.78), Emission_Strength=n.mul(n.hour('lamps'), 14.0))
     M['lamps'] = n.m
     n = Nodes('tails')
-    n.set(Base_Color=(0.28, 0.006, 0.008), Roughness=0.15, Emission=(1.0, 0.02, 0.015), Emission_Strength=n.mul(n.hour('night'), 4.0))
+    n.set(Base_Color=(0.28, 0.006, 0.008), Roughness=0.15, Emission=(1.0, 0.02, 0.015), Emission_Strength=n.mul(n.hour('tails'), 4.0))
     M['tails'] = n.m
 
     # Leaves let some light through.
@@ -365,7 +410,8 @@ def materials():
     leaf('palm', (0.028, 0.055, 0.012), (0.085, 0.12, 0.03), 0.3, 0.4)
     leaf('banana', (0.06, 0.115, 0.018), (0.15, 0.215, 0.04), 0.45, 0.35)
     leaf('dead', (0.16, 0.1, 0.045), (0.27, 0.18, 0.085), 0.2, 0.8)
-    leaf('weed', (0.04, 0.075, 0.015), (0.14, 0.17, 0.045), 0.35)
+    leaf('weed', (0.035, 0.058, 0.015), (0.125, 0.135, 0.045), 0.35)
+    leaf('straw', (0.16, 0.125, 0.055), (0.3, 0.235, 0.11), 0.3, 0.7)
     n = Nodes('bark')
     w = n.where()
     n.set(Base_Color=n.mix(n.noise(n.scaled(w, (6, 6, 1.5)), 1.0, 5), (0.055, 0.042, 0.032), (0.19, 0.155, 0.125)), Roughness=0.95)
@@ -907,7 +953,7 @@ def banana(name, M, c, seed):
     return finish(name, buf, [('banana', np.concatenate(co).astype(np.float32), np.array(col, np.float32))], M, c)
 
 
-def clump(name, M, c, seed, blades=90, tall=1.1, spread=0.5):
+def clump(name, M, c, seed, blades=90, tall=1.1, spread=0.5, mat='weed'):
     """Rough grass, waist high."""
     g = np.random.default_rng(seed)
     a = g.uniform(0, 6.283, blades)
@@ -921,12 +967,12 @@ def clump(name, M, c, seed, blades=90, tall=1.1, spread=0.5):
     co = np.concatenate((np.stack((base - side, base + side, mid + side, mid - side), 1), np.stack((mid - side, mid + side, tip + side * 0.1, tip - side * 0.1), 1))).reshape(-1, 3).astype(np.float32)
     col = np.zeros((len(co), 4), np.float32)
     col[:, 3] = np.tile(np.repeat(g.random(blades), 4), 2)
-    return mesh(name, co, np.full(len(co) // 4, 4, np.int32), None, col, M['weed'], c)
+    return mesh(name, co, np.full(len(co) // 4, 4, np.int32), None, col, M[mat], c)
 
 
 def scans(M, c):
     """Scanned shrubs and weeds (Poly Haven, CC0), greened to match."""
-    want = {'shrub_02': [f'shrub_02_{k}_LOD1' for k in 'abcd'], 'island_tree_02': ['island_tree_02_LOD1'], 'island_tree_01': ['island_tree_01_LOD1'], 'grass_medium_02': [f'grass_medium_02_{k}' for k in 'abcde']}
+    want = {'jacaranda_tree': ['jacaranda_tree_LOD1'], 'tree_small_02': ['tree_small_02_LOD1'], 'shrub_02': [f'shrub_02_{k}_LOD1' for k in 'abcd'], 'island_tree_02': ['island_tree_02_LOD1'], 'island_tree_01': ['island_tree_01_LOD1'], 'grass_medium_02': [f'grass_medium_02_{k}' for k in 'abcde']}
     out = {}
     for lib, names in want.items():
         with bpy.data.libraries.load(os.path.join(ASSETS, lib, f'{lib}.blend')) as (src, dst):
@@ -941,6 +987,8 @@ def scans(M, c):
                 if not m or m.get('greened'):
                     continue
                 m['greened'] = 1
+                if 'jacaranda' in lib:
+                    continue
                 if 'leav' in m.name or 'shrub' in m.name or 'searsia' in m.name or 'grass' in m.name:
                     p = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
                     if p and p.inputs['Base Color'].is_linked:
@@ -1004,6 +1052,13 @@ def plants(M):
             continue
         q = (R.random() * 0.55 + 0.45 * (0.5 + 0.5 * math.sin(x * 0.021 + 2) * math.cos(y * 0.027))) % 1
         kind = 'mango' if q < 0.3 else 'neem' if q < 0.52 else 'cassia' if q < 0.68 else 'oil' if q < 0.79 else 'coco' if q < 0.89 else 'banana'
+        if near < 130 and kind in ('mango', 'neem', 'cassia') and R.random() < 0.62:
+            # Close to the road, where a guest looks hardest, most of them are scanned from life.
+            j = R.random()
+            name, k = ('jacaranda_tree', size / 24 * 1.12) if j < 0.6 else ('tree_small_02', size / 4.2) if j < 0.78 else (R.choice(('island_tree_01', 'island_tree_02')), size / 4.8)
+            put(lib[name][0], x, y, -0.05, k * R.uniform(0.9, 1.15), R.random() * 6.283)
+            n += 1
+            continue
         ob, across = R.choice(made[kind])
         k = (0.75 + 0.5 * R.random()) if kind in ('oil', 'coco', 'banana') else size / across
         put(ob, x, y, 0.0, k, R.random() * 6.283)
@@ -1048,6 +1103,26 @@ def plants(M):
             elif tufts and low:
                 for _ in range(5):
                     put(R.choice(tufts), x + R.gauss(0, 0.9), y + R.gauss(0, 0.9), 0.0, R.uniform(0.8, 1.9), R.random() * 6.283)
+    # Grass to the edge of the earth verge: short and thick, with dry stalks in it, all along the way.
+    straw = [clump(f'straw{i}', M, c, 300 + i, 60, 0.55 + 0.12 * i, 0.4, 'straw') for i in range(2)]
+    short = [clump(f'short{i}', M, c, 320 + i, 130, 0.26 + 0.07 * i, 0.75) for i in range(4)]
+    first = PATH[min(len(PATH) - 1, int(TURNS[0] - 215))]
+    for x0, y0 in FINE_WAY[::1]:
+        d0 = math.hypot(x0 - first[0], y0 - first[1])
+        if min(way_gap(x0, y0), 1) > 1:
+            continue
+        for _ in range(1500 if d0 < 45 else 300):
+            a, r = R.random() * 6.283, 6 + (30 if d0 < 60 else 34) * R.random() ** 0.9
+            x, y = x0 + math.cos(a) * r, y0 + math.sin(a) * r
+            gap, off = road_gap(x, y), way_gap(x, y, 40)
+            # Thinner where people walk, and only the odd tuft out on the bare verge.
+            if gap < 1.2 or off < 6.4 or R.random() > (0.12 if gap < 2.7 or off < 7.4 else 1.0 if patch(x * 1.7, y * 1.7) > -0.5 else 0.45):
+                continue
+            if math.hypot(x - LODGE(1, 12, 0)[0], y - LODGE(1, 12, 0)[1]) < 21 or any(math.hypot(x - p, y - q) < rr * 0.9 for p, q, (rr, _) in homes.around(x, y, 12)):
+                continue
+            j = R.random()
+            o = R.choice(short) if j < 0.8 else R.choice(tufts) if j < 0.93 and tufts else R.choice(straw)
+            put(o, x, y, 0.0, R.uniform(0.75, 1.5), R.random() * 6.283)
     for name, (ob, list_) in places.items():
         scatter(name, ob, list_)
     say(n, 'trees,', sum(len(v[1]) for v in places.values()), 'plants in all')
@@ -1112,8 +1187,25 @@ def roadside(M):
             c = (*R.choice(bright), 1)
             if R.random() < 0.68:
                 w, dd = R.choice(((1.2, 1.1), (1.5, 1.2), (3.0, 1.22)))
-                box(buf, 'flat', F, -w, w, -dd, dd, 0.12, 2.3, c)
-                box(buf, 'flat', F, -w * 0.75, w * 0.75, -dd - 0.02, -dd, 1.0, 1.95, (0.02, 0.018, 0.016, 1))
+                dull = tuple(x * 0.72 + 0.02 for x in c[:3])
+                box(buf, 'roof', F, -w, w, -dd, dd, 0.2, 2.3, (*dull, R.uniform(0.3, 0.62)))
+                for u in (-w, w):
+                    for v in (-dd, dd):
+                        box(buf, 'concrete', F, u - 0.14, u + 0.14, v - 0.14, v + 0.14, 0, 0.22)
+                        box(buf, 'flat', F, u - 0.04, u + 0.04, v - 0.04, v + 0.04, 0.2, 2.32, (*(x * 0.5 for x in dull), 1))
+                # Its hatch stands open over a counter, with goods on the shelves behind.
+                hw = w * 0.72
+                box(buf, 'flat', F, -hw, hw, -dd - 0.015, -dd, 1.0, 1.95, (0.012, 0.011, 0.01, 1))
+                box(buf, 'wood', F, -hw - 0.05, hw + 0.05, -dd - 0.34, -dd, 0.96, 1.0)
+                for j in range(int(hw * 9)):
+                    u, k = -hw + 0.08 + j * 0.215, R.random()
+                    for zz in (1.0, 1.36, 1.66):
+                        if R.random() < 0.8:
+                            t = R.choice(((0.5, 0.06, 0.03), (0.55, 0.4, 0.05), (0.05, 0.16, 0.4), (0.6, 0.58, 0.52), (0.08, 0.28, 0.1), (0.5, 0.24, 0.04)))
+                            box(buf, 'flat', F, u, u + R.uniform(0.1, 0.18), -dd - 0.06, -dd - 0.02, zz, zz + R.uniform(0.12, 0.27), (*t, 1))
+                box(buf, 'wood', F, w + 0.5, w + 1.5, -dd - 0.7, -dd - 0.4, 0.36, 0.42)
+                for u in (w + 0.6, w + 1.4):
+                    box(buf, 'wood', F, u - 0.03, u + 0.03, -dd - 0.66, -dd - 0.44, 0, 0.36)
                 buf.quad('roof', F(-w - 0.25, -dd - 1.1, 2.2), F(w + 0.25, -dd - 1.1, 2.2), F(w + 0.25, dd + 0.2, 2.55), F(-w - 0.25, dd + 0.2, 2.55), (0.4, 0.39, 0.38, 0.5))
                 for u in (-w, w):
                     rod(buf, 'wood', F(u, -dd - 0.95, 0), F(u, -dd - 0.95, 2.22), 0.035, 5)
@@ -1166,6 +1258,7 @@ def solid(name, parts, M, rename=None, flip=True):
 
 def cars(M, hubs, parts):
     body = solid('car', parts['car'], M)
+    body.scale = (CAR,) * 3
     wheels = []
     for i, h in enumerate(hubs):
         w = solid(f'wheel{i}', parts[f'wheel{i}'], M)
@@ -1182,6 +1275,7 @@ def cars(M, hubs, parts):
         wheels.append((steer, w, h[0] < 0, h[12] > 0))
     # Others, standing at the roadside and in the yards.
     n = 0
+    others = {}
     for colour, _ in (('paint_white', 0), ('paint_silver', 0), ('paint_black', 0), ('paint_blue', 0), ('paint_red', 0), ('paint_yellow', 0)):
         other = [(m, p, q) for m, p, q in parts['car']]
         for i, h in enumerate(hubs):
@@ -1205,8 +1299,16 @@ def cars(M, hubs, parts):
             places.append((x, y, 0.06, 1.0, math.atan2(dd[1], dd[0]) + (math.pi if R.random() < 0.5 else 0)))
             n += 1
         scatter(colour, ob, places)
+        others[colour] = ob
     say(n, 'parked cars')
-    return body, wheels
+    # A little traffic the other way. Each passes the guest's car at a set place on the road, well clear of the turnings.
+    coming = []
+    for colour, meets, k in (('paint_white', TURNS[0] - 95, 0.98), ('paint_silver', TURNS[0] + 330, 0.92), ('paint_blue', TURNS[0] + 620, 1.0), ('paint_white', TURNS[0] + 905, 0.94)):
+        ob = bpy.data.objects.new('coming', others[colour].data)
+        ob.scale = (k, k, k * 0.94)
+        SC.collection.objects.link(ob)
+        coming.append((ob, meets))
+    return body, wheels, coming
 
 
 def the_lodge(M, parts):
@@ -1287,7 +1389,7 @@ def main():
     hubs, parts = load_parts()
     lamps, frame, doors = the_lodge(M, parts)
     street = roadside(M)
-    car, wheels = cars(M, hubs, parts)
+    car, wheels, coming = cars(M, hubs, parts)
     plants(M)
 
     amber, white = (1.0, 0.5, 0.15), (1.0, 0.8, 0.56)
@@ -1307,7 +1409,7 @@ def main():
             lights.append((s, 900))
     beams = []
     for s in (-1, 1):
-        b = light('beam', 'SPOT', (2.6, s * 0.69, 1.0), (1.0, 0.9, 0.72), 0.06, spot_size=0.95, spot_blend=0.7)
+        b = light('beam', 'SPOT', (2.6, s * 0.69, 1.0), (1.0, 0.9, 0.72), 0.06, spot_size=0.95, spot_blend=1.0)
         b.parent = car
         b.rotation_euler = (math.radians(84), 0, math.radians(-90))
         beams.append(b)
@@ -1380,7 +1482,7 @@ def main():
     out = ct.nodes.new('CompositorNodeComposite')
     far = ct.nodes.new('CompositorNodeMapRange')
     far.use_clamp = True
-    far.inputs[1].default_value, far.inputs[2].default_value, far.inputs[3].default_value = 120, 9000, 0
+    far.inputs[1].default_value, far.inputs[2].default_value, far.inputs[3].default_value = 35, 520, 0
     haze = ct.nodes.new('CompositorNodeMixRGB')
     ct.links.new(rl.outputs['Depth'], far.inputs[0])
     ct.links.new(far.outputs[0], haze.inputs[0])
@@ -1402,9 +1504,9 @@ def main():
             bpy.data.objects.remove(ribbon['ob'])
             bpy.data.meshes.remove(me)
             ribbon['ob'] = None
-        s0 = max(0.0, f['car']['travelled'] + 3.6 if f['range'] < 700 else 0.0)
+        s0 = max(0.0, f['car']['travelled'] + 3.9 if f['range'] < 700 else 0.0)
         s1 = f['drawn']
-        if s1 - s0 < 2:
+        if s1 - s0 < 1:
             return
         high = min(1.0, max(0.0, (f['range'] - 420) / 2200))
         half = 0.5 + 12.0 * high + 0.75 * min(1, max(0, (f['range'] - 95) / 330))
@@ -1443,7 +1545,7 @@ def main():
         sky.sun_rotation = math.radians(mixed(((0, 208), (1, 246), (2, 250)), day))
         sky.sun_disc = elev > -0.5
         bg.inputs[1].default_value = 1.0
-        ev = mixed(((0, -4.4), (0.5, -4.1), (1, -3.1), (1.35, -1.35), (1.6, -0.2), (2, 0.5)), day)
+        ev = mixed(((0, -4.35), (0.5, -4.0), (1, -2.85), (1.35, -1.0), (1.6, 0.55), (2, 1.4)), day)
         SC.view_settings.exposure = ev
         gain = 2 ** -ev
         blue = 0.5 * kit_ease(night, 0.02, 0.6) * gain
@@ -1454,25 +1556,19 @@ def main():
         set_hour('ribbon', (0.95 + 0.35 * night) * gain)
         for ob, watts in lights:
             ob.data.energy = watts * on * gain * 0.62
+        on *= f['lamps']
+        set_hour('lamps', on * gain)
+        set_hour('tails', (on + 1.6 * f['brake']) * gain)
         for b in beams:
             b.data.energy = 2600 * on * gain * 0.62
-        tail.data.energy = 7 * on * gain
+        tail.data.energy = (7 * on + 9 * f['brake'] * night) * gain
         day_haze, dusk, dark = np.array((0.62, 0.64, 0.66)), np.array((0.78, 0.5, 0.33)), np.array((0.035, 0.045, 0.085))
         tint = day_haze * (1 - g) + dusk * g
         tint = tint * (1 - night) + dark * night
         haze.inputs[2].default_value = (*(tint * gain), 1)
-        far.inputs[4].default_value = 0.24
+        far.inputs[4].default_value = 0.2 + 0.1 * g * (1 - night) - 0.06 * night
 
-        e, t3 = f['eye'], f['target']
-        E, T = np.array([e[0], -e[2], e[1]]), np.array([t3[0], -t3[2], t3[1]])
-        cam.location = E
-        fw = (T - E) / np.linalg.norm(T - E)
-        right = np.cross(fw, (0, 0, 1))
-        right /= np.linalg.norm(right)
-        up = np.cross(right, fw)
-        from mathutils import Matrix
-        cam.rotation_mode = 'QUATERNION'
-        cam.rotation_quaternion = Matrix(np.column_stack((right, up, -fw)).tolist()).to_quaternion()
+        e = f['eye']
         cam.data.angle_y = math.radians(f['fov'])
         W, H = r.resolution_x, r.resolution_y
         big = max(W, H)
@@ -1480,31 +1576,77 @@ def main():
         cam.data.shift_x = (0.5 - f['focus'][0]) * W / H
         cam.data.shift_y = (f['focus'][1] - 0.5)
         cam.data.clip_start = max(0.5, f['range'] * 0.02)
+        # A long lens close to its subject: the car is sharp and the trees behind it soften. From further off all is sharp.
+        cam.data.dof.use_dof = f['range'] < 36
+        cam.data.dof.focus_distance = math.dist((e[0], e[1], e[2]), (f['car']['x'], 1.0, f['car']['z']))
+        cam.data.dof.aperture_fstop = 1.2 + max(0.0, f['range'] - 15) * 0.5
 
+        draw_ribbon(f)
+
+    def move(i):
+        """Everything that moves, set down as a key on picture i: what lies between two keys is the blur."""
+        f = FRAMES[max(0, min(len(FRAMES) - 1, i - 1))]
+        e, t3 = f['eye'], f['target']
+        E, T = np.array([e[0], -e[2], e[1]]), np.array([t3[0], -t3[2], t3[1]])
+        fw = (T - E) / np.linalg.norm(T - E)
+        right = np.cross(fw, (0, 0, 1))
+        right /= np.linalg.norm(right)
+        up = np.cross(right, fw)
+        cam.location = E
+        q = Matrix(np.column_stack((right, up, -fw)).tolist()).to_quaternion()
+        if cam.rotation_quaternion.dot(q) < 0:
+            q.negate()
+        cam.rotation_quaternion = q
+        cam.keyframe_insert('location', frame=i)
+        cam.keyframe_insert('rotation_quaternion', frame=i)
         c = f['car']
         car.location = (c['x'], -c['z'], 0.1)
         car.rotation_euler = (0, 0, -c['heading'])
-        hide = f['range'] > 1500
-        car.hide_render = hide
+        car.keyframe_insert('location', frame=i)
+        car.keyframe_insert('rotation_euler', frame=i)
         for steer, wheel, flipped, front in wheels:
-            wheel.hide_render = hide
-            steer.rotation_euler = (0, 0, -c['steer'] if front else 0)
-            roll = c['travelled'] / 0.415
+            if front:
+                steer.rotation_euler = (0, 0, -c['steer'])
+                steer.keyframe_insert('rotation_euler', frame=i)
+            roll = c['travelled'] / 0.415 / CAR
             wheel.rotation_euler = (0, roll if flipped is False else -roll, 0)
+            wheel.keyframe_insert('rotation_euler', frame=i)
         for hinge, side, turn in doors:
             hinge.rotation_euler = (0, 0, turn + (1 if side < 0 else -1) * math.radians(84) * f['open'])
-        draw_ribbon(f)
+            hinge.keyframe_insert('rotation_euler', frame=i)
+        for ob, meets in coming:
+            at = meets + (meets - c['travelled']) * 0.85
+            seen = abs(at - c['travelled']) < 330
+            k = max(1.0, min(len(PATH) - 3.0, at))
+            x, y = (np.interp(k, np.arange(len(PATH)), PATH[:, j]) for j in (0, 1))
+            x1, y1 = (np.interp(k + 2, np.arange(len(PATH)), PATH[:, j]) for j in (0, 1))
+            turn = math.atan2(y1 - y, x1 - x)
+            # The guest keeps to the middle of the right-hand lane (shot.ts): theirs is as far to the other side.
+            off = 4.5 if at < TURNS[0] else 3.7
+            ob.location = (x - math.sin(turn) * off, y + math.cos(turn) * off, 0.1 if seen else -50)
+            ob.rotation_euler = (0, 0, turn + math.pi)
+            ob.keyframe_insert('location', frame=i)
+            ob.keyframe_insert('rotation_euler', frame=i)
 
     want = []
     for part in WHICH.split(','):
         a, _, b = part.partition('-')
         want += list(range(int(a), int(b or a) + 1))
     os.makedirs(OUT, exist_ok=True)
+    from mathutils import Matrix
+    cam.rotation_mode = 'QUATERNION'
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = 'LINEAR'
+    for i in sorted({k for i in want for k in (i - 1, i, i + 1)}):
+        move(i)
+    r.use_motion_blur = True
+    r.motion_blur_shutter = 0.07
+    cy.motion_blur_position = 'CENTER'
     say('ready')
     for i in want:
         path = os.path.join(OUT, f'{i:04d}.png')
         if os.path.exists(path) and len(want) > 12:
             continue
+        SC.frame_set(i)
         pose(FRAMES[i - 1])
         r.filepath = path
         bpy.ops.render.render(write_still=True)

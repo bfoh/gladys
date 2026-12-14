@@ -53,7 +53,7 @@ function put(owner, mesh, frame, nameOf) {
 
 const car = createCar();
 const hex = (m) => `${m.color.getHexString()}`;
-const known = { '5b1226': 'paint', '191416': 'trim', '0d0b0e': 'glass', '151314': 'rubber', d9d2c6: 'alloy', c9a66a: 'gold', fff4dc: 'lamps', '8f1420': 'tails', '0c0a0b': 'hollow' };
+const known = { '5b1226': 'paint', '191416': 'trim', '0d0b0e': 'glass', '151314': 'rubber', d9d2c6: 'alloy', '4a0a12': 'lens', d8d2c0: 'plate', fff4dc: 'lamps', '8f1420': 'tails', '0c0a0b': 'hollow' };
 const inWheel = (o) => car.wheels.findIndex((w) => { for (let k = o; k; k = k.parent) if (k === w) return true; return false; });
 car.group.traverse((o) => {
   if (!o.isMesh) return;

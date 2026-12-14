@@ -2,7 +2,7 @@
 # Renders the drive on a Linux machine with an NVIDIA card. Beside this file: world.py, kit.py, lodge.py, fetch.py, and
 # data/ with world.json, track.json, parts.json and parts.bin.
 #   render.sh setup            Blender 3.6 and the CC0 assets
-#   render.sh d 1-250 96       the wide film;  render.sh m 1-170 96  the upright one
+#   render.sh d 1-520 64       the wide film;  render.sh m 1-340 64  the upright one
 cd "$(dirname "$0")"
 case $1 in
 setup)

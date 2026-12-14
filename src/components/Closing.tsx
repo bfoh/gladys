@@ -121,7 +121,8 @@ export function Closing() {
             </p>
             <p className="closing__legal">
               Aerial and evening views are digital renderings made from a photograph of the lodge. The walk through
-              the rooms is a 3D rendering modelled on photographs of them, and the room pictures come from it.
+              the rooms is a 3D rendering modelled on photographs of them, and the room pictures come from it; the
+              Deluxe is a photograph.
             </p>
           </div>
           <MotionToggle className="motion-toggle--on-dark" />

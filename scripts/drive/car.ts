@@ -205,9 +205,11 @@ export function createCar(): Car {
   const glass = new MeshPhysicalMaterial({ color: '#0d0b0e', roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.02 });
   const rubber = new MeshStandardMaterial({ color: '#151314', roughness: 0.85 });
   const alloy = new MeshStandardMaterial({ color: '#d9d2c6', roughness: 0.28, metalness: 0.9 });
-  const gold = new MeshStandardMaterial({ color: '#c9a66a', roughness: 0.3, metalness: 1 });
+  const hollow = new MeshStandardMaterial({ color: '#0c0a0b', roughness: 1, side: DoubleSide });
   const lamps = new MeshBasicMaterial({ color: '#fff4dc' });
   const tails = new MeshBasicMaterial({ color: '#8f1420' });
+  const lens = new MeshPhysicalMaterial({ color: '#4a0a12', roughness: 0.08, clearcoat: 1 });
+  const plate = new MeshStandardMaterial({ color: '#d8d2c0', roughness: 0.5 });
 
   const group = new Group();
   const add = (geometry: BufferGeometry, material: Material | Material[], at: [number, number, number] = [0, 0, 0], turn: [number, number, number] = [0, 0, 0]) => {
@@ -222,7 +224,6 @@ export function createCar(): Car {
   // Underneath, and the dark inside each wheel arch.
   add(new BoxGeometry(4.3, 0.34, 1.6), trim, [0, 0.58, 0]);
   const inner = new CylinderGeometry(ARCH + 0.004, ARCH + 0.004, 1.9, 28, 1, true);
-  const hollow = new MeshStandardMaterial({ color: '#0c0a0b', roughness: 1, side: DoubleSide });
   for (const x of [AXLE, -AXLE]) add(inner, hollow, [x, HUB, 0], [Math.PI / 2, 0, 0]);
 
   const lip = new TorusGeometry(ARCH + 0.02, 0.045, 10, 34, Math.PI * 1.04);
@@ -244,7 +245,24 @@ export function createCar(): Car {
     // Square lamps at the front, upright ones at the back.
     add(panel(1, s * 0.5, s * 0.88, 0.93, 1.1), lamps);
     add(panel(1, s * 0.47, s * 0.9, 0.9, 1.13, 0.006), trim);
-    add(panel(-1, s * 0.66, s * 0.92, 0.88, 1.15), tails);
+    // The tail lamps: a dark lens in a black surround, with two bright bars of light inside it.
+    add(panel(-1, s * 0.665, s * 0.925, 0.8, 1.16, 0.008), hollow);
+    add(panel(-1, s * 0.69, s * 0.915, 0.825, 1.135, 0.016), lens);
+    add(panel(-1, s * 0.7, s * 0.745, 0.84, 1.12, 0.022), tails);
+    add(panel(-1, s * 0.765, s * 0.9, 1.06, 1.115, 0.022), tails);
+    // Reflectors low in the bumper, and the line of the tailgate.
+    add(panel(-1, s * 0.6, s * 0.82, 0.575, 0.605, 0.046), lens);
+    add(panel(-1, s * 0.646, s * 0.654, 0.66, 1.17, 0.002), hollow);
+    // The roof is pressed in long shallow channels.
+    add(new BoxGeometry(2.1, 0.006, 0.018), hollow, [-1.05, 1.9235, s * 0.5]);
+    add(new BoxGeometry(0.02, 0.004, 0.5), hollow, [0.16, 1.9225, s * 0.28]);
+    // Wipers, resting under the windscreen.
+    add(new BoxGeometry(0.02, 0.018, 0.62), trim, [0.985, 1.262, s * 0.34], [0, s * 0.1, 0]);
+    // The bonnet's shut lines and its two low ridges.
+    add(new BoxGeometry(1.18, 0.004, 0.009), hollow, [1.62, 1.256, s * 0.74], [0, s * 0.02, -0.035]);
+    add(new BoxGeometry(1.0, 0.016, 0.05), paint, [1.62, 1.262, s * 0.4], [0, 0, -0.035]);
+    // Plain cladding along the sills.
+    add(new BoxGeometry(1.86, 0.1, 0.024), trim, [0, 0.505, s * 0.965]);
     add(panel(1, s * 0.62, s * 0.82, 0.58, 0.66), lamps);
     add(panel(1, s * 0.56, s * 0.88, 0.54, 0.7, 0.006), trim);
   }
@@ -254,7 +272,15 @@ export function createCar(): Car {
   add(panel(1, -0.5, 0.5, 0.56, 0.7, 0.02), trim);
   add(panel(1, -0.86, 0.86, 0.49, 0.545, 0.03), alloy);
   add(panel(-1, -0.62, 0.62, 1.12, 1.16, 0.016), alloy);
-  add(panel(-1, -0.27, 0.27, 0.92, 1.04), alloy);
+  add(panel(-1, -0.3, 0.3, 0.9, 1.06, 0.004), hollow);
+  add(panel(-1, -0.265, 0.265, 0.92, 1.035, 0.014), plate);
+  add(panel(-1, -0.64, 0.64, 0.655, 0.663, 0.003), hollow);
+  // A glass panel over the front seats, a fin for the aerial, and the rear wiper.
+  add(new BoxGeometry(0.98, 0.012, 0.92), glass, [-0.42, 1.9235, 0]);
+  add(new BoxGeometry(1.03, 0.008, 0.97), hollow, [-0.42, 1.9215, 0]);
+  add(new BoxGeometry(0.17, 0.07, 0.03), trim, [-1.98, 1.955, 0], [0, 0, 0.28]);
+  add(new BoxGeometry(0.016, 0.02, 0.46), trim, [-2.395, 1.34, 0.12], [0.12, 0, 0]);
+  add(panel(-1, -0.3, 0.3, 0.5, 0.57, 0.05), alloy);
   add(panel(-1, -0.86, 0.86, 0.5, 0.64, 0.035), trim);
   add(new BoxGeometry(0.2, 0.04, 1.24), paint, [-2.27, 1.872, 0]);
 
