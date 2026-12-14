@@ -97,7 +97,7 @@ export function Rates() {
 
   return (
     <section id="rates" className="rates" aria-labelledby="rates-title">
-      <Band kind="points" />
+      <Band />
       <div className="rates__inner">
         <div className="rates__head">
           <h2 id="rates-title" className="rates__title">

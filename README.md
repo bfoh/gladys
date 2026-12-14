@@ -93,7 +93,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - It lives in a plain module because a server layout cannot import strings from a `'use client'` file. An earlier version imported them from one, so the script never reached the HTML. That is now fixed.
 
 **3D.**
-- **The ornament** (`Band.tsx`, `src/app/ornament.css`) is `public/media/ornament/*.svg`, drawn by `node scripts/build-ornament.mjs` from the gate's own scrollwork and points in `src/lib/gate/ornament.ts`.
+- **The ornament** (`Band.tsx`, `src/app/ornament.css`) is `public/media/ornament/*.svg`, drawn by `node scripts/build-ornament.mjs` from the gate's own scrollwork in `src/lib/gate/ornament.ts`.
 - **The room pictures in the price list** are `public/media/rooms/`, cut from the interior renderings by `node scripts/prepare-rooms.mjs`. A room needs an entry there and a `still` in `property-config.json`; without one its arch stays shut.
 - **The map** (`FindUs.tsx`, `src/app/find.css`) is `public/media/map.svg`, drawn by `node scripts/build-map.mjs` from OpenStreetMap around the `coordinates` in `property-config.json`. No Google code runs on the page: "Get directions" and "View on Google Maps" open the lodge's own Google listing. The OpenStreetMap credit must stay.
 - The only WebGL is the light layer over the walk inside (`src/lib/interiorFx.ts`), desktop only.

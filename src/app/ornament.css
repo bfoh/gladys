@@ -6,61 +6,41 @@
 
 /* ---------- Bands ---------- */
 
+/* A wine ribbon of the gate's scrollwork between two grounds. */
 .band {
   --open: 900ms;
+  position: relative;
+  z-index: 1;
+  height: 46px;
+  background: var(--wine-deep);
   pointer-events: none;
 }
 
 .band > span {
   display: block;
   height: 100%;
+  background-image: url('/media/ornament/scroll.svg');
   background-position: 50% 0;
   background-repeat: repeat-x;
   background-size: auto 100%;
 }
 
-/* Gilded points along a section's top edge. */
-.band--points {
-  height: 32px;
-}
-
-.band--points > span {
-  position: relative;
-}
-
-.band--points > span {
-  background-image: url('/media/ornament/points.svg');
-}
-
-/* A wine ribbon between two grounds. */
-.band--scroll {
-  position: relative;
-  z-index: 1;
-  height: 46px;
-  background: var(--wine-deep);
-}
-
-.band--scroll > span {
-  background-image: url('/media/ornament/scroll.svg');
-}
-
 @media (min-width: 1024px) {
-  /* There is room for them to stand above the edge, over whatever came before. */
-  .band--points {
+  .band {
+    height: 58px;
+  }
+
+  /* Over the foot of whatever came before, so the section's own layout starts at its edge. */
+  :is(.rates, .closing) > .band {
     position: absolute;
     inset: auto 0 100%;
-    height: 44px;
   }
+}
 
-  /* Dusk gathers behind them, so the gold reads over the last room's bright curtains. */
-  .rates .band--points::before {
-    content: '';
-    position: absolute;
-    inset: -84px 0 0;
-    background: linear-gradient(rgba(50, 19, 28, 0), rgba(50, 19, 28, 0.62) 62%, var(--wine-deep) 94%);
-  }
-  .band--scroll {
-    height: 58px;
+/* On smaller screens the ribbon is inside the section: a link to the price list stops just past it. */
+@media (max-width: 1023px) {
+  .rates[id] {
+    scroll-margin-top: calc(var(--header-h-compact) - 46px);
   }
 }
 
@@ -462,7 +442,7 @@
 
 /* ---------- Find us: the ribbon opens the section ---------- */
 
-.find .band--scroll {
+.find .band {
   position: absolute;
   inset: 0 0 auto;
 }

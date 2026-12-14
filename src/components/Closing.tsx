@@ -25,7 +25,7 @@ export function Closing() {
   const year = new Date().getFullYear();
   return (
     <footer className="closing" data-page-region>
-      <Band kind="points" />
+      <Band />
       <div className="closing__inner">
         <div className="closing__lead">
           <img

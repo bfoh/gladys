@@ -1,7 +1,7 @@
 /**
  * The gate's ornament, as photographed: gold scrollwork, the knot it grows from, and the gilded points
- * along the top rail. One source for the drawn gate (art.ts) and for the bands and papers that
- * scripts/build-ornament.mjs writes to public/media/ornament. No imports, so plain Node can read it.
+ * along the top rail. One source for the drawn gate (art.ts) and, for the scrollwork, the bands and papers
+ * that scripts/build-ornament.mjs writes to public/media/ornament. No imports, so plain Node can read it.
  */
 
 /** A quarter of the scrollwork, growing up and right from the centre; the other three are its mirrors. */

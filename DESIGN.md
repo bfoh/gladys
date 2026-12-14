@@ -42,10 +42,10 @@ and gilded points. Do not add parts the photograph does not have, and keep "not 
 
 ## The ornament
 
-Only what is on the lodge's own gate: gilded points on a rail, gold scrollwork, the knot it grows from. The shapes
+Only what is on the lodge's own gate: gold scrollwork and the knot it grows from. The shapes
 live in `src/lib/gate/ornament.ts` and serve both the drawn gate and the bands (`scripts/build-ornament.mjs`).
 
-- **Points** stand on the top edge of the price list and of the last screen. **Scroll** is the ribbon between the gate and the map. Three bands on the page, no more.
+- **The ribbon** of scrollwork runs above the price list, the map and the last screen. One design, three places, no more. (A row of the gate's points was tried above the price list and the last screen; the client preferred the scrollwork, 2026-12-14.) The points stay on the drawn gate, where they really are.
 - **Paper** (the scrollwork at 3% ivory) is for the last screen and the shut arch only.
 - **The arch** is the lobby's white arch, with two fine frames stepping back like the caps on the gateposts. Rooms only.
 

@@ -335,7 +335,6 @@
     "files": [
       "/media/ornament/crest.svg",
       "/media/ornament/paper.svg",
-      "/media/ornament/points.svg",
       "/media/ornament/scroll.svg"
     ],
     "from": "the lodge's gate, drawn in src/lib/gate/ornament.ts"

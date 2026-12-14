@@ -27,7 +27,7 @@ export function FindUs() {
 
   return (
     <section id="find" className="find" ref={ref} aria-labelledby="find-title">
-      <Band kind="scroll" />
+      <Band />
       <div className="find__map" aria-hidden="true">
         <div className="find__sheet">
           {/* Not lazy: Chrome never starts a lazy picture whose clip is shut, so the sheet opened with no streets on it. */}
