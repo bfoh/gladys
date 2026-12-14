@@ -1,12 +1,15 @@
 /* ==========================================================================
- * Gladys: her family's words, on the colour the price list ends in, by the light of one lamp.
+ * Gladys: her family's words in the light of the morning, which comes from the lamp left on beside them.
  * ========================================================================== */
 
 .gladys {
   position: relative;
   overflow: hidden;
-  background: var(--wine-deep);
-  color: var(--ivory);
+  background:
+    linear-gradient(var(--ivory), color-mix(in srgb, var(--ivory) 0%, transparent) clamp(120px, 16vw, 240px)),
+    radial-gradient(ellipse 72% 90% at 18% 34%, #fdd98f 0%, color-mix(in srgb, var(--sun) 82%, transparent) 34%, color-mix(in srgb, var(--sun) 0%, transparent) 74%),
+    var(--ivory);
+  color: var(--ink);
 }
 
 .gladys__inner {
@@ -34,7 +37,7 @@
   font-size: clamp(1.625rem, 2vw, 2.125rem);
   font-weight: 400;
   line-height: 1;
-  color: var(--gold);
+  color: var(--honey);
 }
 
 .gladys__words {
@@ -48,7 +51,7 @@
 
 .gladys .gladys__lead {
   max-width: 15ch;
-  color: var(--ivory);
+  color: var(--wine);
   margin-left: -0.42em; /* the opening mark hangs outside the line */
   padding-left: 0.42em;
   text-indent: -0.42em;
@@ -63,13 +66,13 @@
   margin-top: clamp(28px, 3vw, 44px);
   font-size: clamp(1.1875rem, 1.5vw, 1.5rem);
   line-height: 1.5;
-  color: rgba(245, 239, 230, 0.88);
+  color: rgba(38, 35, 34, 0.9);
   text-wrap: pretty;
 }
 
 .gladys__by {
   margin-top: 22px;
-  color: var(--gold);
+  color: var(--honey);
 }
 
 @media (min-width: 1024px) {

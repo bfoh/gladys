@@ -125,7 +125,7 @@ export function Closing() {
               Deluxe is a photograph.
             </p>
           </div>
-          <MotionToggle className="motion-toggle--on-dark" />
+          <MotionToggle />
         </div>
       </div>
     </footer>

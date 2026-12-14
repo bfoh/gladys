@@ -14,15 +14,15 @@ const LAMPS = [
   [785, 485],
 ] as const;
 
-/** Once night has fallen the lamps' glow is laid over the picture, where it breathes (CSS) while the page rests. */
+/** At the end of the day the lamps' glow is laid over the picture, where it breathes (CSS) while the page rests. */
 function lamps({ fromTo, q }: Pick<BuildContext, 'fromTo' | 'q'>, at: number) {
   fromTo(q('.evening__lamps'), { opacity: 0 }, { opacity: 1, duration: 0.1 }, at);
 }
 
 /**
  * 02 · First light to last lamp. The gate swings open; the gap between its leaves widens
- * into a window onto the house, which goes from day through golden hour to blue dusk
- * while the page darkens from ivory to wine to deep wine and the lamps come on.
+ * into a window onto the house, which goes from day through golden hour to a rose sky
+ * while the page warms with it and the lamps come on. It ends there, before the dark.
  */
 function build(tl: Timeline, { copyIn, fromTo, q }: BuildContext) {
   // "Through the gate." is there from the first frame: the chapter arrives as a finished page.
@@ -30,11 +30,9 @@ function build(tl: Timeline, { copyIn, fromTo, q }: BuildContext) {
   fromTo(q('[data-film-layer="1"]'), { clipPath: 'inset(0% 52% 0% 48%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.14, ease: EASE.mask }, 0.24);
   copyIn('.evening__a', 0.28);
   // "From first light" stays for the whole chapter, so the sentence is complete when "to the
-  // last lamp." lands. The page darkens to wine quickly and the words turn ivory in one step
-  // halfway, so they never sit in their own colour.
-  tl.to(q('.evening__a .evening__line'), { color: '#f5efe6', duration: 0.004, ease: 'none' }, 0.553);
-  fromTo(q('.evening__bg--wine'), { opacity: 0 }, { opacity: 1, duration: 0.1, ease: 'none' }, 0.5);
-  fromTo(q('.evening__bg--deep'), { opacity: 0 }, { opacity: 1, duration: 0.18 }, 0.68);
+  // last lamp." lands. The page warms with the sky: ivory, sunlight, then rose.
+  fromTo(q('.evening__bg--gold'), { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' }, 0.42);
+  fromTo(q('.evening__bg--rose'), { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' }, 0.66);
   // Beside the picture the day goes down, from the first frame to the moment the second phrase lands.
   fromTo(q('.evening__fall-line'), { scaleY: 0.06 }, { scaleY: 1, duration: 0.82, ease: 'none' }, 0);
   fromTo(q('.evening__fall-sun'), { yPercent: -94 }, { yPercent: 0, duration: 0.82, ease: 'none' }, 0);
@@ -43,15 +41,15 @@ function build(tl: Timeline, { copyIn, fromTo, q }: BuildContext) {
 }
 
 /**
- * Phones: the stage arrives in wine. As it rises into place the film opens as a slit that
+ * Phones: the stage arrives in sunlight. As it rises into place the film opens as a slit that
  * widens (the gate, without the gate clip) and "From first light" rises above it. While it
- * holds, the page deepens with the dusk and "to the last lamp." lands as night falls.
+ * holds, the page turns rose with the sky and "to the last lamp." lands as the lamps come on.
  */
 function buildPass(_tl: Timeline, { copyIn, fromTo, q, pin }: BuildContext) {
   fromTo(q('.chapter__media'), { clipPath: 'inset(0% 50% 0% 50%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: pin.start - 0.04, ease: EASE.mask }, 0.1);
   fromTo(q('.chapter__poster, .chapter__layer'), { scale: 1.2 }, { scale: 1, duration: 0.9, ease: 'power2.out' }, 0.1);
   copyIn('.evening__a', 0.16, 0.6);
-  fromTo(q('.evening__bg--deep'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.44);
+  fromTo(q('.evening__bg--rose'), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.44);
   copyIn('.evening__b', 0.58, 0.6);
   lamps({ fromTo, q }, 0.88);
 }
@@ -70,15 +68,15 @@ export function Evening() {
       buildPass={buildPass}
       backdrop={
         <div className="evening__bg" aria-hidden="true">
-          <span className="evening__bg--wine" />
-          <span className="evening__bg--deep" />
+          <span className="evening__bg--gold" />
+          <span className="evening__bg--rose" />
         </div>
       }
       onPicture={
         <svg className="evening__lamps" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <radialGradient id="lamp-glow">
-              <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.95" />
+              <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.8" />
               <stop offset="0.18" stopColor="#ffb44a" stopOpacity="0.5" />
               <stop offset="0.5" stopColor="#ff9a2a" stopOpacity="0.14" />
               <stop offset="1" stopColor="#ff9a2a" stopOpacity="0" />
@@ -90,8 +88,8 @@ export function Evening() {
         </svg>
       }
       poster={{
-        ...still('night'),
-        alt: 'The lodge at night: warm light in the veranda, the amber lamps lit on the gateposts and a deep blue sky.',
+        ...still('sunset'),
+        alt: 'The lodge at sunset: a rose sky, and the amber lamps lit on the gateposts.',
       }}
     >
       <div className="evening__gate" aria-hidden="true">

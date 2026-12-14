@@ -138,7 +138,7 @@ function markStop(q: BuildContext['q']) {
 }
 
 /**
- * Desktop. The chapter arrives on deep wine with the picture held inside the lobby's arch;
+ * Desktop. The chapter arrives on ivory with the picture held inside the lobby's arch;
  * once pinned the arch opens to the full screen and the walk begins. The film hurries along
  * the corridor and rests in each room, where that room's card rises in. After the last room
  * the picture stays where it is and the price list slides up over it.
@@ -154,7 +154,7 @@ function build(tl: Timeline, ctx: BuildContext) {
   fromTo(media, { clipPath: archClip(ARCH.side, ARCH.radius) }, { clipPath: OPEN, duration: opening.length, ease: EASE.mask }, opening.at);
   const arch = { k: 1 };
   tl.to(arch, { k: 0, duration: opening.length, ease: EASE.mask }, opening.at);
-  // "03 · Rooms / Step inside." stays through the lobby and the corridor, on a wash of wine once
+  // "03 · Rooms / Step inside." stays through the lobby and the corridor, on a wash of light once
   // the arch has opened, and makes way for the first room's card.
   // It goes before the camera crosses the first doorway, so it never sits over a room.
   const firstDoor = Math.min(...interior.blooms);

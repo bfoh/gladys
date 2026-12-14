@@ -4,10 +4,10 @@ import { EnquiryForm } from './EnquiryForm';
 export function PlanYourStay() {
   return (
     <section id="plan" className="plan" aria-labelledby="plan-title">
-      <div className="plan__night" aria-hidden="true">
+      <div className="plan__view" aria-hidden="true">
         <img
-          src="/media/stills/night-plan-1280.webp"
-          srcSet="/media/stills/night-plan-640.webp 640w, /media/stills/night-plan-1280.webp 1280w, /media/stills/night-plan-1920.webp 1920w"
+          src="/media/stills/sunny-1280.webp"
+          srcSet="/media/stills/sunny-640.webp 640w, /media/stills/sunny-1280.webp 1280w, /media/stills/sunny-1920.webp 1920w"
           sizes="100vw"
           width={1920}
           height={1080}

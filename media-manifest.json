@@ -157,20 +157,20 @@
     {
       "id": "day-to-night",
       "set": "d",
-      "path": "/media/seq/day-to-night/d/{0001..0120}.webp",
-      "count": 120,
+      "path": "/media/seq/day-to-night/d/{0001..0078}.webp",
+      "count": 78,
       "width": 1280,
-      "fps": 12,
-      "bytes": 4836318
+      "fps": 12.5,
+      "bytes": 3182442
     },
     {
       "id": "day-to-night",
       "set": "m",
-      "path": "/media/seq/day-to-night/m/{0001..0150}.webp",
-      "count": 150,
+      "path": "/media/seq/day-to-night/m/{0001..0155}.webp",
+      "count": 155,
       "width": 608,
-      "fps": 15,
-      "bytes": 2056548,
+      "fps": 25,
+      "bytes": 2317348,
       "note": "4:3 crop for the phone window"
     },
     {
@@ -180,14 +180,14 @@
       "count": 62,
       "width": 1280,
       "fps": 12,
-      "bytes": 2661332
+      "bytes": 2696446
     },
     {
       "id": "hero-descent",
       "set": "d",
-      "path": "/media/seq/hero-descent/d/{0001..0121}.webp",
-      "count": 121,
-      "bytes": 8022844,
+      "path": "/media/seq/hero-descent/d/{0001..0120}.webp",
+      "count": 120,
+      "bytes": 7992260,
       "width": 1280,
       "fps": 12,
       "note": ""
@@ -195,9 +195,9 @@
     {
       "id": "hero-descent",
       "set": "m",
-      "path": "/media/seq/hero-descent/m/{0001..0121}.webp",
-      "count": 121,
-      "bytes": 2940656,
+      "path": "/media/seq/hero-descent/m/{0001..0120}.webp",
+      "count": 120,
+      "bytes": 3044112,
       "width": 540,
       "fps": 12,
       "note": "3:4 crop for upright phones"
@@ -209,7 +209,7 @@
       "count": 469,
       "width": 1280,
       "fps": null,
-      "bytes": 19452292,
+      "bytes": 19503580,
       "note": "every 2nd rendered frame; holds rest on one frame"
     },
     {
@@ -219,69 +219,66 @@
       "count": 315,
       "width": 560,
       "fps": null,
-      "bytes": 4317470,
+      "bytes": 4282214,
       "note": "4:3 crop that pans per beat; every 3rd rendered frame"
     }
   ],
   "stills": [
     {
       "src": "/media/stills/interior-executive-1280.webp",
-      "bytes": 76186
+      "bytes": 75686
     },
     {
       "src": "/media/stills/interior-executive-640.webp",
-      "bytes": 26088
+      "bytes": 25652
     },
     {
       "src": "/media/stills/interior-family-twin-1280.webp",
-      "bytes": 80286
+      "bytes": 84424
     },
     {
       "src": "/media/stills/interior-family-twin-640.webp",
-      "bytes": 30150
+      "bytes": 31588
     },
     {
       "src": "/media/stills/interior-lobby-1280.webp",
-      "bytes": 16524
+      "bytes": 16378
     },
     {
       "src": "/media/stills/interior-lobby-640.webp",
-      "bytes": 6498
+      "bytes": 6446
     },
     {
       "src": "/media/stills/interior-standard-1280.webp",
-      "bytes": 33628
+      "bytes": 33272
     },
     {
       "src": "/media/stills/interior-standard-640.webp",
-      "bytes": 11798
+      "bytes": 11456
     },
     {
-      "src": "/media/stills/night-1280.webp",
-      "bytes": 28094
+      "src": "/media/stills/sunny-1280.webp",
+      "bytes": 46638
     },
     {
-      "src": "/media/stills/night-1920.webp",
-      "bytes": 46908
+      "src": "/media/stills/sunny-1920.webp",
+      "bytes": 73550
     },
     {
-      "src": "/media/stills/night-640.webp",
-      "bytes": 11182
+      "src": "/media/stills/sunny-640.webp",
+      "bytes": 19222
     },
     {
-      "src": "/media/stills/night-plan-1280.webp",
-      "bytes": 38970,
-      "note": "client photo relit to blue hour (Gemini 3 Pro image via Kling, 20 credits); enquiry section background"
+      "src": "/media/stills/sunset-1280.webp",
+      "bytes": 38144
     },
     {
-      "src": "/media/stills/night-plan-1920.webp",
-      "bytes": 72950,
-      "note": "client photo relit to blue hour (Gemini 3 Pro image via Kling, 20 credits); enquiry section background"
+      "src": "/media/stills/sunset-1920.webp",
+      "bytes": 61964
     },
     {
-      "src": "/media/stills/night-plan-640.webp",
-      "bytes": 14846,
-      "note": "client photo relit to blue hour (Gemini 3 Pro image via Kling, 20 credits); enquiry section background"
+      "src": "/media/stills/sunset-640.webp",
+      "bytes": 14798
     }
   ],
   "social": {
@@ -311,44 +308,45 @@
     },
     {
       "src": "/media/rooms/executive-288.webp",
-      "bytes": 20052
+      "bytes": 19512
     },
     {
       "src": "/media/rooms/executive-576.webp",
-      "bytes": 59524
+      "bytes": 58344
     },
     {
       "src": "/media/rooms/executive-detail.webp",
-      "bytes": 8328
+      "bytes": 8732
     },
     {
       "src": "/media/rooms/family-twin-288.webp",
-      "bytes": 17256
+      "bytes": 17630
     },
     {
       "src": "/media/rooms/family-twin-576.webp",
-      "bytes": 47302
+      "bytes": 48126
     },
     {
       "src": "/media/rooms/family-twin-detail.webp",
-      "bytes": 14144
+      "bytes": 14562
     },
     {
       "src": "/media/rooms/standard-288.webp",
-      "bytes": 11142
+      "bytes": 10866
     },
     {
       "src": "/media/rooms/standard-576.webp",
-      "bytes": 32882
+      "bytes": 32640
     },
     {
       "src": "/media/rooms/standard-detail.webp",
-      "bytes": 8936
+      "bytes": 9728
     }
   ],
   "ornament": {
     "files": [
       "/media/ornament/crest.svg",
+      "/media/ornament/paper-light.svg",
       "/media/ornament/paper.svg",
       "/media/ornament/scroll.svg"
     ],
@@ -364,10 +362,11 @@
   },
   "drive": {
     "files": [
-      "/media/seq/drive/d/{0001..0520}.webp",
+      "/media/seq/drive/d/{0001..0630}.webp",
       "/media/seq/drive/m/{0001..0340}.webp",
       "/media/map.svg"
     ],
     "from": "OpenStreetMap contributors (ODbL), via scripts/drive/town.mjs; rendered in Blender by scripts/drive/world.py with CC0 textures and plants from Poly Haven. Streets, route and mapped buildings are real; other houses, trees, stalls and fences are illustrative; the front of the house and its wall are modelled by eye from reference/property-original.jpeg, the sides and back are guessed"
-  }
+  },
+  "grade": "2026-12-14: every film and still is graded to sunshine from the same sources (scripts/prepare-web-media.sh, scripts/prepare-interior.mjs, scripts/drive/grade.mjs). The evening clip stops at its rose sky."
 }

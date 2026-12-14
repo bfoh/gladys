@@ -19,7 +19,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const masters = process.argv[2] ?? join(here, '../../media-src/gate');
 const out = join(here, '../../public/media/gate');
 const sharp = createRequire(import.meta.url)('sharp');
-const GROUND = { day: [245, 239, 230], night: [50, 19, 28] };
+const GROUND = { day: [251, 246, 236], night: [50, 19, 28] };
 
 const read = async (name) => {
   const { data, info } = await sharp(join(masters, `${name}.png`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

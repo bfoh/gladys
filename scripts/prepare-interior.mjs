@@ -40,11 +40,12 @@ if (!timingOnly) {
   for (const f of [0, plan.frames - 1]) if (!existsSync(join(src, name(f)))) throw new Error(`Missing ${name(f)} in ${src}`);
 }
 
-// The camera finish that survives compression: a soft highlight glow, a touch more contrast and
-// colour. Grain and vignette are left to the page (grain alone doubles the file size).
+// The camera finish that survives compression: a soft highlight glow, the rooms opened up to daylight (the client
+// asked for a brighter site, 2026-12-14) and a touch more colour. Grain is left to the page (it doubles the file size).
 const GRADE =
   "format=gbrp,split[a][b];[b]gblur=sigma=9,curves=all='0/0 0.7/0 1/1'[g];" +
-  '[a][g]blend=all_mode=screen:all_opacity=0.22,eq=contrast=1.07:saturation=1.08:brightness=-0.02';
+  '[a][g]blend=all_mode=screen:all_opacity=0.2,' +
+  "curves=all='0/0 0.12/0.17 0.35/0.5 0.6/0.755 0.85/0.94 1/1',eq=saturation=0.94,colorbalance=rm=-0.02:bm=0.03:rh=-0.01:bh=0.03";
 
 /** Which source frames a set keeps, where each beat starts and ends in that list, and the phone pan. */
 function layout(step) {

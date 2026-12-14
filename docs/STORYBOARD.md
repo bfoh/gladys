@@ -5,7 +5,7 @@ Visual version with real frames: [storyboard/index.html](storyboard/index.html).
 **Concept: "The Art of Arrival", told as one continuous flight.**
 The visitor arrives from the sky, crosses the wall, circles the house, rises above it, studies the gold details, chooses a room, and stays until the lamps are lit. Scroll is the camera: every chapter is one camera move, scrubbed frame by frame.
 
-Brand rules carried over: wine `#5A2030`, deep wine `#32131C`, warm gold `#B99A66`, ivory `#F5EFE6`, charcoal `#262322`. Bodoni Moda for display, Manrope for text. The logo PNGs are used as supplied. GLADYS stays the loudest word on the page.
+Brand rules carried over: wine `#5A2030`, deep wine `#32131C`, warm gold `#B99A66`, ivory `#FBF6EC`, charcoal `#262322`. Bodoni Moda for display, Manrope for text. The logo PNGs are used as supplied. GLADYS stays the loudest word on the page.
 
 All footage was generated with **MAGI-2 (Sand AI) on Higgsfield**, 1080p, silent. Exterior clips start from the client's one photograph (`reference/property-original.jpeg`) or from a frame of an earlier clip. Room clips are text-only concepts.
 
@@ -27,10 +27,10 @@ Scroll lengths are the extra scroll while a chapter is pinned on desktop. Total 
 | 03 | **Every Angle** | 300vh | `drone-orbit` | Rises to roof height and arcs from the gate view round to the full front elevation. | A thin gold ring in Three.js turns with the orbit; degree ticker 000°→090°; "Seen from every side." At 30 / 60 / 90% a still slides out. |
 | 04 | **Above It All** | 250vh | `aerial-orbit` then `top-down` | High orbit over the compound, then tilts to look straight down on the roof. | A gold line traces the compound wall like an architect's plan. The stills from 03–04 sit on a curved 3D strip that drifts with scroll and can be dragged. |
 | 05 | **Crafted in Gold** | 120vh (gate pinned) | `lamp-macro` (loop), `gate-opens` (scrub) | Macro on the amber egg lamp; then the narrow gate swings open onto the forecourt. | "Crafted in gold." beside the lamp loop. The gap in the opening gate is the mask that reveals 06. |
-| 06 | **First Light to Last Lamp** | 250vh | `day-to-night` | Locked off: day → golden hour → pink dusk → blue hour; the lamps come on. | Background moves ivory → wine → deep wine with the light; type flips to ivory. "From first light" / "to the last lamp." |
-| 07 | **Step Inside** | 800vh, one film | `interior` (3D rendering, 1,101 frames) | One continuous walk: through the lobby's white arch, along the corridor, into the Standard, the Executive and the Family Twin, resting in each. | The picture arrives inside an arch on deep wine and opens to full screen. Each room's card (name in Bodoni, nightly rate on a gold rule, 01 / 03, "Enquire about this room") rises as the film rests there. An index on the right jumps between stops; "3D rendering" stays on the picture. Rates come from `rooms` in `property-config.json`. |
-| 08 | **Your Stay Begins Here** | free | night still from `day-to-night` | — | Darkened night frame. Ivory enquiry panel with the gold 3D ribbon. |
-| 09 | **Closing** | free | — | — | Deep wine. "We look forward to welcoming you." Standalone gold G. |
+| 06 | **First Light to Last Lamp** | 250vh | `day-to-night` | Locked off: day → golden hour → pink dusk → blue hour; the lamps come on. | Background moves ivory → sun → blush with the light; type stays wine. (Until 2026-12-14 it went to wine and night; the client asked for brightness, so the film stops at the rose sky.) "From first light" / "to the last lamp." |
+| 07 | **Step Inside** | 800vh, one film | `interior` (3D rendering, 1,101 frames) | One continuous walk: through the lobby's white arch, along the corridor, into the Standard, the Executive and the Family Twin, resting in each. | The picture arrives inside an arch on ivory and opens to full screen. Each room's card (name in Bodoni, nightly rate on a gold rule, 01 / 03, "Enquire about this room") rises as the film rests there. An index on the right jumps between stops; "3D rendering" stays on the picture. Rates come from `rooms` in `property-config.json`. |
+| 08 | **Your Stay Begins Here** | free | `sunny`, from `hero-descent` | — | The lodge in the sun. Ivory enquiry panel with the gold 3D ribbon. |
+| 09 | **Closing** | free | — | — | Ivory to sun. "We look forward to welcoming you." Standalone gold G. |
 
 ### Room categories
 
@@ -118,11 +118,11 @@ Made by `scripts/prepare-web-media.sh`, which supersedes `scripts/process-footag
 - `m`: phones, 960 wide, 6fps. `hero-vertical` exists only as `m`, at 720 wide and 12fps.
 - `drone-ascent` is stored reversed, so frame 0001 is the high aerial.
 
-All sets together are about 35 MB for desktop and 10 MB for phones. The site loads frames only near the scroll position and keeps a bounded cache. `media-manifest.json` lists the size of every set.
+All sets together are about 88 MB for desktop and 21 MB for phones. The site loads frames only near the scroll position and keeps a bounded cache. `media-manifest.json` lists the size of every set.
 
 ### Stills — `public/media/stills/`
 
-`night`, `night-plan`, the lobby and one per room. The stills of the removed sections are only in `media-src/stills/`. They are served as WebP at 640 and 1280 wide (the night still also at 1920). Full-size JPEG frames pulled from the clips are in `media-src/stills/`.
+`sunny`, `sunset`, the lobby and one per room. The stills of the removed sections are only in `media-src/stills/`. They are served as WebP at 640 and 1280 wide (`sunny` and `sunset` also at 1920). Full-size JPEG frames pulled from the clips are in `media-src/stills/`.
 
 ---
 

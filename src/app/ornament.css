@@ -12,7 +12,7 @@
   position: relative;
   z-index: 1;
   height: 46px;
-  background: var(--wine-deep);
+  background: var(--wine);
   pointer-events: none;
 }
 
@@ -169,8 +169,8 @@
 
 .rates {
   position: relative;
-  background: var(--wine-deep);
-  color: var(--ivory);
+  background: var(--ivory);
+  color: var(--ink);
 }
 
 .rates__inner {
@@ -187,11 +187,12 @@
   font-size: clamp(2.5rem, 4.6vw, 5.25rem);
   line-height: 1;
   letter-spacing: -0.02em;
+  color: var(--wine);
 }
 
 .rates__note {
   margin-top: 18px;
-  color: rgba(245, 239, 230, 0.84);
+  color: rgba(38, 35, 34, 0.84);
   text-wrap: pretty;
 }
 
@@ -218,6 +219,7 @@
   font-size: clamp(1.75rem, 2.2vw, 2rem);
   line-height: 1.1;
   letter-spacing: -0.01em;
+  color: var(--wine);
 }
 
 .rates__options {
@@ -235,7 +237,7 @@
 
 .rates__label {
   line-height: 1.35;
-  color: rgba(245, 239, 230, 0.84);
+  color: rgba(38, 35, 34, 0.84);
 }
 
 .rates__price {
@@ -251,7 +253,7 @@
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  color: var(--ivory);
+  color: var(--wine);
   font-size: 0.9375rem;
   font-weight: 650;
   text-decoration: none;
@@ -270,7 +272,7 @@
   font-family: var(--font-body);
   font-size: 0.8125rem;
   letter-spacing: 0;
-  color: rgba(245, 239, 230, 0.72);
+  color: rgba(38, 35, 34, 0.72);
 }
 
 .rates__link:focus-visible {
@@ -283,7 +285,7 @@
     background-size: 100% 2px, 100% 1px;
   }
   .rates__option:hover .rates__label {
-    color: var(--ivory);
+    color: var(--wine);
   }
 }
 
@@ -365,8 +367,8 @@
     width: 37%;
     aspect-ratio: 4 / 5;
     overflow: hidden;
-    background: var(--wine-deep);
-    box-shadow: 0 0 0 10px var(--wine-deep);
+    background: var(--sun);
+    box-shadow: 0 0 0 10px var(--ivory);
     transition: clip-path 420ms var(--ease-open);
     clip-path: inset(-10px);
   }
@@ -387,14 +389,14 @@
     gap: 14px;
     margin-top: 18px;
     font-size: 0.875rem;
-    color: rgba(245, 239, 230, 0.78);
+    color: rgba(38, 35, 34, 0.78);
   }
 
   .rates__caption-name {
     font-family: var(--font-display);
     font-size: 1.375rem;
     font-variation-settings: 'opsz' 28;
-    color: var(--ivory);
+    color: var(--wine);
   }
 
   .rates__room {
@@ -515,9 +517,8 @@
 .closing {
   position: relative;
   z-index: 1;
-  background: url('/media/ornament/paper.svg') 50% 0, var(--wine-deep);
-  color: var(--ivory);
-  --focus: var(--ivory);
+  background: url('/media/ornament/paper-light.svg') 50% 0, linear-gradient(var(--ivory), var(--sun) 46%);
+  color: var(--ink);
 }
 
 .closing__inner {
@@ -533,7 +534,7 @@
 .closing__title {
   max-width: 12ch;
   margin-top: 28px;
-  color: var(--ivory);
+  color: var(--wine);
   font-size: clamp(2.75rem, 5.6vw, 6rem);
   font-kerning: normal;
 }
@@ -567,6 +568,7 @@
   font-size: 1.625rem;
   line-height: 1.15;
   font-variation-settings: 'opsz' 28;
+  color: var(--wine);
 }
 
 .closing__row {
@@ -611,6 +613,7 @@
   font-family: var(--font-display);
   font-weight: 500;
   font-variation-settings: 'opsz' 34;
+  color: var(--wine);
   user-select: none;
 }
 
@@ -645,7 +648,7 @@
 
 .closing__legal {
   max-width: 78ch;
-  color: rgba(245, 239, 230, 0.78);
+  color: rgba(38, 35, 34, 0.78);
 }
 
 .closing__legal + .closing__legal {

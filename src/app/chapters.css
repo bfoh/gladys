@@ -8,7 +8,7 @@
 :root {
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-mask: cubic-bezier(0.76, 0, 0.24, 1);
-  --scrim: 50, 19, 28;
+  --scrim: 255, 246, 226; /* sunlight, not shade: wine words stand on it over a picture */
 }
 
 @keyframes fade-in {
@@ -38,7 +38,7 @@
   line-height: 1.4;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--honey);
 }
 
 /* A line of display type behind a mask, deep enough for the tails of p, g and y. Lines wait 140% down, clear of it. */
@@ -320,9 +320,8 @@ html[data-seal='on'] .seal:not([data-js]) {
 
 .chapter {
   position: relative;
-  background: var(--wine-deep);
-  color: var(--ivory);
-  --focus: var(--ivory);
+  background: var(--ivory);
+  color: var(--ink);
 }
 
 .chapter__stage {
@@ -338,7 +337,7 @@ html[data-seal='on'] .seal:not([data-js]) {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--wine-deep);
+  background: var(--ivory);
 }
 
 .chapter__poster,
@@ -444,7 +443,7 @@ html[data-seal='on'] .seal:not([data-js]) {
   font-size: clamp(2.5rem, 5.6vw, 6.25rem);
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--ivory);
+  color: var(--wine);
 }
 
 .chapter__text {
@@ -452,7 +451,7 @@ html[data-seal='on'] .seal:not([data-js]) {
   max-width: 36ch;
   font-size: clamp(1rem, 1.2vw, 1.1875rem);
   line-height: 1.55;
-  color: rgba(245, 239, 230, 0.88);
+  color: rgba(38, 35, 34, 0.88);
 }
 
 /* ---------- 01 · Descent ---------- */
@@ -493,7 +492,7 @@ html[data-seal='on'] .seal:not([data-js]) {
 .descent__lockup {
   display: grid;
   justify-items: center;
-  color: var(--ivory);
+  color: var(--wine);
   text-shadow: 0 2px 30px rgba(var(--scrim), 0.35);
 }
 
@@ -570,7 +569,7 @@ html[data-arrival] .descent__post > span {
   right: var(--page-gutter);
   bottom: clamp(28px, 7vh, 80px);
   max-width: 660px;
-  color: var(--ivory);
+  color: var(--wine);
 }
 
 .descent__tagline {
@@ -583,7 +582,7 @@ html[data-arrival] .descent__post > span {
 .descent__intro {
   margin-top: 14px;
   max-width: 36ch;
-  color: rgba(245, 239, 230, 0.9);
+  color: rgba(38, 35, 34, 0.9);
 }
 
 .descent__actions {
@@ -595,7 +594,7 @@ html[data-arrival] .descent__post > span {
 }
 
 .descent .text-link {
-  color: var(--ivory);
+  color: var(--wine);
 }
 
 .descent__rule {
@@ -632,7 +631,7 @@ html[data-arrival] .descent__post > span {
   right: 3px;
   bottom: 0;
   width: 1px;
-  background: rgba(245, 239, 230, 0.35);
+  background: rgba(90, 32, 48, 0.35);
 }
 
 .descent__rail-fill {
@@ -662,7 +661,7 @@ html[data-arrival] .descent__post > span {
   letter-spacing: 0.22em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--ivory);
+  color: var(--wine);
   text-shadow: 0 1px 12px rgba(var(--scrim), 0.75);
   opacity: 0.4;
 }
@@ -674,7 +673,7 @@ html[data-arrival] .descent__post > span {
   flex: none;
   border: 1px solid var(--gold);
   border-radius: 50%;
-  background: var(--wine-deep);
+  background: var(--ivory);
 }
 
 @media (max-width: 767px) {
@@ -702,7 +701,7 @@ html[data-arrival] .descent__post > span {
   top: calc(var(--header-h-compact) + 7vh);
   bottom: auto;
   color: var(--wine-deep);
-  text-shadow: 0 0 28px rgba(245, 239, 230, 0.55);
+  text-shadow: none;
 }
 
 .descent[data-mode='cinema'] .descent__intro {
@@ -728,7 +727,7 @@ html[data-arrival] .descent__post > span {
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--ivory);
+  color: var(--wine);
 }
 
 .descent__cue-line {
@@ -736,7 +735,7 @@ html[data-arrival] .descent__post > span {
   width: 1px;
   height: 44px;
   overflow: hidden;
-  background: rgba(245, 239, 230, 0.3);
+  background: rgba(90, 32, 48, 0.3);
 }
 
 .descent__cue-line::after {
@@ -783,12 +782,12 @@ html[data-arrival] .descent__post > span {
   z-index: -1;
 }
 
-.evening__bg--wine {
-  background: var(--wine);
+.evening__bg--gold {
+  background: var(--sun);
 }
 
-.evening__bg--deep {
-  background: var(--wine-deep);
+.evening__bg--rose {
+  background: var(--blush);
 }
 
 .evening__line {
@@ -797,7 +796,7 @@ html[data-arrival] .descent__post > span {
   font-size: clamp(2.75rem, 5.2vw, 6rem);
   line-height: 1;
   letter-spacing: -0.02em;
-  color: var(--ivory);
+  color: var(--wine);
 }
 
 .evening__a .eyebrow {
@@ -930,7 +929,7 @@ html[data-arrival] .descent__post > span {
 /* ---------- 03 · Rooms: the walk inside ---------- */
 
 .interior .chapter__stage {
-  background: var(--wine-deep);
+  background: var(--ivory);
 }
 
 .interior__title {
@@ -939,6 +938,10 @@ html[data-arrival] .descent__post > span {
   font-size: clamp(2.5rem, 4.6vw, 5.25rem);
   line-height: 1;
   letter-spacing: -0.02em;
+}
+
+.interior :is(.interior__title, .interior__way-to, .room__name) {
+  color: var(--wine);
 }
 
 .interior__intro .eyebrow {
@@ -984,7 +987,7 @@ html[data-arrival] .descent__post > span {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  background: #1f0b11;
+  background: var(--sun);
 }
 
 .stay__media img {
@@ -1010,7 +1013,7 @@ html[data-arrival] .descent__post > span {
   padding: 0 12px;
   border: 0;
   background: rgba(var(--scrim), 0.82);
-  color: rgba(245, 239, 230, 0.92);
+  color: rgba(38, 35, 34, 0.92);
   font-family: var(--font-body);
   font-size: 0.6875rem;
   font-weight: 700;
@@ -1027,7 +1030,7 @@ html[data-arrival] .descent__post > span {
 }
 
 .interior__stop[aria-current] {
-  color: var(--ivory);
+  color: var(--wine);
 }
 
 .interior__skip {
@@ -1048,7 +1051,7 @@ html[data-arrival] .descent__post > span {
   left: 14px;
   padding: 6px 10px;
   background: rgba(var(--scrim), 0.8);
-  color: var(--ivory);
+  color: var(--wine);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -1058,7 +1061,7 @@ html[data-arrival] .descent__post > span {
 .room__num {
   font-family: var(--font-display);
   font-size: 1.125rem;
-  color: var(--gold);
+  color: var(--honey);
 }
 
 .room__name {
@@ -1073,13 +1076,13 @@ html[data-arrival] .descent__post > span {
 .room__bed {
   margin-top: 10px;
   font-weight: 650;
-  color: var(--gold);
+  color: var(--honey);
 }
 
 .room__summary {
   margin-top: 10px;
   max-width: 36ch;
-  color: rgba(245, 239, 230, 0.84);
+  color: rgba(38, 35, 34, 0.84);
 }
 
 .room__facts {
@@ -1101,7 +1104,7 @@ html[data-arrival] .descent__post > span {
 
 .room__facts dt {
   font-size: 0.9375rem;
-  color: rgba(245, 239, 230, 0.84);
+  color: rgba(38, 35, 34, 0.84);
 }
 
 .room__facts dd {
@@ -1117,7 +1120,7 @@ html[data-arrival] .descent__post > span {
 .room__per {
   font-size: 0.8125rem;
   font-weight: 400;
-  color: rgba(245, 239, 230, 0.7);
+  color: rgba(38, 35, 34, 0.7);
 }
 
 .room__cta {
@@ -1127,7 +1130,7 @@ html[data-arrival] .descent__post > span {
 .btn--gold {
   background-color: transparent;
   border-color: var(--gold);
-  color: var(--ivory);
+  color: var(--wine);
 }
 
 /*
@@ -1216,7 +1219,7 @@ html[data-arrival] .descent__post > span {
   width: min(380px, 36vw);
   padding: clamp(20px, 2.2vw, 30px);
   border-top: 1px solid var(--gold);
-  background: rgba(var(--scrim), 0.9);
+  background: color-mix(in srgb, var(--ivory) 96%, transparent);
 }
 
 .interior:is([data-mode='cinema'], [data-mode='pass']) .room__name {
@@ -1401,27 +1404,27 @@ html[data-arrival] .descent__post > span {
 
 /* ---------- Polish pass, 2026-12-06 (from the design review) ---------- */
 
-/* 01 · The top wash is neutral, so the sky keeps its colour behind the name. */
+/* 01 · Morning light lies over the top of the picture, and the name stands in it, in wine. */
 .descent__scrim--top {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.46) 0%, rgba(0, 0, 0, 0.2) 38%, rgba(0, 0, 0, 0) 66%);
+  background: linear-gradient(180deg, rgba(var(--scrim), 0.84) 0%, rgba(var(--scrim), 0.6) 36%, rgba(var(--scrim), 0) 62%);
 }
 
 /* 01 · Rail: the stops still to come stay readable against cloud. */
 .descent__stop {
   opacity: 0.82;
   text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.55),
-    0 1px 14px rgba(var(--scrim), 0.8);
+    0 0 2px rgba(var(--scrim), 0.9),
+    0 0 14px rgba(var(--scrim), 0.9);
 }
 
-/* 01 · Desktop: the invitation lands in ivory on a wine wash down the left, not in wine on bright cloud. */
+/* 01 · Desktop: the invitation lands in wine on a wash of light down the left. */
 .descent[data-mode='cinema'] .descent__scrim--bottom {
   display: block;
   background: linear-gradient(98deg, rgba(var(--scrim), 0.88) 0%, rgba(var(--scrim), 0.66) 30%, rgba(var(--scrim), 0.18) 52%, rgba(var(--scrim), 0) 64%);
 }
 
 .descent[data-mode='cinema'] .descent__rest {
-  color: var(--ivory);
+  color: var(--wine);
   text-shadow: none;
 }
 
@@ -1429,18 +1432,11 @@ html[data-arrival] .descent__post > span {
   max-width: 520px;
   font-size: 1.125rem;
   line-height: 1.55;
-  color: rgba(245, 239, 230, 0.92);
-}
-
-.descent[data-mode='cinema'] .descent__rest .btn--primary {
-  background-color: var(--ivory);
-  border-color: var(--ivory);
-  color: var(--wine-deep);
+  color: rgba(38, 35, 34, 0.92);
 }
 
 .descent[data-mode='cinema'] .descent__rest .text-link {
-  color: var(--ivory);
-  --focus: var(--ivory);
+  color: var(--wine);
 }
 
 /* 02 · Desktop: the gate line carries the chapter label from the first frame. */
@@ -1450,14 +1446,14 @@ html[data-arrival] .descent__post > span {
 
 /* 03 · Desktop: the invitation stays over the picture on its wash until the first room. */
 .interior[data-mode='cinema'] .interior__scrim {
-  background: linear-gradient(96deg, rgba(var(--scrim), 0.84) 0%, rgba(var(--scrim), 0.5) 26%, rgba(var(--scrim), 0) 46%);
+  background: linear-gradient(96deg, rgba(var(--scrim), 0.95) 0%, rgba(var(--scrim), 0.88) 24%, rgba(var(--scrim), 0.5) 36%, rgba(var(--scrim), 0) 50%);
 }
 
 /* 03 · The tour's stops: one quiet panel, not a stack of boxes. */
 .interior:is([data-mode='cinema'], [data-mode='pass']) .interior__index {
   gap: 0;
   padding: 8px 4px;
-  background: rgba(var(--scrim), 0.62);
+  background: color-mix(in srgb, var(--ivory) 88%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -1475,11 +1471,11 @@ html[data-arrival] .descent__post > span {
 }
 
 .interior__stop[aria-current] {
-  color: var(--ivory);
+  color: var(--wine);
 }
 
 .interior__stop:not([aria-current]) {
-  color: rgba(245, 239, 230, 0.62);
+  color: rgba(38, 35, 34, 0.62);
 }
 
 .interior__index .interior__skip {
@@ -1563,7 +1559,7 @@ html[data-arrival] .descent__post > span {
   gap: 8px;
   padding: 16px 22px;
   border-top: 1px solid var(--gold);
-  background: rgba(var(--scrim), 0.82);
+  background: color-mix(in srgb, var(--ivory) 94%, transparent);
 }
 
 @media (orientation: portrait) {
@@ -1582,16 +1578,9 @@ html[data-arrival] .descent__post > span {
   background: linear-gradient(98deg, rgba(var(--scrim), 0.93) 0%, rgba(var(--scrim), 0.8) 24%, rgba(var(--scrim), 0.42) 40%, rgba(var(--scrim), 0) 54%);
 }
 
-/* 01 · Phones: a neutral shadow over the lower half only, so the gate and lamps stay in the picture. */
+/* 01 · Phones: the light rises over the lower half only, so the gate and lamps stay in the picture. */
 .descent:not([data-mode='cinema']) .descent__scrim--bottom {
-  background: linear-gradient(0deg, rgba(14, 7, 9, 0.9) 0%, rgba(14, 7, 9, 0.72) 26%, rgba(14, 7, 9, 0.28) 42%, rgba(14, 7, 9, 0) 52%);
-}
-
-/* 01 · The enquiry button is cream on every screen: wine on a dark wash disappears. */
-.descent__rest .btn--primary {
-  background-color: var(--ivory);
-  border-color: var(--ivory);
-  color: var(--wine-deep);
+  background: linear-gradient(0deg, rgba(var(--scrim), 0.96) 0%, rgba(var(--scrim), 0.9) 28%, rgba(var(--scrim), 0.5) 44%, rgba(var(--scrim), 0) 56%);
 }
 
 /* 03 · Desktop: the tour's stops keep one width and sit low on the right, level with the room card and off the beds. */
