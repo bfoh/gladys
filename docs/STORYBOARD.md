@@ -38,7 +38,7 @@ Scroll lengths are the extra scroll while a chapter is pinned on desktop. Total 
 |---|---|---|---|---|
 | Standard | to confirm | to confirm | GH₵ 250 with A.C., 200 without | the walk's first stop; still `interior-standard` |
 | Executive | to confirm | to confirm | GH₵ 450 with breakfast | second stop; still `interior-executive` |
-| Twin/Family Room | to confirm | to confirm | GH₵ 400 with A.C. and breakfast | last stop; still `interior-family-twin` |
+| Twin/Family Room | to confirm | to confirm | GH₵ 450 (400 until 2026-12-14) with A.C. and breakfast | last stop; still `interior-family-twin` |
 | Deluxe | to confirm | to confirm | GH₵ 350 with A.C., 300 without, both with breakfast | the owner's photograph (2026-12-14), in the price list only |
 
 The first three come from the lodge's own photos (2026-12-06); Deluxe and all rates came from the owner (2026-12-13; per night, tax included). Bed descriptions and guest numbers are not confirmed, so the site shows neither.
