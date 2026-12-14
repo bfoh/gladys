@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// Makes the model town for the drive to the lodge ("Find us") from OpenStreetMap data.
+// Works out the drive to the lodge ("Find us") and the world it is filmed in, from OpenStreetMap data.
 //   node scripts/drive/town.mjs [saved-overpass.json]
-// Writes public/media/drive/town.json: streets, buildings and the route, in metres from the lodge's pin
-// (x east, z south). The streets, the mapped buildings and the route are real. Where the map has streets but
-// no houses, plain houses are set along them, and trees between: the page's credit says so, keep it there.
+// Writes src/lib/drive/route.json (the way, for the page) and media-src/drive/world.json (streets, buildings,
+// trees, for scripts/drive/world.py). Metres from the lodge's pin, x east, z south, at true scale.
+// The streets, the mapped buildings and the route are real. Where the map has streets but no houses, plain
+// houses are set along them, and trees between: the page's credit says so, keep it there.
 // Map data © OpenStreetMap contributors (ODbL).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -15,14 +16,16 @@ const LAT = 110_574;
 const LON = 111_320 * Math.cos((latitude * Math.PI) / 180);
 
 /** What the model covers, metres from the pin. */
-const AREA = { west: -2300, east: 1400, north: -950, south: 900 };
+const AREA = { west: -3900, east: 2500, north: -3300, south: 2300 };
+/** Where a person would look closely: houses are dense here. */
+const NEAR = 260;
 /** Where the drive begins: this far down the main road before the turning. */
 const RUN_UP = 620;
 
 let data;
 if (process.argv[2]) data = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 else {
-  const box = [latitude - 1200 / LAT, longitude - 2700 / LON, latitude + 1200 / LAT, longitude + 1800 / LON].join(',');
+  const box = [latitude - 3200 / LAT, longitude - 4200 / LON, latitude + 3600 / LAT, longitude + 3600 / LON].join(',');
   const response = await fetch('https://overpass-api.de/api/interpreter', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'static-map-builder/1.0' },
@@ -63,7 +66,7 @@ function simplify(points, tolerance) {
 
 // ---- Streets ----
 const CLASS = { primary: 0, trunk: 0, tertiary: 1, secondary: 1, residential: 2, unclassified: 2, living_street: 2, service: 3, track: 3 };
-const HALF = [12, 9, 5.5, 3.5];
+const HALF = [5.2, 3.9, 2.9, 1.9];
 const SPEED = [60, 40, 22, 12];
 const streets = [];
 const graph = new Map();
@@ -86,7 +89,7 @@ for (const way of data.elements) {
   for (const p of [...points, null]) {
     if (p && inside(p, 260)) run.push(p);
     else {
-      if (run.length > 1) streets.push({ kind, points: simplify(run, 0.7) });
+      if (run.length > 1) streets.push({ kind, points: simplify(run, 0.3) });
       run = [];
     }
   }
@@ -145,7 +148,7 @@ function boxOf(points) {
   for (let i = 1; i < points.length; i += 1) sum += points[i - 1][0] * points[i][1] - points[i][0] * points[i - 1][1];
   return { ...best, fill: Math.abs(sum) / 2 / (best.area || 1) };
 }
-/** Roads are drawn wider than they are: what stands on the way to the lodge steps back to leave it in view. */
+/** Map and footprints disagree by a metre or two in places: nothing may stand on the way to the lodge. */
 function clear([x, z, w, d, angle]) {
   let least = Infinity;
   let away = [0, 0];
@@ -159,8 +162,7 @@ function clear([x, z, w, d, angle]) {
   }
   const [c, s] = [Math.cos(angle), Math.sin(angle)];
   const reach = (Math.abs(away[0] * c + away[1] * s) * w + Math.abs(away[1] * c - away[0] * s) * d) / 2;
-  // More on the near side of the road, where a roof would hide it.
-  const short = Math.max(0, reach + (away[1] > 0 ? 26 : 17) - least);
+  const short = Math.max(0, reach + 7.5 - least);
   return [x + away[0] * short, z + away[1] * short, w, d, angle];
 }
 const houses = [];
@@ -169,12 +171,16 @@ for (const way of data.elements) {
   const points = way.geometry.map(place);
   if (!inside(points[0], -20)) continue;
   const { box, area } = boxOf(points);
-  // The house on the lodge's own ground is modelled from its photograph (src/lib/drive/lodge.ts).
+  // The house on the lodge's own ground is modelled from its photograph (scripts/drive/world.py).
   if (area > 14 && Math.hypot(box[0], box[1]) > 45) houses.push(clear(box));
 }
 const mapped = houses.length;
 
-const toRoute = (x, z) => Math.min(...route.map((p) => Math.hypot(p[0] - x, p[1] - z)));
+const fine = [];
+for (let i = 1; i < route.length; i += 1)
+  for (let k = 0, n = Math.ceil(dist(route[i - 1], route[i]) / 12); k < n; k += 1)
+    fine.push([route[i - 1][0] + ((route[i][0] - route[i - 1][0]) * k) / n, route[i - 1][1] + ((route[i][1] - route[i - 1][1]) * k) / n]);
+const toRoute = (x, z) => Math.min(...fine.map((p) => Math.hypot(p[0] - x, p[1] - z)));
 
 // Nothing may stand on a road, or on another house.
 const CELL = 40;
@@ -210,9 +216,9 @@ const free = (x, z, r) => {
 };
 for (const [x, z, w, d] of houses) take(x, z, Math.hypot(w, d) / 2);
 // The lodge's own ground stays clear: its gate stands there.
-take(0, 0, 34);
-take(8, 22, 26);
-take(5, -27, 24);
+take(2, -8, 25);
+take(4, 34, 17);
+take(14, 48, 18);
 
 for (const { kind, points } of streets) {
   if (kind !== 2) continue;
@@ -223,13 +229,12 @@ for (const { kind, points } of streets) {
     const normal = [-Math.sin(angle), Math.cos(angle)];
     for (let s = between(8, 18); s < long - 6; s += between(21, 30))
       for (const side of [-1, 1]) {
-        if (random() > 0.72) continue;
+        if (random() > (toRoute(...a) < NEAR ? 0.8 : 0.62)) continue;
         const [w, d] = [between(11, 17), between(9, 12.5)];
-        const off = HALF[2] + d / 2 + between(3.5, 8);
+        const off = HALF[2] + d / 2 + between(4, 10);
         const p = [a[0] + ((b[0] - a[0]) * s) / long + normal[0] * side * off, a[1] + ((b[1] - a[1]) * s) / long + normal[1] * side * off];
         const r = Math.hypot(w, d) / 2;
-        // Room for the car, which is drawn larger than life, to pass.
-        const room = r * 0.86 + (toRoute(...p) < 60 ? 5 : 0);
+        const room = r * 0.86;
         if (!inside(p, -10) || roadGap(p) < room || !free(...p, r)) continue;
         take(...p, r);
         houses.push([...p, w, d, angle + between(-0.06, 0.06)]);
@@ -237,40 +242,46 @@ for (const { kind, points } of streets) {
   }
 }
 
-// ---- Trees: beside the roads and in the open ground, in loose groups ----
+// ---- Trees: beside the roads, between the houses and in the open ground, in loose groups ----
 const trees = [];
 const plant = (x, z, size) => {
-  if (!inside([x, z]) || roadGap([x, z]) < size * 0.5 + 1 || !free(x, z, size * 0.45)) return;
-  take(x, z, size * 0.4);
+  if (!inside([x, z]) || roadGap([x, z]) < 1.2 + size * 0.12 || !free(x, z, size * 0.3)) return;
+  take(x, z, size * 0.22);
   trees.push([x, z, size]);
 };
-for (let i = 0; i < 4200 && trees.length < 1800; i += 1) {
+for (let i = 0; i < 42000; i += 1) {
   const [x, z] = [between(AREA.west, AREA.east), between(AREA.north, AREA.south)];
-  if (random() > (toRoute(x, z) < 240 ? 1 : 0.32)) continue;
-  for (let n = Math.floor(between(1, 4)); n > 0; n -= 1) plant(x + between(-16, 16), z + between(-16, 16), between(4.5, 10));
+  if (i % 3 === 0 && Math.hypot(x, z) > 900) continue;
+  for (let n = Math.floor(between(1, 5)); n > 0; n -= 1) plant(x + between(-18, 18), z + between(-18, 18), between(4, 12));
 }
+// Closer together along the way itself, where the camera is low.
+for (const [x, z] of fine)
+  for (let n = 0; n < 7; n += 1) {
+    const [a, r] = [between(0, Math.PI * 2), between(10, 85)];
+    plant(x + Math.cos(a) * r, z + Math.sin(a) * r, between(3.5, 9.5));
+  }
 
-// ---- Out: whole numbers, so the file stays small. Streets in half metres, houses and trees in fifths. ----
-const half = (v) => Math.round(v * 2);
-const fifth = (v) => Math.round(v * 5);
-const town = {
-  credit: 'Map data © OpenStreetMap contributors, ODbL',
-  route: route.flatMap((p) => p.map((v) => Math.round(v * 10))),
+const round = (v, k = 100) => Math.round(v * k) / k;
+const flat = (list) => list.flatMap((p) => p.map((v) => round(v, 10)));
+// The lodge's walls stand along the last street, 6.4 m back from its middle; the walk-in gate is at `at`, and
+// the cars' gate 5.7 m to its left (scripts/drive/lodge.py). The drive leaves the street there and turns in.
+const [p0, p1] = [route.at(-4), route.at(-2)];
+const span = dist(p0, p1);
+const east = [(p0[0] - p1[0]) / span, (p0[1] - p1[1]) / span];
+const north = east[1] > 0 ? [east[1], -east[0]] : [-east[1], east[0]];
+if (north[1] > 0) north.forEach((v, i) => (north[i] = -v));
+const at0 = [p1[0] + (p0[0] - p1[0]) * 0.25 + north[0] * 6.4, p1[1] + (p0[1] - p1[1]) * 0.25 + north[1] * 6.4];
+const spot = (u, v) => [at0[0] + east[0] * u + north[0] * v, at0[1] + east[1] * u + north[1] * v];
+const driven = [...route.slice(0, -3), spot(3, -6.3), spot(-5.7, -6.1), spot(-5.7, 12)];
+writeFileSync(root('src/lib/drive/route.json'), `${JSON.stringify({ route: flat(driven), corners, gate: at0.map((v) => round(v)), east: east.map((v) => round(v, 10000)) })}\n`);
+const world = {
+  route: flat(route),
   corners,
-  streets: streets.map(({ kind, points }) => {
-    const out = [kind];
-    let [x, z] = [0, 0];
-    for (const p of points) {
-      const [nx, nz] = p.map(half);
-      out.push(nx - x, nz - z);
-      [x, z] = [nx, nz];
-    }
-    return out;
-  }),
-  houses: houses.flatMap(([x, z, w, d, a]) => [fifth(x), fifth(z), fifth(w), fifth(d), Math.round((((a % Math.PI) + Math.PI) % Math.PI) * 100)]),
-  trees: trees.flatMap((t) => t.map(fifth)),
+  lodge: { at: at0, east },
+  streets: streets.map(({ kind, points }) => ({ kind, points: points.map((p) => p.map((v) => round(v))) })),
+  houses: houses.map((h, i) => [...h.map((v) => round(v, 1000)), i < mapped ? 1 : 0]),
+  trees: trees.map((t) => t.map((v) => round(v))),
 };
-mkdirSync(root('public/media/drive'), { recursive: true });
-const json = JSON.stringify(town);
-writeFileSync(root('public/media/drive/town.json'), json);
-console.log(`${streets.length} streets, ${mapped} mapped buildings, ${houses.length - mapped} plain houses, ${trees.length} trees · ${(json.length / 1024).toFixed(0)} KB`);
+mkdirSync(root('media-src/drive'), { recursive: true });
+writeFileSync(root('media-src/drive/world.json'), JSON.stringify(world));
+console.log(`${streets.length} streets, ${mapped} mapped buildings, ${houses.length - mapped} plain houses, ${trees.length} trees`);

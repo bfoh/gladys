@@ -349,10 +349,10 @@
   },
   "drive": {
     "files": [
-      "/media/drive/town.json",
-      "/media/seq/drive/d/{0001..0160}.webp",
+      "/media/seq/drive/d/{0001..0250}.webp",
+      "/media/seq/drive/m/{0001..0170}.webp",
       "/media/map.svg"
     ],
-    "from": "OpenStreetMap contributors (ODbL), via scripts/drive/town.mjs; pictures of the three.js scene in src/lib/drive by scripts/drive/render.mjs. Streets, route and mapped buildings are real; other houses and the trees are illustrative; the house and gate are modelled by eye from reference/property-original.jpeg"
+    "from": "OpenStreetMap contributors (ODbL), via scripts/drive/town.mjs; rendered in Blender by scripts/drive/world.py with CC0 textures and plants from Poly Haven. Streets, route and mapped buildings are real; other houses, trees, stalls and fences are illustrative; the front of the house and its wall are modelled by eye from reference/property-original.jpeg, the sides and back are guessed"
   }
 }

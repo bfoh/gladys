@@ -19,7 +19,7 @@ export type SequenceSource = {
 };
 
 export type FramePlayerOptions = {
-  /** Focal point used when cropping, 0–1 on each axis. */
+  /** Focal point used when cropping, 0–1 on each axis. Read at every draw: a caller may move it as the film plays. */
   focus?: { x: number; y: number };
   maxCache?: number;
   ahead?: number;

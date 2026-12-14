@@ -768,6 +768,7 @@
 @media (pointer: coarse) {
   .find__credit a {
     display: inline-block;
+    margin-block: -14px; /* a finger's height, without spreading the lines */
     padding-block: 14px;
   }
 }

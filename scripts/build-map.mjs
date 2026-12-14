@@ -84,9 +84,9 @@ for (const way of data.elements) {
 }
 
 // The way to the lodge, as worked out by scripts/drive/town.mjs (run that first).
-const { route } = JSON.parse(readFileSync(root('public/media/drive/town.json'), 'utf8'));
+const { route } = JSON.parse(readFileSync(root('src/lib/drive/route.json'), 'utf8'));
 const way = [];
-for (let i = 0; i < route.length; i += 2) way.push([W / 2 + route[i] / 10 / UNIT, H / 2 + route[i + 1] / 10 / UNIT]);
+for (let i = 0; i < route.length; i += 2) way.push([W / 2 + route[i] / UNIT, H / 2 + route[i + 1] / UNIT]);
 const line = path(simplify(way, 0.8));
 
 const stroke = (layer, colour, width) => `<path d="${layers[layer].join('')}" stroke="${colour}" stroke-width="${width}"/>`;

@@ -1,15 +1,16 @@
 /*
- * 05 · Find us: the drive to the lodge over a model of the real streets (src/lib/drive). --ground is the
- * paper's colour, which the script turns from ivory to dusk with the scene, and data-lit turns the words.
+ * 05 · Find us: the drive to the lodge, a film over the real streets (src/lib/drive). --ground is the
+ * paper's colour, which the script turns from ivory to dusk with the film, and data-lit turns the words.
  *
  * Under it, and in its place where motion is off, is the flat map of the same streets (scripts/build-map.mjs).
  * The pin is the exact centre of the drawing, so the sheet, its names and the lamp all hang from one
  * point: --pin-x / --pin-y, with --sheet the drawing's width (it is twice as wide as it is high).
  */
 .find {
-  --pin-x: 74%;
-  --pin-y: 52%;
-  --sheet: 240vw;
+  /* Set so that all three turnings show, the first one far to the left of the lamp. */
+  --pin-x: 79%;
+  --pin-y: 50%;
+  --sheet: 206vw;
   --ground: var(--ivory);
   --text: var(--wine);
   --body: var(--ink);
@@ -250,6 +251,18 @@
   text-align: left;
   text-wrap: balance;
   color: var(--text);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.find__step .find__badge {
+  margin-top: -2px;
+}
+
+.find[data-lit] .find__step .find__badge {
+  background: var(--ivory);
+  color: var(--wine-deep);
 }
 
 .find__bar {
@@ -290,7 +303,7 @@
   display: none;
 }
 
-/* Once the model is up the flat map goes; its lamp stands above the sheet, so it would show through. */
+/* Once the film is up the flat map goes; its lamp stands above the sheet, so it would show through. */
 .find[data-drive] .find__map {
   visibility: hidden;
   transition: visibility 0s 600ms;
@@ -303,24 +316,27 @@
   transition: opacity 200ms ease;
 }
 
-.find__scene,
-.find__scene canvas {
+/* The film stops where the paper under the directions is solid, so the car never drives beneath the words. */
+.find__scene {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--under, 150px);
+}
+
+.find__scene canvas {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-/* Paper under the words and the directions; the model fades in beside them. */
+/* Paper under the words and the directions; the film fades in beside them. */
 .find__drive::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, var(--ground) 120px, color-mix(in srgb, var(--ground) 0%, transparent) 250px);
+  background: linear-gradient(to top, var(--ground) 196px, color-mix(in srgb, var(--ground) 0%, transparent) 280px);
 }
 
-/* A name hangs from a point of the model: the script moves the point. */
+/* A name or a turning hangs from a point of the film: the script moves the point. */
 .find__sign {
   position: absolute;
   z-index: 1;
@@ -334,53 +350,244 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  translate: -50% 0;
+  translate: 14px 50%;
+  padding: 3px 9px;
   white-space: nowrap;
+  background: var(--ivory);
+  color: var(--wine);
   font-size: 0.8125rem;
   font-weight: 650;
-  color: var(--wine);
-  paint-order: stroke fill;
-  -webkit-text-stroke: 5px var(--ivory);
-}
-
-.find__sign-text--road {
-  bottom: auto;
-  left: 12px;
-  translate: 0 -50%;
 }
 
 .find__sign-text--town {
-  left: auto;
-  right: 12px;
-  bottom: auto;
-  translate: 0 -50%;
   font-family: var(--font-display);
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   font-weight: 500;
 }
 
+/* From the air it stands clear of the last two turnings; at the end, over the roof. */
 .find__sign-text--here {
-  bottom: 12px;
-  padding: 3px 9px;
+  translate: calc(-100% - 26px) 50%;
   background: var(--wine);
   color: var(--ivory);
-  -webkit-text-stroke: 0;
 }
 
 .find[data-lit] .find__sign-text--here {
+  bottom: 12px;
+  translate: -50% 0;
   background: var(--ivory);
   color: var(--wine-deep);
+}
+
+/*
+ * The turnings. The same numbered badge stands on the flat map, over the film and in the directions, so
+ * a guest can match one to the other. Plainly a drawing, never a road sign.
+ */
+.find__badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 6px 0 8px;
+  background: var(--wine);
+  color: var(--ivory);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.find__badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+.find__badge svg:only-child {
+  margin: 0 2px 0 0;
+}
+
+.find__spot {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+}
+
+/* The last two are a short street apart, beside the lamp: their badges step clear of it and of each other. */
+.find__spot:nth-of-type(2) {
+  translate: -50% -4px;
+}
+
+.find__spot:nth-of-type(3) {
+  translate: 12px -60%;
+}
+
+.find__mark {
+  z-index: 2;
+}
+
+.find__mark > * {
+  position: absolute;
+}
+
+.find__ring {
+  top: -9px;
+  left: -20px;
+  width: 40px;
+  height: 18px;
+  border: 2px solid var(--ivory);
+  border-radius: 50%;
+  scale: 0.4;
+}
+
+.find__stem {
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  height: var(--stem, 92px);
+  background: var(--ivory);
+  transform: scaleY(0.2);
+  transform-origin: bottom;
+}
+
+.find__mark .find__badge {
+  bottom: var(--stem, 92px);
+  left: 0;
+  height: 48px;
+  padding: 0 10px 0 14px;
+  gap: 4px;
+  border: 2px solid var(--ivory);
+  font-size: 1.5rem;
+  transform: translate(-50%, calc(var(--stem, 92px) * 0.8)) scale(0.6);
+  transform-origin: bottom;
+}
+
+.find__mark .find__badge svg {
+  width: 28px;
+  height: 28px;
+}
+
+.find__ring,
+.find__stem,
+.find__mark .find__badge {
+  transition:
+    transform 320ms var(--ease-out),
+    scale 320ms var(--ease-out);
+}
+
+.find__mark[data-near] :is(.find__ring, .find__stem, .find__badge) {
+  scale: 1;
+  transform: none;
+}
+
+.find__mark[data-near] .find__badge {
+  transform: translate(-50%, 0);
+}
+
+/* What comes next, and how far off it is. */
+.find__card {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--header-h-compact) + 24px);
+  right: var(--page-gutter);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 290px;
+  padding: 14px 18px 14px 14px;
+  background: var(--ivory);
+  color: var(--wine);
+  opacity: 0;
+}
+
+.find__card-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  background: var(--wine);
+  color: var(--ivory);
+}
+
+.find__card-arrow svg {
+  width: 38px;
+  height: 38px;
+}
+
+.find__card-say {
+  display: grid;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.find__card-say strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--wine);
+}
+
+.find__card-far {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.find__card-no {
+  align-self: start;
+  margin-left: auto;
+  font-size: 0.9375rem;
+  font-weight: 700;
 }
 
 /* ---------- Phones and tablets: the words, then the drive, one direction at a time ---------- */
 
 @media (max-width: 1023px) {
+  /* From the air the tall film is narrow: the town's name clears the first badge, and the second hangs below its road. */
   .find__sign-text--town {
-    right: auto;
-    left: 12px;
+    translate: 14px calc(50% - 30px);
   }
-  .find__note {
-    display: none;
+
+  .find__mark:nth-of-type(2):not([data-near]) .find__stem {
+    transform: scaleY(-0.2);
+  }
+
+  .find__mark:nth-of-type(2):not([data-near]) .find__badge {
+    transform: translate(-50%, calc(var(--stem, 92px) * 1.2 + 29px)) scale(0.6);
+  }
+
+  .find:not([data-mode='still']) .find__credit {
+    right: auto;
+    padding: 0 var(--page-gutter) 12px;
+    line-height: 1.5;
+  }
+  .find:not([data-mode='still']) .find__credit span {
+    display: block;
+  }
+  .find__scene {
+    --under: 180px;
+  }
+  .find__card {
+    right: auto;
+    left: var(--page-gutter);
+    top: calc(var(--header-h-compact) + 16px);
+    min-width: 0;
+    gap: 12px;
+    padding: 10px 14px 10px 10px;
+  }
+  .find__card-arrow {
+    width: 50px;
+    height: 50px;
+  }
+  .find__card-say strong {
+    font-size: 1.3125rem;
+  }
+  .find__sign-text {
+    font-size: 0.75rem;
   }
   .find[data-mode='still'] .find__way {
     padding: 32px var(--page-gutter) 64px;
@@ -409,7 +616,7 @@
   .find:not([data-mode='still']) .find__way {
     position: absolute;
     right: var(--page-gutter);
-    bottom: 52px;
+    bottom: 76px;
     left: var(--page-gutter);
   }
   /* Four bars side by side; their words share one place under them. */
@@ -451,6 +658,11 @@
 
 /* A phone on its side: the scene needs the height. */
 @media (max-width: 1023px) and (max-height: 500px) {
+  /* The Ejura–Kumasi Road's name would fall on the directions. */
+  .find__sign:nth-of-type(5) {
+    display: none;
+  }
+
   .find:not([data-mode='still']) .find__from {
     position: absolute;
     clip-path: inset(50%);
@@ -464,18 +676,21 @@
     font-size: 1.0625rem;
   }
   .find:not([data-mode='still']) .find__way {
-    bottom: 40px;
+    bottom: 56px;
+  }
+  .find__scene {
+    --under: 60px;
   }
   .find:not([data-mode='still']) .find__drive::after {
-    background: linear-gradient(to top, var(--ground) 84px, color-mix(in srgb, var(--ground) 0%, transparent) 140px);
+    background: linear-gradient(to top, var(--ground) 96px, color-mix(in srgb, var(--ground) 0%, transparent) 140px);
   }
 }
 
 @media (min-width: 1024px) {
   .find {
-    --pin-x: 69%;
+    --pin-x: 83%;
     --pin-y: 47%;
-    --sheet: max(140vw, 2000px);
+    --sheet: max(125vw, 170svh);
     display: grid;
   }
   .find[id] {
@@ -533,7 +748,7 @@
   .find__drive::after {
     background:
       linear-gradient(to right, var(--ground) 31%, color-mix(in srgb, var(--ground) 0%, transparent) 45%),
-      linear-gradient(to top, var(--ground) 90px, color-mix(in srgb, var(--ground) 0%, transparent) 210px);
+      linear-gradient(to top, var(--ground) var(--solid, 182px), color-mix(in srgb, var(--ground) 0%, transparent) calc(var(--solid, 182px) + 68px));
   }
   .find__pin {
     z-index: 1;
@@ -567,13 +782,30 @@
     vertical-align: top;
   }
   button.find__step {
-    display: flex;
-    align-items: flex-start;
     cursor: pointer;
   }
   .find[data-mode='cinema'] li:not([data-at='now']) .find__step {
     font-weight: 450;
     color: var(--body);
+  }
+}
+
+/* Four narrow columns: the badge stands over its words. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .find__drive {
+    --solid: 216px;
+    --under: 180px;
+  }
+  .find__way {
+    left: 40%;
+  }
+  .find__steps {
+    gap: 0 14px;
+  }
+  .find .find__step {
+    flex-direction: column;
+    gap: 10px;
+    min-height: 122px;
   }
 }
 

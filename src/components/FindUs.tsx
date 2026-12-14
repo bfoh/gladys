@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Live } from '@/lib/drive/live';
-import { createDrive, hourAt, paperAt, project, ramp, STEP_STOPS, STEPS, type Drive, type Town } from '@/lib/drive/shot';
+import { createDrive, FOCUS, FRAME, hourAt, paperAt, project, ramp, STEP_STOPS, STEPS } from '@/lib/drive/shot';
 import { LazyPlayer, watchNear } from '@/lib/framePlayer';
 import { loadGsap } from '@/lib/gsap';
 import { contact, formatPhone, property } from '@/lib/property';
-import { requestScrollRefresh, useSceneMode } from '@/lib/scene';
+import { headerOffset, requestScrollRefresh, useSceneMode } from '@/lib/scene';
 import { sequence } from '@/lib/sequences';
 import { useReveal } from '@/lib/useReveal';
 import { Arrow } from './Arrow';
@@ -15,87 +14,95 @@ import { CopyButton } from './CopyButton';
 
 /**
  * Names on the flat map, placed in per cent of the drawing. The towns and the main road are where
- * OpenStreetMap has them; scripts/build-map.mjs prints the towns' positions.
+ * OpenStreetMap has them, Mamponteng's set a little clear of the first turning; scripts/build-map.mjs prints them.
  */
 const LABELS = [
-  { name: 'Mamponteng', kind: 'town', left: 27.5, top: 53.6 },
+  { name: 'Mamponteng', kind: 'town', left: 22.5, top: 60.5 },
   { name: 'Dumanafo', kind: 'town', left: 85.3, top: 41.5 },
-  { name: 'Dumanafo Road', kind: 'road', left: 47.5, top: 60 },
+  { name: 'Dumanafo Road', kind: 'road', left: 37, top: 60 },
   { name: 'Ejura–Kumasi Road', kind: 'road', left: 32.6, top: 32.4, turn: -33 },
 ] as const;
 
-/** Names over the model town, in its own metres from the lodge. The lodge's comes back at the end of the drive. */
+const drive = createDrive();
+
+/** Names over the film, in metres from the lodge's pin (x east, y up, z south). The lodge's comes back at the end of the drive. */
 const SIGNS = [
-  { name: 'The lodge', at: [5, 17.5, -27], kind: 'here' },
-  { name: 'Ejura–Kumasi Road', at: [-820, 0, -310], kind: 'road' },
-  { name: 'Mamponteng', at: [-1290, 0, 160], kind: 'town' },
-  { name: 'Dumanafo Road', at: [-850, 0, 150], kind: 'road' },
+  { name: 'The lodge', at: [8, 8.4, -17], kind: 'here' },
+  { name: 'Ejura–Kumasi Road', at: [drive.path.at(430).x, 0, drive.path.at(430).z], kind: 'road' },
+  { name: 'Mamponteng', at: [-1150, 0, -170], kind: 'town' },
+  { name: 'Dumanafo Road', at: [drive.path.at(1250).x, 0, drive.path.at(1250).z], kind: 'road' },
 ] as const;
 
-/** The way, as OpenStreetMap routes it (scripts/drive/town.mjs). */
-const DIRECTIONS = [
-  'Follow the Ejura–Kumasi Road to Mamponteng.',
-  'Turn right onto Dumanafo Road.',
-  'After 1.3 km, turn left.',
-  'Turn left again. The lodge is on your right.',
-] as const;
+/** The way, as OpenStreetMap routes it (scripts/drive/town.mjs). `turn` numbers the junctions, here and on both maps. */
+type Way = 'left' | 'right';
+const DIRECTIONS: readonly { text: string; turn?: number; way?: Way }[] = [
+  { text: 'Follow the Ejura–Kumasi Road to Mamponteng.' },
+  { text: 'Turn right onto Dumanafo Road.', turn: 1, way: 'right' },
+  { text: 'After 1.3 km, turn left.', turn: 2, way: 'left' },
+  { text: 'After 130 m, turn left again. The lodge is on your right.', turn: 3, way: 'left' },
+];
 
-/** The shape the drive's pictures were taken in (scripts/drive/render.mjs). */
-const PICTURE = 1.6;
-const FOCUS = 0.665;
+/** What the card over the film says on the way up to each turning, and then to the gate. */
+const AHEAD: readonly { say: string; then: string; way: Way; turn?: number }[] = [
+  { say: 'Turn right', then: 'onto Dumanafo Road', way: 'right', turn: 1 },
+  { say: 'Turn left', then: 'off Dumanafo Road', way: 'left', turn: 2 },
+  { say: 'Turn left again', then: 'into the lodge’s street', way: 'left', turn: 3 },
+  { say: 'The lodge', then: 'on your right', way: 'right' },
+];
 
-let town: Promise<Town> | null = null;
-const loadTown = () =>
-  (town ??= fetch('/media/drive/town.json')
-    .then((response) => {
-      if (!response.ok) throw new Error(String(response.status));
-      return response.json() as Promise<Town>;
-    })
-    .catch((error) => {
-      town = null; // asked for again when the section is next near
-      throw error;
-    }));
+/** The turnings on the flat map, in per cent of the drawing: it is 4 km wide and 2 km high about the pin. */
+const TURNS = drive.path.junctions.map(([x, z], i) => ({ x, z, way: DIRECTIONS[i + 1].way!, left: 50 + x / 40, top: 50 + z / 20 }));
+
+const metres = (m: number) => (m >= 950 ? `In ${(m / 1000).toFixed(1)} km` : m >= 18 ? `In ${Math.round(m / 10) * 10} m` : 'Now');
+
+function TurnArrow({ way }: { way?: Way }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" style={way === 'left' ? { scale: '-1 1' } : undefined}>
+      <path d={way ? 'M6 20v-7a4 4 0 0 1 4-4h9M14 4l5 5-5 5' : 'M12 20V4M6 10l6-6 6 6'} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="square" />
+    </svg>
+  );
+}
 
 /**
- * 05 · Find us. The scroll drives a car from the Ejura–Kumasi Road to the lodge's gate, over a model of the
- * real streets, while the afternoon turns to evening and the lamps come on. It is drawn live in three.js where
- * the browser can; a desktop that cannot plays pictures of the same scene. The flat map stands in until then,
- * and stays, with the directions written out, where motion is off.
+ * 05 · Find us. The scroll drives a car from the Ejura–Kumasi Road to the lodge's gate, over the real streets,
+ * while the afternoon turns to evening and the lamps come on. The film is made in Blender (scripts/drive); the
+ * page hangs the turnings, the names and the distances over it, from the same camera (src/lib/drive/shot.ts).
+ * The flat map stands in until the film is there, and stays, with the directions, where motion is off.
  */
 export function FindUs() {
   const ref = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
   const driveRef = useRef<HTMLDivElement>(null);
   const signs = useRef<(HTMLSpanElement | null)[]>([]);
+  const marks = useRef<(HTMLSpanElement | null)[]>([]);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
-  /** Phones without usable WebGL have no pictures to fall back on: they keep the map. */
-  const [flat, setFlat] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const distanceRef = useRef<HTMLSpanElement>(null);
   const [step, setStep] = useState(0);
+  const [ahead, setAhead] = useState(0);
   const [lit, setLit] = useState(false);
-  const scene = useSceneMode();
-  const mode = scene === null || (flat && scene === 'pass') ? 'still' : scene;
+  const mode = useSceneMode() ?? 'still';
   // Low: while the drive is held the section is five screens tall, so little of it ever shows at once.
   useReveal(ref, 0.1);
 
   useEffect(() => {
     const root = ref.current;
     const track = trackRef.current;
-    const stage = stageRef.current;
     const holder = driveRef.current;
-    if (!root || !track || !stage || !holder || mode === 'still') return;
+    if (!root || !track || !holder || mode === 'still') return;
 
     let dead = false;
     let near = false;
-    let starting = false;
     let ready = false;
-    let losses = 0;
-    let live: Live | null = null;
-    let pictures: LazyPlayer | null = null;
-    let drive: Drive | null = null;
-    let [width, height] = [stage.clientWidth, stage.clientHeight];
+    let player: LazyPlayer | null = null;
+    let set: 'd' | 'm' | null = null;
+    let [width, height] = [holder.clientWidth, holder.clientHeight];
     let paper = '';
     const state = { p: 0 };
+    const focus = { x: FOCUS, y: 0.15 };
+    const { path, travel } = drive;
+    const gate = path.length - 15.5;
+    const header = headerOffset();
 
     const show = () => {
       const { p } = state;
@@ -107,35 +114,58 @@ export function FindUs() {
       let now = 0;
       while (now < STEPS.length - 1 && p >= STEPS[now + 1]) now += 1;
       setStep(now);
-      live?.show(p);
-      pictures?.setProgress(p);
-      if (!ready) return;
+      // A wide film loses height to the directions: from the sky side at the gate, from the ground side before it.
+      if (set === 'd') focus.y = 0.15 + 0.5 * ramp(p, 0.82, 0.92);
+      player?.setProgress(p);
+      if (!ready || !set) return;
 
       const hour = hourAt(p);
       const colour = paperAt(hour);
       if (colour !== paper) root.style.setProperty('--ground', (paper = colour));
-      setLit(hour.night >= 0.46);
-      root.toggleAttribute('data-dusk', hour.night > 0.1 && hour.night < 0.46);
+      setLit(hour.night >= 0.34);
+      root.toggleAttribute('data-dusk', hour.night > 0.08 && hour.night < 0.34);
 
-      if (!drive) return;
-      // Pictures are cut to cover the stage; live, the scene is drawn in the stage's own shape.
-      const aspect = live ? width / height : PICTURE;
-      const shot = drive.shot(p, aspect);
-      const across = live ? width : Math.max(width, height * PICTURE);
+      // The overlays stand on the picture that is showing, so they are worked out for that frame, not for the
+      // scroll between two of them. The picture is cut to cover the stage.
+      const { width: w, height: h, count } = FRAME[set];
+      const at = Math.round(p * (count - 1)) / (count - 1);
+      const aspect = w / h;
+      const shot = drive.shot(at, aspect);
+      const across = Math.max(width, height * aspect);
       const down = across / aspect;
-      const opening = 1 - ramp(p, 0.105, 0.15);
-      SIGNS.forEach((sign, i) => {
-        const el = signs.current[i];
+      const { x: fx, y: fy } = focus;
+      const place = (el: HTMLElement | null, point: [number, number, number], seen: number) => {
         if (!el) return;
-        const seen = sign.kind === 'here' ? Math.max(opening, ramp(p, 0.93, 0.97)) : opening;
-        const at = seen > 0 ? project(shot, aspect, [...sign.at]) : null;
-        el.style.opacity = at ? seen.toFixed(3) : '0';
-        if (!at) return;
-        const x = at[0] * across + (width - across) * FOCUS;
+        const spot = seen > 0 ? project(shot, aspect, point) : null;
+        el.style.opacity = spot ? seen.toFixed(3) : '0';
+        if (!spot) return;
+        const x = spot[0] * across + (width - across) * fx;
         // Never under the header.
-        const y = Math.max(104, at[1] * down + (height - down) * 0.5);
+        const y = Math.max(header + 44, spot[1] * down + (height - down) * fy);
         el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        return y;
+      };
+      const opening = ramp(p, 0.035, 0.075) * (1 - ramp(p, 0.105, 0.14));
+      SIGNS.forEach((sign, i) => place(signs.current[i], [...sign.at], sign.kind === 'here' ? Math.max(opening, ramp(p, 0.94, 0.975)) : opening));
+
+      const travelled = travel(at);
+      const next = path.turns.findIndex((s) => travelled < s + 9);
+      const coming = next === -1 ? TURNS.length : next;
+      TURNS.forEach(({ x, z }, i) => {
+        const el = marks.current[i];
+        const left = path.turns[i] - travelled;
+        const close = i === coming ? ramp(p, 0.14, 0.17) * (1 - ramp(left, 330, 420)) : 0;
+        // Passed: it goes as the car comes out of the turn.
+        const going = left < 0 ? 1 - ramp(-left, 2, 9) : 1;
+        const y = place(el, [x, 0, z], Math.max(opening, close * going));
+        // The sign stands lower where the header would cut it off.
+        if (y !== undefined) el?.style.setProperty('--stem', `${Math.round(Math.max(16, Math.min(92, y - header - 60)))}px`);
+        el?.toggleAttribute('data-near', close > 0);
       });
+      setAhead(coming);
+      const card = cardRef.current;
+      if (card) card.style.opacity = (ramp(p, 0.135, 0.165) * (1 - ramp(p, 0.93, 0.955))).toFixed(3);
+      if (distanceRef.current) distanceRef.current.textContent = metres((path.turns[coming] ?? gate) - travelled);
     };
 
     /** Back to the flat map on ivory paper. */
@@ -146,77 +176,49 @@ export function FindUs() {
       delete root.dataset.dusk;
       setLit(false);
     };
-    const arrived = () => {
-      if (dead) return;
-      ready = true;
-      root.dataset.drive = live ? 'live' : 'pictures';
-      show();
-    };
-    /** A canvas that has lost its context, or never had one, is no use for anything else: each try gets its own. */
-    const fresh = () => {
+    /** The film comes in two shapes; a tablet turned on its side changes over. */
+    const choose = () => {
+      const want = mode === 'cinema' || width > height ? 'd' : 'm';
+      if (set === want) return;
+      player?.sleep();
+      set = want;
+      [focus.x, focus.y] = want === 'd' ? [FOCUS, 0.15] : [0.5, 0.45];
+      const source = sequence('drive', want);
+      if (!source) return;
       const canvas = document.createElement('canvas');
       holder.replaceChildren(canvas);
-      return canvas;
+      player = new LazyPlayer(canvas, source, {
+        focus,
+        ...(want === 'd' ? { ahead: 12, maxCache: 24, prefetch: 40, keepBytes: 120 } : { ahead: 12, maxCache: 24, prefetch: 60, maxDpr: 1.5 }),
+        onFirstDraw: () => {
+          if (dead) return;
+          ready = true;
+          root.dataset.drive = 'film';
+          show();
+        },
+      });
+      player.setProgress(state.p);
+      if (near) player.wake();
     };
-    const start = async () => {
-      if (starting || live || pictures) return;
-      starting = true;
-      try {
-        const data = await loadTown();
-        drive ??= createDrive(data, mode === 'cinema');
-        const { startLive } = await import('@/lib/drive/live');
-        if (dead) return;
-        const font = getComputedStyle(document.body).fontFamily;
-        await document.fonts?.load(`650 40px ${font}`).catch(() => {});
-        const made =
-          losses < 2
-            ? await startLive(fresh(), data, drive, {
-                light: mode === 'pass',
-                font,
-                onLost: () => {
-                  losses += 1;
-                  live?.dispose();
-                  live = null;
-                  ready = false;
-                  daylight();
-                  if (near) void start();
-                },
-              })
-            : null;
-        if (dead) return made?.dispose();
-        live = made;
-      } catch {
-        // No town (offline), or the scene would not build: the pictures need neither.
-      } finally {
-        starting = false;
-      }
-      if (dead) return;
-      if (live) return arrived();
-      if (mode === 'pass') return setFlat(true);
-      const source = sequence('drive', 'd');
-      if (!source) return;
-      pictures = new LazyPlayer(fresh(), source, { focus: { x: FOCUS, y: 0.5 }, ahead: 14, maxCache: 34, prefetch: 60, keepBytes: 200, onFirstDraw: arrived });
-      pictures.setProgress(state.p);
-      if (near) pictures.wake();
-    };
+    choose();
 
     const stopWatching = watchNear(
       root,
       () => {
         near = true;
-        pictures?.wake();
-        void start();
+        player?.wake();
       },
       () => {
         near = false;
-        pictures?.sleep();
+        player?.sleep();
       },
     );
     const sized = new ResizeObserver(() => {
-      [width, height] = [stage.clientWidth, stage.clientHeight];
+      [width, height] = [holder.clientWidth, holder.clientHeight];
+      choose();
       show();
     });
-    sized.observe(stage);
+    sized.observe(holder);
 
     let undo = () => {};
     void loadGsap().then(({ gsap }) => {
@@ -239,8 +241,7 @@ export function FindUs() {
       undo();
       stopWatching();
       sized.disconnect();
-      pictures?.sleep();
-      live?.dispose();
+      player?.sleep();
       holder.replaceChildren();
       daylight();
       requestScrollRefresh();
@@ -313,11 +314,19 @@ export function FindUs() {
       </div>
 
       <div className="find__track" ref={trackRef}>
-        <div className="find__stage" ref={stageRef}>
+        <div className="find__stage">
           <div className="find__map" aria-hidden="true">
             <div className="find__sheet">
               {/* Not lazy: Chrome never starts a lazy picture whose clip is shut, so the sheet opened with no streets on it. */}
               <img src="/media/map.svg" width={2000} height={1000} alt="" fetchPriority="low" decoding="async" />
+              {TURNS.map(({ way, left, top }, i) => (
+                <span key={left} className="find__spot" style={{ left: `${left}%`, top: `${top}%` }}>
+                  <span className="find__badge">
+                    {i + 1}
+                    <TurnArrow way={way} />
+                  </span>
+                </span>
+              ))}
               {LABELS.map((label) => (
                 <span
                   key={label.name}
@@ -354,6 +363,22 @@ export function FindUs() {
 
           <div className="find__drive" aria-hidden="true">
             <div className="find__scene" ref={driveRef} />
+            {TURNS.map(({ way }, i) => (
+              <span
+                key={i}
+                className="find__sign find__mark"
+                ref={(el) => {
+                  marks.current[i] = el;
+                }}
+              >
+                <span className="find__ring" />
+                <span className="find__stem" />
+                <span className="find__badge">
+                  {i + 1}
+                  <TurnArrow way={way} />
+                </span>
+              </span>
+            ))}
             {SIGNS.map((sign, i) => (
               <span
                 key={sign.name}
@@ -365,6 +390,17 @@ export function FindUs() {
                 <span className={`find__sign-text find__sign-text--${sign.kind}`}>{sign.name}</span>
               </span>
             ))}
+            <div className="find__card" ref={cardRef}>
+              <span className="find__card-arrow">
+                <TurnArrow way={AHEAD[ahead].way} />
+              </span>
+              <span className="find__card-say">
+                <span className="find__card-far" ref={distanceRef} />
+                <strong>{AHEAD[ahead].say}</strong>
+                <span>{AHEAD[ahead].then}</span>
+              </span>
+              {AHEAD[ahead].turn ? <span className="find__card-no">{AHEAD[ahead].turn}</span> : null}
+            </div>
           </div>
 
           <div className="find__way">
@@ -372,24 +408,35 @@ export function FindUs() {
               Coming from Kumasi
             </h3>
             <ol className="find__steps" aria-labelledby="find-way">
-              {DIRECTIONS.map((text, i) => (
-                <li key={text} data-at={i === step ? 'now' : i < step ? 'done' : 'next'} aria-current={mode !== 'still' && i === step ? 'step' : undefined}>
-                  <span className="find__bar" aria-hidden="true">
-                    <span
-                      ref={(el) => {
-                        bars.current[i] = el;
-                      }}
-                    />
-                  </span>
-                  {mode === 'cinema' ? (
-                    <button type="button" className="find__step" onClick={() => goTo(i)}>
-                      {text}
-                    </button>
-                  ) : (
-                    <p className="find__step">{text}</p>
-                  )}
-                </li>
-              ))}
+              {DIRECTIONS.map((line, i) => {
+                const words = (
+                  <>
+                    <span className="find__badge" aria-hidden="true">
+                      {line.turn}
+                      <TurnArrow way={line.way} />
+                    </span>
+                    <span>{line.text}</span>
+                  </>
+                );
+                return (
+                  <li key={line.text} data-at={i === step ? 'now' : i < step ? 'done' : 'next'} aria-current={mode !== 'still' && i === step ? 'step' : undefined}>
+                    <span className="find__bar" aria-hidden="true">
+                      <span
+                        ref={(el) => {
+                          bars.current[i] = el;
+                        }}
+                      />
+                    </span>
+                    {mode === 'cinema' ? (
+                      <button type="button" className="find__step" onClick={() => goTo(i)}>
+                        {words}
+                      </button>
+                    ) : (
+                      <p className="find__step">{words}</p>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           </div>
 
@@ -400,7 +447,7 @@ export function FindUs() {
             </a>
             {mode === 'still' ? null : (
               <>
-                .<span className="find__note"> Houses and trees partly illustrative.</span> Not to scale.
+                . <span>Computer-made view; houses and trees are illustrative.</span>
               </>
             )}
           </p>

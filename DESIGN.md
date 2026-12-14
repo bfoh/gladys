@@ -37,15 +37,17 @@ on an empty screen.
 
 ## The drive
 
-"Find us" is the one place the page explains rather than shows, so it is a model, not a film: paper ground in
-the section's own ivory, plain houses, one wine car and one amber line. Colour has one meaning each: gold is the
-main road, rose-wine is Dumanafo Road, amber is the way.
+"Find us" is the one place the page explains rather than shows. It is a film made ahead of time from a model of the
+real streets: black tarmac, red earth, the plain houses and trees of the place, one wine SUV and one amber line.
+It replaced a toy-like live model on 2026-12-14, when the client asked for a realistic one.
 
+- **The turnings come first.** Each has a number and an arrow, the same over the film, on the flat map and in the list, and the camera slows for it. They are plainly drawn in the page's own colours, never made to look like real road signs.
+- **Amber is the way**, and only the way: the line on the road, with arrows along it, up to the lodge's big gate.
 - **The title pays off.** "Look for the lamps." is said in daylight; the last thing to happen is the lamps, lit, at the gate.
 - **The scroll is the throttle.** Nothing moves by itself. Stop, and the car waits.
 - **The address never leaves** on a desktop, and comes first on a phone. The drive is never in the way of the facts.
-- **The four directions are text**, beside or under the scene. On a desktop each is a button that drives there.
-- **It must match the map.** Streets, turns and distances are real; houses and trees are partly made up, and the credit says so.
+- **The four directions are text**, beside or under the film. On a desktop each is a button that drives there.
+- **It must match the map.** Streets, turns and distances are real; houses and trees are partly made up, and the credit says so. The lodge's wall is whole, with the big gate for cars and the small one for people.
 
 ## The gate
 
