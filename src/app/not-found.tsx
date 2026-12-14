@@ -12,14 +12,14 @@ export default function NotFound() {
   return (
     <main id="main" className="lost">
       <img
-        className="lost__night"
-        src="/media/stills/night-1280.webp"
-        srcSet="/media/stills/night-640.webp 640w, /media/stills/night-1280.webp 1280w, /media/stills/night-1920.webp 1920w"
+        className="lost__view"
+        src="/media/stills/sunny-1280.webp"
+        srcSet="/media/stills/sunny-640.webp 640w, /media/stills/sunny-1280.webp 1280w, /media/stills/sunny-1920.webp 1920w"
         sizes="100vw"
         width={1280}
         height={720}
         loading="lazy"
-        alt="The lodge at night, its veranda and gate lamps lit."
+        alt="The lodge in the sun, behind its gate."
       />
       <a className="lost__brand" href="/" aria-label={`${property.name}, home`}>
         <img src="/brand/optimized/logo-horizontal-492.webp" width={492} height={164} alt="" loading="lazy" />

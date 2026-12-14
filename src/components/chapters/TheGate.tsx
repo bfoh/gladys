@@ -43,9 +43,9 @@ const closeUp = (hour: Hour, part: PartId) => ({
 /**
  * 04 · The gate. The lodge's own entrance, modelled in three.js and photographed there (scripts/gate), in
  * place of more views of the house: the leaf swings on its hinges, the lamps turn the afternoon to evening,
- * and each of its details can be looked at closely. The first time it is seen it opens and lights itself;
- * after that it belongs to the visitor. With motion off it stands open in daylight and every control still
- * works, at once.
+ * and each of its details can be looked at closely. The first time it is seen it opens by itself, in
+ * daylight; the lamps, and the evening, are the visitor's to light. With motion off it stands open in
+ * daylight and every control still works, at once.
  */
 export function TheGate() {
   const ref = useRef<HTMLElement>(null);
@@ -124,12 +124,11 @@ export function TheGate() {
     return () => io.disconnect();
   }, []);
 
-  // The first sight of it: shut, then it opens, and the lamps come on.
+  // The first sight of it: shut, then it opens.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || !near || !ready) return;
     let gone = false;
-    let timer = 0;
     let io: IntersectionObserver | undefined;
     const made = HOURS.flatMap((hour) => {
       const canvas = canvases.current[hour];
@@ -158,7 +157,6 @@ export function TheGate() {
           taken.current = true;
           swingTo(OPEN);
           setOpen(true);
-          timer = window.setTimeout(() => setLit(true), 900);
         },
         // When it reaches the middle of the screen, however short the screen is.
         { rootMargin: '-45% 0px -45% 0px' },
@@ -168,7 +166,6 @@ export function TheGate() {
     return () => {
       gone = true;
       io?.disconnect();
-      window.clearTimeout(timer);
       leaves.current = [];
       made.forEach((leaf) => leaf.destroy());
     };
@@ -204,7 +201,6 @@ export function TheGate() {
     setPart(next);
     setSharp(null);
     if (next) setSeen((list) => (list.includes(next) ? list : [...list, next]));
-    if (next === 'lamp') setLit(true);
     // On a phone the list sits under the picture: bring the picture back if it has gone off the top.
     const top = stageRef.current?.getBoundingClientRect().top ?? 0;
     const clear = headerOffset();

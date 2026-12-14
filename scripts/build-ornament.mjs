@@ -28,3 +28,4 @@ write(
 write('crest', 44, 56, `<g fill="${GOLD}">${scroll}</g>`, '-22 -28 44 56');
 
 write('paper', 150, 150, `<g fill="#f5efe6" fill-opacity=".032"><g transform="translate(37.500 37.500)">${scroll}</g><g transform="translate(112.500 112.500)">${scroll}</g></g>`);
+write('paper-light', 150, 150, `<g fill="#b99a66" fill-opacity=".13"><g transform="translate(37.500 37.500)">${scroll}</g><g transform="translate(112.500 112.500)">${scroll}</g></g>`);

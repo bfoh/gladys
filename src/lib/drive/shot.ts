@@ -409,11 +409,9 @@ export function project(shot: Shot, aspect: number, [x, y, z]: Vec3): [number, n
   return [shot.focus[0] + (dot(d, r) * k) / aspect / 2, shot.focus[1] - (dot(d, u) * k) / 2];
 }
 
-/** The paper's colour through the day: ivory, late sun, a warm dusk, then the deep wine of the lit page. */
-const HOURS: readonly (readonly [number, number, number])[] = [[245, 239, 230], [243, 223, 196], [104, 56, 62], [50, 19, 28]];
+/** The paper's colour through the day: ivory, late sun, then the rose of the sunset. */
+const HOURS: readonly (readonly [number, number, number])[] = [[251, 246, 236], [251, 229, 186], [250, 220, 198]];
 export function paperAt({ gold, night }: Pick<Shot, 'gold' | 'night'>): string {
   const blend = (a: readonly number[], b: readonly number[], t: number) => a.map((v, i) => v + (b[i] - v) * t);
-  const day = blend(HOURS[0], HOURS[1], gold);
-  const now = night < 0.5 ? blend(day, HOURS[2], night * 2) : blend(HOURS[2], HOURS[3], night * 2 - 1);
-  return `rgb(${now.map(Math.round).join(', ')})`;
+  return `rgb(${blend(blend(HOURS[0], HOURS[1], gold), HOURS[2], night).map(Math.round).join(', ')})`;
 }

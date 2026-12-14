@@ -19,7 +19,7 @@ import type { InteriorFxState } from './interior';
  *
  * - a warm bloom as the camera crosses a doorway, swelling out of the frame's own highlights
  *   (the film canvas is copied to a small texture, which also blurs it);
- * - a vignette and fine grain, the grain moving only when the scroll does;
+ * - the faintest vignette and fine grain, the grain moving only when the scroll does;
  * - a gold rim on the arch the chapter opens through.
  *
  * Budget: one quad, one 192px texture, no post-processing. Drawn only when asked.
@@ -75,7 +75,7 @@ const FRAGMENT = /* glsl */ `
     vec2 c = vUv - 0.5;
     vec3 light = vec3(0.0);
 
-    float shade = smoothstep(0.16, 0.6, dot(c, c * vec2(1.0, 1.3))) * 0.4 * uLens;
+    float shade = smoothstep(0.16, 0.6, dot(c, c * vec2(1.0, 1.3))) * 0.08 * uLens;
 
     // One value per drawn pixel: coarser cells, or a weaker hash, show up as a woven grid on flat walls.
     float n = hash(floor(gl_FragCoord.xy) + mod(uSeed, 512.0) * vec2(17.0, 31.0)) - 0.5;

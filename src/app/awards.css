@@ -23,7 +23,7 @@
   top: 0;
   bottom: 0;
   width: 50.1%;
-  background: var(--wine-deep);
+  background: var(--ivory);
   transition: transform 380ms var(--ease-open); /* CLOSE_MS in GateJump */
 }
 
@@ -206,7 +206,7 @@
 .descent__rail::before {
   /* The whole right edge, top to bottom (the stage clips it): a patch behind the labels shows as a smudge in the sky. */
   inset: -100vh calc(-1 * var(--page-gutter)) -100vh -300px;
-  background: linear-gradient(to left, rgba(20, 8, 12, 0.72), rgba(20, 8, 12, 0.56) 40%, rgba(20, 8, 12, 0.2) 76%, rgba(20, 8, 12, 0));
+  background: linear-gradient(to left, rgba(var(--scrim), 0.72), rgba(var(--scrim), 0.56) 40%, rgba(var(--scrim), 0.2) 76%, rgba(var(--scrim), 0));
 }
 
 /* The name flies over the shade, never under it. */
@@ -218,13 +218,13 @@
 @media (max-width: 767px) {
   .descent__rail::before {
     left: -190px;
-    background: linear-gradient(to left, rgba(20, 8, 12, 0.5), rgba(20, 8, 12, 0.34) 45%, rgba(20, 8, 12, 0));
+    background: linear-gradient(to left, rgba(var(--scrim), 0.5), rgba(var(--scrim), 0.34) 45%, rgba(var(--scrim), 0));
   }
 }
 
 .descent__cue::before {
   inset: -70px -150px -22px;
-  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(20, 8, 12, 0.7), rgba(20, 8, 12, 0.38) 45%, rgba(20, 8, 12, 0) 100%);
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, rgba(var(--scrim), 0.7), rgba(var(--scrim), 0.38) 45%, rgba(var(--scrim), 0) 100%);
 }
 
 .descent__stop,
@@ -243,8 +243,6 @@
     bottom: auto;
   }
 }
-
-/* ---------- Small labels: gold on wine, wine on ivory ---------- */
 
 .chapter__title {
   margin-top: 0;
@@ -287,14 +285,14 @@
 
 @media (hover: hover) and (pointer: fine) {
   .interior__stop:hover {
-    color: var(--ivory);
+    color: var(--wine);
   }
   .interior__stop:hover::after {
     transform: none;
   }
   .interior__skip:hover {
     text-decoration-thickness: 2px;
-    color: var(--ivory);
+    color: var(--wine);
   }
 }
 
@@ -313,12 +311,11 @@
   min-height: 100svh;
   padding: 120px var(--page-gutter) clamp(40px, 9vh, 96px);
   overflow: hidden;
-  background: var(--wine-deep);
-  color: var(--ivory);
-  --focus: var(--ivory);
+  background: var(--ivory);
+  color: var(--ink);
 }
 
-.lost__night {
+.lost__view {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -335,14 +332,14 @@
   background: linear-gradient(0deg, rgba(var(--scrim), 0.96) 0%, rgba(var(--scrim), 0.7) 34%, rgba(var(--scrim), 0) 72%);
 }
 
-.lost > :not(.lost__night) {
+.lost > :not(.lost__view) {
   position: relative;
   z-index: 2;
 }
 
 .lost__title {
   max-width: 12ch;
-  color: var(--ivory);
+  color: var(--wine);
   font-variation-settings: 'opsz' 28;
 }
 
@@ -360,7 +357,7 @@
 }
 
 .lost .text-link {
-  color: var(--ivory);
+  color: var(--wine);
 }
 
 .lost__brand {
@@ -432,9 +429,9 @@
   }
 }
 
-/* Wine meets wine above and below: cover the sub-pixel seam where the ivory page would show through. */
+/* Ivory meets ivory below: cover the sub-pixel seam where the picture behind would show through. */
 .rates {
-  box-shadow: 0 1px 0 var(--wine-deep), 0 -1px 0 var(--wine-deep);
+  box-shadow: 0 1px 0 var(--ivory), 0 -1px 0 var(--ivory);
 }
 
 /* ---------- Buttons that fill with gold take their arrow to wine ---------- */
@@ -493,12 +490,6 @@ figcaption {
 ::selection {
   background: var(--wine);
   color: var(--ivory);
-}
-
-/* On wine, wine would not show. */
-:is(.rates, .closing, .interior, .evening, .descent, .lost) ::selection {
-  background: var(--gold);
-  color: var(--wine-deep);
 }
 
 :root {

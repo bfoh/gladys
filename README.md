@@ -101,7 +101,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
   - `shot.ts` is the one description of the drive: for any point of the scroll, where the car is, where the camera flies and how late it is. Blender is handed it frame by frame, and the page uses it to hang the numbers and names over the same frames. **Change it, or the route, and the film must be rendered again**, or the signs will stand in the wrong place.
   - The two films differ down the long run of Dumanafo Road. The wide one turns its camera with the road, so the car keeps one angle on the screen, and moves under 4 m a picture past road marks 18 m apart (at 7 m a picture and 9 m marks, the road seemed to run backwards). Keep any new pace under half the spacing of the marks.
   - The town is planted from the first camera's lines of sight (`sight` in `track.json`), not the present one, so a part of the film can be made again and still match the rest.
-  - To make the film again: `python3 scripts/drive/fetch.py media-src/drive` (CC0 textures and plants from Poly Haven), `node scripts/drive/town.mjs <overpass.json>` (streets, buildings and route from OpenStreetMap, into `src/lib/drive/route.json` and `media-src/drive/world.json`), `node scripts/drive/parts.mjs` (the car and the walk-in gate), `node scripts/drive/track.mjs` (the camera), then `scripts/drive/world.py` in Blender 3.6 (`render.sh` is how it ran on a rented L40S: about 3 seconds a frame, two renders side by side). Turn the PNGs into WebP and run `node scripts/count-frames.mjs`. `media-src/drive/` is not in git.
+  - To make the film again: `python3 scripts/drive/fetch.py media-src/drive` (CC0 textures and plants from Poly Haven), `node scripts/drive/town.mjs <overpass.json>` (streets, buildings and route from OpenStreetMap, into `src/lib/drive/route.json` and `media-src/drive/world.json`), `node scripts/drive/parts.mjs` (the car and the walk-in gate), `node scripts/drive/track.mjs` (the camera), then `scripts/drive/world.py` in Blender 3.6 (`render.sh` is how it ran on a rented L40S: about 3 seconds a frame, two renders side by side). Put the pictures in `media-src/drive/master/{d,m}`, run `node scripts/drive/grade.mjs` (the sunshine, and a sunset in place of the render's night) and then `node scripts/count-frames.mjs`. `media-src/drive/` is not in git.
   - `scripts/drive/lodge.py` is the house, the wall and both gates. The front is judged by eye from the property photograph; **the sides and back of the wall, and the working of the big gate, are not in any photograph** and were made to match.
   - Streets, route and distances are real. Where the map has streets but no houses `town.mjs` adds plain ones; trees, stalls and fences are made up too. The credit on the page says so and must stay. If the route changes, change `DIRECTIONS` and `AHEAD` in `FindUs.tsx` with it.
   - Motion off, data saver and no JavaScript get the flat map with the numbered turnings on it and the directions written out.
@@ -110,7 +110,7 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 - **The gate** (`chapters/TheGate.tsx`, `src/lib/gate/`, `src/app/gate.css`) is a three.js model that is photographed ahead of time, not run in the browser: a live scene would show nothing where WebGL is off, and could not be lit this well on a phone. `scripts/gate/model.mjs` holds the shapes, in centimetres judged from the property photograph (the page says "not to scale"); `light.glsl.mjs` the materials and light; `stage.mjs` the camera. `src/lib/gate/view.ts` is the one description of the view that both the renderer and the page read.
   - To change it: `node scripts/gate/render.mjs` (needs Playwright with Chrome, and esbuild; several hours on a processor, it can be stopped and started, and a name prefix redoes one picture), then `node scripts/gate/encode.mjs`, which writes `public/media/gate/`. If the camera or the close-ups change, every picture has to be made again.
   - On the page: an `<img>` of the gate standing open, by day and by night; when the leaf first moves, a canvas takes over and changes only the part around the leaf (34 pictures, one every two degrees, fetched as the section comes near). Close-ups have their own sharper pictures, fetched when asked for.
-  - The gate swings on its hinge (drag it, or use the button), the lamps light the whole section, and four buttons move in on a part. It opens and lights itself once, when it reaches the middle of the screen. With motion off, or if the pictures of the swing have not arrived, it stands open in daylight; every control still works.
+  - The gate swings on its hinge (drag it, or use the button), the lamps light the whole section, and four buttons move in on a part. It opens by itself once, when it reaches the middle of the screen, and stays in daylight: only the "Light the lamps" button (or a tap on a lamp) turns it to night. With motion off, or if the pictures of the swing have not arrived, it stands open in daylight; every control still works.
 - **The price list covers the last room** on desktop: `ScrollFilm`'s `covered` prop holds the last frame for one more screen while the next section slides up over it.
 
 **Motion vocabulary.** Three eases are used throughout: `expo.out` for arrivals, `power4.inOut` for masks and wipes, and `power2.out` for UI. Headlines rise through line masks, and chapter seams are clip-path insets and slits rather than fades. Hidden states are only ever set by script, so the server HTML is complete.
@@ -136,7 +136,8 @@ Each chapter reads one **scene mode** from `useSceneMode()` in `src/lib/scene.ts
 | `src/lib/scene.ts` | Scene mode, hero-progress bus, seal hand-off, room-select event |
 | `src/lib/sequences.ts`, `sequences.json` | Frame counts per clip and set, and each film's version, which goes into its pictures' addresses so a browser never mixes an old film with a new one (written by `scripts/count-frames.mjs`) |
 | `src/lib/boot.ts`, `src/lib/motion.tsx` | Pre-paint boot script; motion preference (system setting plus the on-page toggle) |
-| `scripts/prepare-web-media.sh` | Builds frames and stills from the source clips |
+| `scripts/prepare-web-media.sh` | Grades the source clips to sunshine and builds frames and stills from them |
+| `scripts/drive/grade.mjs` | Grades the rendered drive, hour by hour, into the frames the site serves |
 | `scripts/launch-check.mjs` | Publish-readiness check |
 | `media-src/` | Source clips and full-size stills (not served) |
 | `media-manifest.json` | Provenance and sizes of every generated asset |
@@ -187,7 +188,7 @@ Reading the table: the judges disagree with each other by about a point from rou
 
 What changed:
 - **Hero film:** regenerated with Kling 4.0 (`media-src/film/hero-descent.mp4`, 10 s, 1080p). It starts on the same high aerial view as before and ends exactly on the lodge's photograph. One clip now serves every screen; phones play a 3:4 crop. `drone-ascent` and `hero-vertical` are retired.
-- **Enquiry background:** the lodge's photograph relit to blue hour with the lamps on (`night-plan`), lifted so the lit veranda shows above the form.
+- **Enquiry background:** then a blue-hour picture of the lodge; since 2026-12-14 the lodge in the sun (`sunny`).
 - **Hero:** the landing copy sits in ivory on a wash, the rail's stops are readable, the button is cream.
 - **Evening:** the chapter label shows from the first frame; "From first light" stays so the sentence completes; the stage-direction paragraph is gone.
 - **Rooms:** "Step inside." stays through the corridor; "Along the corridor / To the Executive" between rooms; the tour's stops are one quiet panel; "Rate on request" has no label over it; a taller picture window on phones.
@@ -268,7 +269,7 @@ The media pipeline:
 
 1. Source clips sit in `media-src/film/`; full-size stills in `media-src/stills/`.
 2. `scripts/prepare-web-media.sh [clip …]` writes what the site serves (needs ffmpeg with libwebp and libx264):
-   - `public/media/seq/<clip>/d/` — desktop frames, 1280 wide at 12fps.
+   - `public/media/seq/<clip>/d/` — desktop frames, 1280 wide at 12fps. Both sets are graded to sunshine on the way, and the evening clip stops at its rose sky (6.2 s), before its night.
    - `public/media/seq/<clip>/m/` — upright-phone frames: cropped to what an upright screen shows (3:4, or 4:3 for windowed films), sized for it (540×720, 608×456, 560×420), and two to three times as many frames as a 6fps set. Tablets and phones on their side play the `d` sets.
    - `public/media/stills/` — 640, 1280 and, where needed, 1920 WebP stills.
 3. `node scripts/count-frames.mjs` updates `src/lib/sequences.json`.
@@ -285,7 +286,7 @@ The media pipeline:
   - Fonts and scripts.
 - **Sequence frames:**
   - Load only near the scroll position.
-  - Scrolling the whole page fetches at most about 35 MB of frames on desktop or 10 MB on a phone.
+  - Scrolling the whole page fetches at most about 88 MB of frames on desktop (54 of them the drive) or 21 MB on a phone.
   - `media-manifest.json` has the size of every set.
 - **Still mode:** no frames load.
 

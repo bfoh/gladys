@@ -43,7 +43,7 @@ const image = {
   url: '/media/og.jpg',
   width: 1200,
   height: 630,
-  alt: `The ${property.name} logo beside the lodge at night, its gate lamps lit.`,
+  alt: `The ${property.name} logo beside the lodge in the sun.`,
 };
 
 export const metadata: Metadata = {
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#f5efe6',
+  themeColor: '#fbf6ec',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

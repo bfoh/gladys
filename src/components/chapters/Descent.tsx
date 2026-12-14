@@ -84,7 +84,7 @@ function landing({ fromTo, q }: BuildContext, at: number) {
 /**
  * 01 · Descent, desktop (fractions of the chapter, 290vh pinned):
  *   0.00–0.30  the name lifts away over the camera; the rail arrives and starts to fill
- *   0.30–0.56  the top scrim clears as the roof rises
+ *   0.14–0.32  the morning light over the top clears as the name goes
  *   0.04–0.60  rail fills: from the sky → over the roof → at the gate; it leaves at 0.61
  *   0.66–0.88  landing wave: rule, tagline, intro, actions (the camera has landed at 0.86)
  *   0.88–1.00  held still, then the chapter goes
@@ -94,8 +94,8 @@ function build(tl: Timeline, ctx: BuildContext) {
   tl.to(q('.descent__cue'), { opacity: 0, duration: 0.04 }, 0);
   nameAway(ctx, tl, 0.02, 0.28, 0.06);
   rail(ctx, tl, 0.04, 0.6);
-  tl.to(q('.descent__scrim--top'), { opacity: 0, duration: 0.26 }, 0.3);
-  // The invitation lands on a soft wine wash down the left, so it reads over a bright sky.
+  tl.to(q('.descent__scrim--top'), { opacity: 0, duration: 0.18 }, 0.14);
+  // The invitation lands on a soft wash of light down the left, so it reads over the sky.
   ctx.fromTo(q('.descent__scrim--bottom'), { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.6);
   landing(ctx, 0.66);
 }
@@ -106,7 +106,7 @@ function build(tl: Timeline, ctx: BuildContext) {
  * sky to the gate. The picture pushes in slowly as it sinks (which also hides the steps
  * between phone frames), and the invitation lands at the foot with its scrim.
  *   0.02–0.32  the name lifts away; the rail fills 0.04–0.56 and leaves
- *   0.54       the foot darkens for the copy
+ *   0.54       light rises over the foot for the copy
  *   0.60–0.82  landing wave
  *   0.82–1.00  held (the film settles on the gate)
  */
@@ -116,7 +116,7 @@ function buildPass(tl: Timeline, ctx: BuildContext) {
   fromTo(q('.chapter__poster, .chapter__layer'), { scale: 1 }, { scale: 1.1, duration: 0.82, ease: 'power1.inOut' }, 0);
   nameAway(ctx, tl, 0.02, 0.3, 0.07);
   rail(ctx, tl, 0.04, 0.56);
-  tl.to(q('.descent__scrim--top'), { opacity: 0, duration: 0.2 }, 0.32);
+  tl.to(q('.descent__scrim--top'), { opacity: 0, duration: 0.18 }, 0.14);
   fromTo(q('.descent__scrim--bottom'), { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.54);
   landing(ctx, 0.6);
 }

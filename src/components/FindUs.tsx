@@ -104,7 +104,6 @@ export function FindUs() {
   const doneRef = useRef<SVGPathElement>(null);
   const [step, setStep] = useState(0);
   const [ahead, setAhead] = useState(0);
-  const [lit, setLit] = useState(false);
   const mode = useSceneMode() ?? 'still';
   const film = useRef<Drive>(drive);
   // Low: while the drive is held the section is seven screens tall, so little of it ever shows at once.
@@ -170,11 +169,8 @@ export function FindUs() {
       player?.setProgress(p);
       if (!ready || !set) return;
 
-      const hour = film.current.hour(p);
-      const colour = paperAt(hour);
+      const colour = paperAt(film.current.hour(p));
       if (colour !== paper) root.style.setProperty('--ground', (paper = colour));
-      setLit(hour.night >= 0.34);
-      root.toggleAttribute('data-dusk', hour.night > 0.08 && hour.night < 0.34);
 
       // The overlays stand on the picture that is showing, so they are worked out for that frame, not for the
       // scroll between two of them. The picture is cut to cover the stage.
@@ -235,8 +231,6 @@ export function FindUs() {
       paper = '';
       root.style.removeProperty('--ground');
       delete root.dataset.drive;
-      delete root.dataset.dusk;
-      setLit(false);
     };
     /** The film comes in two shapes; a tablet turned on its side changes over. */
     const choose = () => {
@@ -357,7 +351,7 @@ export function FindUs() {
   const place = [contact.city, contact.region, property.country].filter(Boolean).join(', ');
 
   return (
-    <section id="find" className="find" ref={ref} data-mode={mode} data-lit={lit ? '' : undefined} aria-labelledby="find-title">
+    <section id="find" className="find" ref={ref} data-mode={mode} aria-labelledby="find-title">
       <Band />
       <div className="find__inner">
         <div className="find__copy">

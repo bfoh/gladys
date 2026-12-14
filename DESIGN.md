@@ -10,7 +10,8 @@ The short version of how this site is meant to look and move. Business facts liv
 - **Signature:** the walk inside (the arch opens and you walk the corridor into each priced room), then the gate itself, modelled, to open and light by hand.
 - **Motion verb: it opens.** Things part from their centre line, like two leaves of a gate.
 - **Emotion:** expected. Someone left the lamp on for you.
-- **Screenshot:** blue dusk, lamps lit, "From first light / to the last lamp."
+- **Light:** sunshine. The client found the first version too dark (2026-12-14). See "Light" below.
+- **Screenshot:** a rose sky, the lamps just lit, "From first light / to the last lamp."
 
 ## The verb, role by role
 
@@ -22,8 +23,8 @@ The short version of how this site is meant to look and move. Business facts liv
 | Pictures | clip from a smaller frame, a slit or the arch |
 | The price list's arch | the next room opens from the centre line; a room with no picture shuts instead |
 | Bands of ornament | open from their middle, once |
-| The gate itself | the leaf swings on its hinge, with weight; lighting the lamps turns the whole section to night |
-| The way to the lodge | the route draws itself, the camera comes down to the car, and dusk falls as it drives |
+| The gate itself | the leaf swings on its hinge, with weight; lighting the lamps, if the guest asks, turns the whole section to night |
+| The way to the lodge | the route draws itself, the camera comes down to the car, and the afternoon turns gold, then rose, as it drives |
 | Utility (stepper, legal) | colour change only |
 
 Timing, for anything answering a hand: 280ms to open and 180ms to close, `--ease-out`, as interruptible
@@ -35,6 +36,16 @@ Eases: `expo.out` arrivals, `power4.inOut` masks, `power2.out` small UI. Reduced
 One exception: the price list does not open. It slides up over the last room, so the tour ends on a picture and not
 on an empty screen.
 
+## Light
+
+The page is a bright day that ends at sunset, and never goes to night by itself.
+
+- **No dark screens.** Every ground is ivory, sun or blush. Wine is for words, buttons and the ribbons, not for backgrounds. Measured down the whole page, no screen is darker than 35% and the average is about 76% (it was 47% on a desktop and 41% on a phone).
+- **Words over film stand on a wash of light**, never a dark shade.
+- **The films are graded, not repainted:** blue back in the sky, white in the clouds, warm walls, sunlight from the top right. The recipes are in `prepare-web-media.sh`, `prepare-interior.mjs` and `drive/grade.mjs`.
+- **Evening means a rose sky with the lamps lit.** The films stop there.
+- **One exception, by hand only:** "Light the lamps" on the gate turns that section to night. Nothing else does, and it never happens by itself.
+
 ## The drive
 
 "Find us" is the one place the page explains rather than shows. It is a film made ahead of time from a model of the
@@ -43,7 +54,7 @@ It replaced a toy-like live model on 2026-12-14, when the client asked for a rea
 
 - **The turnings come first.** Each has a number and an arrow, the same over the film, on the flat map and in the list, and the camera slows for it. They are plainly drawn in the page's own colours, never made to look like real road signs.
 - **Amber is the way**, and only the way: the line on the road, with arrows along it, up to the lodge's big gate.
-- **The title pays off.** "Look for the lamps." is said in daylight; the last thing to happen is the lamps, lit, at the gate.
+- **The title pays off.** "Look for the lamps." is said in daylight; the last thing to happen is the lamps, lit, at the gate, under a sunset and not a night sky.
 - **The car is the subject, from the first picture to the last.** It is standing on the road when the film comes up, stays at one size on the same place of the screen, and is never left for a view from the air. (The first film climbed over the town; the client lost sight of the car.) Where the guest is on the whole way is the small map's job, on the card.
 - **A straight road looks straight.** The line is smoothed over the kinks of the map data, and the camera turns with the road, so on the long run the car keeps one place, one size and one angle. A guest scrolls through fewer metres a picture there, so the road's markings never seem to run backwards.
 - **It ends at home.** The gate opens, the car goes in and parks beside the porch, the gate shuts behind it and its lamps go out.
@@ -55,7 +66,7 @@ It replaced a toy-like live model on 2026-12-14, when the client asked for a rea
 ## The gate
 
 A three.js model (`scripts/gate/model.mjs`), one camera, real materials and two hours of light: afternoon on the
-ivory page, lamplight on the wine one. It is photographed ahead of time and the page shows the photographs, so every
+ivory page, lamplight on a wine one when the guest lights the lamps. It is photographed ahead of time and the page shows the photographs, so every
 visitor sees the same gate, on any phone and without WebGL.
 It shows only what the property photograph shows: two capped posts, amber egg lamps, a dark leaf with gold scrollwork
 and gilded points. Do not add parts the photograph does not have, and keep "a 3D model" and "not to scale" beside it.
@@ -67,7 +78,7 @@ Only what is on the lodge's own gate: gold scrollwork and the knot it grows from
 live in `src/lib/gate/ornament.ts` and are drawn into the bands by `scripts/build-ornament.mjs`; the modelled gate has its own casting.
 
 - **The ribbon** of scrollwork runs above the price list, the map and the last screen. One design, three places, no more. (A row of the gate's points was tried above the price list and the last screen; the client preferred the scrollwork, 2026-12-14.) The points stay on the gate itself, where they really are.
-- **Paper** (the scrollwork at 3% ivory) is for the last screen and the shut arch only.
+- **Paper** (the scrollwork, very faint) is for the last screen and the shut arch only.
 - **The arch** is the lobby's white arch, with two fine frames stepping back like the caps on the gateposts. Rooms only.
 
 Taken from four hotel sites the client admires (Hotel du Tasso, The Vineyard, Grand Hotel Vesuvio, Schlosshotel
@@ -82,12 +93,12 @@ The lamp lights first and the words come up in its light. It is the only thing t
 
 ## At rest
 
-The camera hovers (a drift of under 1%) over the outdoor films, and the gate lamps breathe at night.
+The camera hovers (a drift of under 1%) over the outdoor films, and the gate lamps breathe at sunset.
 Both stop off screen and with motion off.
 
 ## Colour and type
 
-- Wine `#5a2030`, deep wine `#32131c`, gold `#b99a66`, ivory `#f5efe6`, ink `#262322`.
-- Gold is never small text on ivory (2.3:1). Small text on ivory is wine or ink.
+- Wine `#5a2030`, deep wine `#32131c`, gold `#b99a66`, ivory `#fbf6ec`, sun `#fbe5ba`, blush `#fadcc6`, honey `#85561a`, ink `#262322`.
+- Gold is never small text on ivory (2.3:1). Small text on ivory is wine, ink or honey (the gold made dark enough to read).
 - Bodoni Moda for display, with a sturdier optical size over film so hairlines and punctuation survive. Manrope for everything else, including all prices.
 - No numbered label above every heading: the header marks the current section instead.

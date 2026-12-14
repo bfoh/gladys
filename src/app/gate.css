@@ -19,8 +19,8 @@
 .maquette[data-lit] {
   --ground: var(--wine-deep);
   --text: var(--ivory);
-  --body: rgba(245, 239, 230, 0.9);
-  --quiet: rgba(245, 239, 230, 0.76);
+  --body: rgba(251, 246, 236, 0.9);
+  --quiet: rgba(251, 246, 236, 0.76);
   --hair: rgba(185, 154, 102, 0.5);
   --focus: var(--ivory);
 }

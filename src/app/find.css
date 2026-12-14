@@ -1,6 +1,6 @@
 /*
  * 05 · Find us: the drive to the lodge, a film over the real streets (src/lib/drive). --ground is the
- * paper's colour, which the script turns from ivory to dusk with the film, and data-lit turns the words.
+ * paper's colour, which the script turns from ivory to gold to rose with the film.
  *
  * Under it, and in its place where motion is off, is the flat map of the same streets (scripts/build-map.mjs).
  * The pin is the exact centre of the drawing, so the sheet, its names and the lamp all hang from one
@@ -23,22 +23,6 @@
   transition: color 300ms ease;
 }
 
-/* The last light, when wine on rose would be hard to read. */
-.find[data-dusk] {
-  --text: #32131c;
-  --body: #22100f;
-  --quiet: #32131c;
-  --hair: rgba(50, 19, 28, 0.5);
-}
-
-.find[data-lit] {
-  --text: var(--ivory);
-  --body: rgba(245, 239, 230, 0.92);
-  --quiet: rgba(245, 239, 230, 0.8);
-  --hair: rgba(214, 178, 120, 0.55);
-  --focus: var(--ivory);
-}
-
 .find :is(.find__title, .text-link, .find__phones a, .find__phones, .find__phones li, .find__step, .find__from, .find__credit) {
   transition:
     color 300ms ease,
@@ -47,11 +31,6 @@
 
 .find .text-link {
   color: var(--text);
-}
-
-.find[data-lit] .btn--primary {
-  background-color: var(--ivory);
-  color: var(--wine-deep);
 }
 
 .find__inner {
@@ -279,11 +258,6 @@
 
 .find__step .find__badge {
   margin-top: -2px;
-}
-
-.find[data-lit] .find__step .find__badge {
-  background: var(--ivory);
-  color: var(--wine-deep);
 }
 
 .find__bar {
@@ -842,8 +816,8 @@
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(to right, var(--ivory) 30%, rgba(245, 239, 230, 0) 46%),
-      linear-gradient(to top, var(--ivory) 90px, rgba(245, 239, 230, 0) 210px);
+      linear-gradient(to right, var(--ivory) 30%, color-mix(in srgb, var(--ivory) 0%, transparent) 46%),
+      linear-gradient(to top, var(--ivory) 90px, color-mix(in srgb, var(--ivory) 0%, transparent) 210px);
   }
   .find__drive::after {
     background:
