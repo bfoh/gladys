@@ -87,7 +87,7 @@ None of their patterns, pictures or words.
 
 ## Gladys
 
-One short section between the price list and the gate: what her family says of her, set large, beside one lit lamp.
+One short section between the price list and the gate: one sentence about her, set large, under one lit lamp. All of it sits on one centre line.
 The lamp lights first and the words come up in its light. It is the only thing the family has told us about her
 (2026-12-14), so it stands alone: no biography, no dates, no portrait and no invented detail.
 

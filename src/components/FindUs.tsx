@@ -20,7 +20,7 @@ const LABELS = [
   { name: 'Mamponteng', kind: 'town', left: 22.5, top: 60.5 },
   { name: 'Dumanafo', kind: 'town', left: 85.3, top: 41.5 },
   { name: 'Dumanafo Road', kind: 'road', left: 37, top: 60 },
-  { name: 'Ejura–Kumasi Road', kind: 'road', left: 32.6, top: 32.4, turn: -33 },
+  { name: 'Kumasi–Ejura Road', kind: 'road', left: 32.6, top: 32.4, turn: -33 },
 ] as const;
 
 /** The road is the same for both films; the wide one has a camera and a pace of its own. */
@@ -37,7 +37,7 @@ const beside = (s: number, left: number): [number, number, number] => {
 /** Names over the film, in metres from the lodge's pin (x east, y up, z south), each with the stretch it shows on. */
 const SIGNS = [
   { name: 'The lodge', at: [4.5, 11, -14], kind: 'here', from: Infinity, to: Infinity },
-  { name: 'Ejura–Kumasi Road', at: beside(drive.start + 74, 9), kind: 'road', from: drive.start + 8, to: drive.start + 62 },
+  { name: 'Kumasi–Ejura Road', at: beside(drive.start + 74, 9), kind: 'road', from: drive.start + 8, to: drive.start + 62 },
   { name: 'Dumanafo Road', at: beside(TURN_ONE + 104, 8), kind: 'road', from: TURN_ONE + 30, to: TURN_ONE + 92 },
 ] as const;
 
@@ -58,7 +58,8 @@ const CHART = (() => {
 /** The way, as OpenStreetMap routes it (scripts/drive/town.mjs). `turn` numbers the junctions, here and on both maps. */
 type Way = 'left' | 'right';
 const DIRECTIONS: readonly { text: string; turn?: number; way?: Way }[] = [
-  { text: 'Follow the Ejura–Kumasi Road to Mamponteng.' },
+  // The word joiner (\u2060) keeps the two towns on one line in the narrow column.
+  { text: 'Follow the Kumasi–\u2060Ejura Road to Mamponteng.' },
   { text: 'Turn right onto Dumanafo Road.', turn: 1, way: 'right' },
   { text: 'After 1.3 km, turn left.', turn: 2, way: 'left' },
   { text: 'After 130 m, turn left again. The lodge is on your right.', turn: 3, way: 'left' },
@@ -86,7 +87,7 @@ function TurnArrow({ way }: { way?: Way }) {
 }
 
 /**
- * 05 · Find us. The scroll drives a car from the Ejura–Kumasi Road to the lodge's gate, over the real streets,
+ * 05 · Find us. The scroll drives a car from the Kumasi–Ejura Road to the lodge's gate, over the real streets,
  * while the afternoon turns to evening and the lamps come on. The film is made in Blender (scripts/drive); the
  * page hangs the turnings, the names and the distances over it, from the same camera (src/lib/drive/shot.ts).
  * The flat map stands in until the film is there, and stays, with the directions, where motion is off.
